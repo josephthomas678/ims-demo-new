@@ -1,0 +1,169 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/supplier-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Purchase</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/supplier-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Vendor</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Vendor Edit</a>
+        </li>
+    </ol>
+</div>
+<div>
+    <div class="relative flex h-full gap-5 sm:h-[calc(100vh_-_150px)]">
+        <div class="panel h-full flex-1 overflow-auto" *ngIf="isLoading">
+            <div class="flex flex-wrap items-center justify-center" style="height: 100%">
+                <span
+                    class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"></span>
+            </div>
+        </div>
+        <div class="panel h-full flex-1 overflow-auto" *ngIf="!isLoading">
+            <div class="mb-1 flex items-center justify-between">
+                <h5 class="text-lg font-semibold dark:text-white-light">{{ supplierDetails?.supplierDisplayName
+                    | titlecase }}
+                </h5>
+                <div class="flex gap-x-2">
+                    <button type="button" class="btn btn-danger btn-sm flex items-center gap-2"
+                        (click)="deleteSupplier()">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20.5001 6H3.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+                            <path
+                                d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+                            <path opacity="0.5" d="M9.5 11L10 16" stroke="#fff" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <path opacity="0.5" d="M14.5 11L14 16" stroke="#fff" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <path opacity="0.5"
+                                d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                stroke="#fff" stroke-width="1.5" />
+                        </svg>DELETE</button>
+                </div>
+            </div>
+            <div
+                class="mb-5 flex overflow-y-auto whitespace-nowrap border-b border-[#ebedf2] font-semibold dark:border-[#191e3a]">
+                <a href="javascript:;"
+                    class="flex gap-2 border-b border-transparent p-4 !outline-none hover:border-primary hover:text-primary"
+                    [ngClass]="{ '!border-primary text-primary':  activeTab.toLowerCase() === 'details'}"
+                    (click)="activeTab = 'details'">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path opacity="0.5"
+                            d="M14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4Z"
+                            fill="currentColor" />
+                        <path
+                            d="M13.25 9C13.25 8.58579 13.5858 8.25 14 8.25H19C19.4142 8.25 19.75 8.58579 19.75 9C19.75 9.41421 19.4142 9.75 19 9.75H14C13.5858 9.75 13.25 9.41421 13.25 9Z"
+                            fill="currentColor" />
+                        <path
+                            d="M14.25 12C14.25 11.5858 14.5858 11.25 15 11.25H19C19.4142 11.25 19.75 11.5858 19.75 12C19.75 12.4142 19.4142 12.75 19 12.75H15C14.5858 12.75 14.25 12.4142 14.25 12Z"
+                            fill="currentColor" />
+                        <path
+                            d="M15.25 15C15.25 14.5858 15.5858 14.25 16 14.25H19C19.4142 14.25 19.75 14.5858 19.75 15C19.75 15.4142 19.4142 15.75 19 15.75H16C15.5858 15.75 15.25 15.4142 15.25 15Z"
+                            fill="currentColor" />
+                        <path
+                            d="M9 11C10.1046 11 11 10.1046 11 9C11 7.89543 10.1046 7 9 7C7.89543 7 7 7.89543 7 9C7 10.1046 7.89543 11 9 11Z"
+                            fill="currentColor" />
+                        <path
+                            d="M9 17C13 17 13 16.1046 13 15C13 13.8954 11.2091 13 9 13C6.79086 13 5 13.8954 5 15C5 16.1046 5 17 9 17Z"
+                            fill="currentColor" />
+                    </svg>
+                    Details
+                </a>
+                <a href="javascript:;" *ngIf="userRoleLevel!=5"
+                    class="flex gap-2 border-b border-transparent p-4 !outline-none hover:border-primary hover:text-primary"
+                    [ngClass]="{ '!border-primary text-primary':  activeTab.toLowerCase() === 'payment'}"
+                    (click)="activeTab = 'payment'">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 10C2 7.17157 2 5.75736 2.87868 4.87868C3.75736 4 5.17157 4 8 4H13C15.8284 4 17.2426 4 18.1213 4.87868C19 5.75736 19 7.17157 19 10C19 12.8284 19 14.2426 18.1213 15.1213C17.2426 16 15.8284 16 13 16H8C5.17157 16 3.75736 16 2.87868 15.1213C2 14.2426 2 12.8284 2 10Z"
+                            stroke="currentColor" stroke-width="1.5" />
+                        <path opacity="0.5"
+                            d="M19.0003 7.07617C19.9754 7.17208 20.6317 7.38885 21.1216 7.87873C22.0003 8.75741 22.0003 10.1716 22.0003 13.0001C22.0003 15.8285 22.0003 17.2427 21.1216 18.1214C20.2429 19.0001 18.8287 19.0001 16.0003 19.0001H11.0003C8.17187 19.0001 6.75766 19.0001 5.87898 18.1214C5.38909 17.6315 5.17233 16.9751 5.07642 16"
+                            stroke="currentColor" stroke-width="1.5" />
+                        <path
+                            d="M13 10C13 11.3807 11.8807 12.5 10.5 12.5C9.11929 12.5 8 11.3807 8 10C8 8.61929 9.11929 7.5 10.5 7.5C11.8807 7.5 13 8.61929 13 10Z"
+                            stroke="currentColor" stroke-width="1.5" />
+                        <path opacity="0.5" d="M16 12L16 8" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
+                        <path opacity="0.5" d="M5 12L5 8" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" />
+                    </svg>
+                    Payment Settings
+                </a>
+                <a href="javascript:;"
+                    class="flex gap-2 border-b border-transparent p-4 !outline-none hover:border-primary hover:text-primary"
+                    [ngClass]="{ '!border-primary text-primary':  activeTab.toLowerCase() === 'address'}"
+                    (click)="activeTab = 'address'">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22Z"
+                            stroke="currentColor" stroke-width="1.5" />
+                        <path opacity="0.5"
+                            d="M5.5 8.75732C5.5 6.95835 7.067 5.5 9 5.5C10.933 5.5 12.5 6.95835 12.5 8.75732C12.5 10.5422 11.3829 12.625 9.64003 13.3698C9.23374 13.5434 8.76626 13.5434 8.35997 13.3698C6.61708 12.625 5.5 10.5422 5.5 8.75732Z"
+                            stroke="currentColor" stroke-width="1.5" />
+                        <path opacity="0.5"
+                            d="M14.0004 13.9993L20.5004 20.4993M14.0004 13.9993L6.39453 21.6053M14.0004 13.9993L21.6072 6.39258"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path opacity="0.5"
+                            d="M10 9C10 9.55228 9.55228 10 9 10C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8C9.55228 8 10 8.44772 10 9Z"
+                            fill="currentColor" />
+                    </svg>
+                    Address Settings
+                </a>
+                <a href="javascript:;"
+                    class="-mb-[1px] flex items-center border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:text-primary"
+                    [ngClass]="{
+        '!border-white-light !border-b-white text-primary dark:!border-[#191e3a] dark:!border-b-black': activeTab.toLowerCase() === 'vendor_contacts'}"
+                    (click)="activeTab = 'vendor_contacts'">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M9 1.25C6.37665 1.25 4.25 3.37665 4.25 6C4.25 8.62335 6.37665 10.75 9 10.75C11.6234 10.75 13.75 8.62335 13.75 6C13.75 3.37665 11.6234 1.25 9 1.25ZM5.75 6C5.75 4.20507 7.20507 2.75 9 2.75C10.7949 2.75 12.25 4.20507 12.25 6C12.25 7.79493 10.7949 9.25 9 9.25C7.20507 9.25 5.75 7.79493 5.75 6Z"
+                            fill="currentColor" />
+                        <path
+                            d="M15 2.25C14.5858 2.25 14.25 2.58579 14.25 3C14.25 3.41421 14.5858 3.75 15 3.75C16.2426 3.75 17.25 4.75736 17.25 6C17.25 7.24264 16.2426 8.25 15 8.25C14.5858 8.25 14.25 8.58579 14.25 9C14.25 9.41421 14.5858 9.75 15 9.75C17.0711 9.75 18.75 8.07107 18.75 6C18.75 3.92893 17.0711 2.25 15 2.25Z"
+                            fill="currentColor" />
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M3.67815 13.5204C5.07752 12.7208 6.96067 12.25 9 12.25C11.0393 12.25 12.9225 12.7208 14.3219 13.5204C15.7 14.3079 16.75 15.5101 16.75 17C16.75 18.4899 15.7 19.6921 14.3219 20.4796C12.9225 21.2792 11.0393 21.75 9 21.75C6.96067 21.75 5.07752 21.2792 3.67815 20.4796C2.3 19.6921 1.25 18.4899 1.25 17C1.25 15.5101 2.3 14.3079 3.67815 13.5204ZM4.42236 14.8228C3.26701 15.483 2.75 16.2807 2.75 17C2.75 17.7193 3.26701 18.517 4.42236 19.1772C5.55649 19.8253 7.17334 20.25 9 20.25C10.8267 20.25 12.4435 19.8253 13.5776 19.1772C14.733 18.517 15.25 17.7193 15.25 17C15.25 16.2807 14.733 15.483 13.5776 14.8228C12.4435 14.1747 10.8267 13.75 9 13.75C7.17334 13.75 5.55649 14.1747 4.42236 14.8228Z"
+                            fill="currentColor" />
+                        <path
+                            d="M18.1607 13.2674C17.7561 13.1787 17.3561 13.4347 17.2674 13.8393C17.1787 14.2439 17.4347 14.6439 17.8393 14.7326C18.6317 14.9064 19.2649 15.2048 19.6829 15.5468C20.1014 15.8892 20.25 16.2237 20.25 16.5C20.25 16.7507 20.1294 17.045 19.7969 17.3539C19.462 17.665 18.9475 17.9524 18.2838 18.1523C17.8871 18.2717 17.6624 18.69 17.7818 19.0867C17.9013 19.4833 18.3196 19.708 18.7162 19.5886C19.5388 19.3409 20.2743 18.9578 20.8178 18.4529C21.3637 17.9457 21.75 17.2786 21.75 16.5C21.75 15.6352 21.2758 14.912 20.6328 14.3859C19.9893 13.8593 19.1225 13.4783 18.1607 13.2674Z"
+                            fill="currentColor" />
+                    </svg>
+                    Vendor Contacts
+                </a>
+                <a href="javascript:;"
+                    class="flex gap-2 border-b border-transparent p-4 !outline-none hover:border-primary hover:text-primary"
+                    [ngClass]="{ '!border-primary text-primary':  activeTab.toLowerCase() === 'transactions'}"
+                    (click)="activeTab = 'transactions'">
+                    <icon-dollar-sign-circle />
+                    Transactions
+                </a>
+            </div>
+            <div *ngIf="activeTab.toLowerCase() === 'details'">
+                <app-supplier-details [supplier]="supplierDetails"></app-supplier-details>
+            </div>
+            <div *ngIf="activeTab.toLowerCase() === 'address'">
+                <app-supplier-addresssettings [supplier]="supplierDetails"></app-supplier-addresssettings>
+            </div>
+            <div *ngIf="activeTab.toLowerCase() === 'vendor_contacts'">
+                <app-supplier-contacts [supplier]="supplierDetails"></app-supplier-contacts>
+            </div>
+            <div *ngIf="activeTab.toLowerCase() === 'payment'">
+                <app-supplier-paymentsettings [supplier]="supplierDetails"></app-supplier-paymentsettings>
+            </div>
+            <div *ngIf="activeTab.toLowerCase() === 'transactions'">
+                <app-supplier-transactions [supplier]="supplierDetails"></app-supplier-transactions>
+            </div>
+        </div>
+    </div>
+</div>

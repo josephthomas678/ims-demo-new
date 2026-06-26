@@ -1,0 +1,18 @@
+<div class="panel h-full" *ngIf="salesByCategory != null">
+    <div class="mb-5 flex items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Cash Sales/ Credit Sale</h5>
+    </div>
+    <div class="overflow-hidden">
+        <apx-chart [series]="salesByCategory.series" [chart]="salesByCategory.chart"
+            [dataLabels]="salesByCategory.dataLabels" [stroke]="salesByCategory.stroke"
+            [colors]="salesByCategory.colors" [legend]="salesByCategory.legend"
+            [plotOptions]="salesByCategory.plotOptions" [labels]="salesByCategory.labels"
+            [states]="salesByCategory.states" class="rounded-lg bg-white dark:bg-black">
+            <!-- loader -->
+            <div class="grid min-h-[460px] place-content-center bg-white-light/30 dark:bg-dark dark:bg-opacity-[0.08]">
+                <span
+                    class="inline-flex h-5 w-5 animate-spin rounded-full border-2 border-black !border-l-transparent dark:border-white"></span>
+            </div>
+        </apx-chart>
+    </div>
+</div>

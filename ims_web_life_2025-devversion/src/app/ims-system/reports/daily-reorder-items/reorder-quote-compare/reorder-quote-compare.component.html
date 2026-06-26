@@ -1,0 +1,437 @@
+<div class="min-h-screen space-y-6 bg-gray-50 p-6">
+    <!-- ================= HEADER ================= -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-900">Vendor Quotation Comparison</h1>
+            <p class="mt-1 text-sm text-gray-500">Procurement / RFQ / Vendor Quotes</p>
+        </div>
+
+        <div class="flex gap-3">
+            <!-- <button type="button" class="btn btn-secondary">Download</button> -->
+            <!-- <button type="button" class="btn btn-secondary">Export</button> -->
+            <button *ngIf="this.selectedAlternates.length==0" (click)="generatePO()" class="btn-primary">Generate PO</button>
+            <button *ngIf="this.selectedAlternates.length>0" (click)="mapSpares()" class="btn btn-warning">Map Spares</button>
+        </div>
+    </div>
+
+    <!-- ================= RFQ CARDS ================= -->
+    <div class="grid grid-cols-5 gap-4">
+        <div class="rfq-card">
+            <p class="rfq-label">RFQ Number</p>
+            <p class="rfq-value">{{ rfqData?.rfQuotationNumber }}</p>
+        </div>
+
+        <div class="rfq-card">
+            <p class="rfq-label">Created</p>
+            <p class="rfq-value">{{ rfqData?.rfQuotationDate | date : 'MMM d, y' }}</p>
+        </div>
+
+        <div class="rfq-card">
+            <p class="rfq-label">Deadline</p>
+            <p class="rfq-value text-red-500">{{ rfqData?.rfQuotationDeadLineDate | date : 'MMM d, y' }}</p>
+        </div>
+
+        <div class="rfq-card">
+            <p class="rfq-label">Items</p>
+            <p class="rfq-value">{{ items.length }}</p>
+        </div>
+
+        <div class="rfq-card">
+            <p class="rfq-label">Vendors</p>
+            <p class="rfq-value">{{ vendors.length }}</p>
+        </div>
+    </div>
+
+    <!-- ================= VENDOR STRIP ================= -->
+    <!-- <div class="flex gap-4 overflow-x-auto pb-2">
+
+    <div *ngFor="let vendor of vendors"
+         class="vendor-card">
+
+      <div class="flex items-center gap-3 mb-3">
+        <div class="vendor-avatar">
+          {{vendor.short}}
+        </div>
+
+        <div>
+          <p class="vendor-name">{{vendor.name}}</p>
+          <p class="vendor-sub">{{vendor.days}} days</p>
+        </div>
+      </div>
+
+      <div class="border-t pt-2">
+        <p class="text-xs text-gray-500">Total</p>
+        <p class="text-lg font-semibold text-blue-600">
+          {{vendor.total || '--'}}
+        </p>
+      </div>
+
+    </div>
+
+  </div> -->
+
+    <!-- ================= COMPARISON GRID ================= -->
+    <div class="rounded-2xl border bg-white shadow-sm">
+        <!-- SCROLL CONTAINER -->
+        <div class="max-h-[70vh] overflow-auto">
+            <table class="w-full min-w-max border-collapse text-sm">
+                <!-- ================= HEADER ================= -->
+                <thead class="sticky top-0 z-30 bg-white shadow-sm">
+                    <tr class="border-b">
+                        <!-- Sticky Columns -->
+                        <th class="sticky-col w-[240px]">Item</th>
+                        <th class="sticky-col-2 w-[180px]">Part No</th>
+                        <th class="sticky-col-3 w-[80px] text-center">Qty</th>
+
+                        <!-- Vendor Columns -->
+                        <th *ngFor="let vendor of vendors" class="vendor-header">
+                            <div class="vendor-header-inner">
+                                <p class="vendor-name" [title]="vendor.name">
+                                    {{ vendor.name }}
+                                </p>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+
+                <!-- ================= BODY ================= -->
+                <tbody>
+                    <tr *ngFor="let item of items;let i=index" class="border-b hover:bg-gray-50">
+                        <!-- ITEM -->
+                        <td class="sticky-col">
+                            <div class="flex flex-col">
+                                <span class="font-semibold text-gray-900">
+                                    {{ item.part }}
+                                </span>
+                                <span class="text-[11px] text-gray-400">
+                                    {{ item.name }}
+                                </span>
+                                <span class="text-[11px] text-gray-500"> {{ item.brand }} • {{ item.type }} </span>
+                            </div>
+                        </td>
+
+                        <!-- PART NO -->
+                        <td class="sticky-col-2 text-gray-600">
+                            {{ item.part }}
+                        </td>
+
+                        <!-- QTY -->
+                        <td class="sticky-col-3 text-center font-medium">
+                            {{ item.purchaseitemQuantity }}
+                        </td>
+
+                        <!-- VENDOR CELLS -->
+                        <!-- <td *ngFor="let quote of item.quotes" class="vendor-cell">
+                            <div
+                                class="quote-card"
+                                [ngClass]="{
+                                    best: isBestPrice(item, quote.unit),
+                                    selected: isSelected(item, quote.vendorId)
+                                }"
+                            >
+                            
+                                <span *ngIf="isBestPrice(item, quote.unit)" class="best-badge"> Best </span>
+
+                                <p class="quote-line">
+                                    Unit:
+                                    <span class="quote-value">
+                                        {{ quote.unit || '-' }}
+                                    </span>
+                                </p>
+
+                                <p class="quote-line">
+                                    Total:
+                                    <span>
+                                        {{ quote.total != null && quote.total !== '-' ? (quote.total | number : '1.2-2') : '-' }}
+                                    </span>
+                                </p>
+
+                                <p class="quote-sub">Delivery: {{ quote.days || '-' }} days</p>
+
+                                <label class="select-box">
+                                    <input type="radio" name="select-{{ item.id }}" (change)="selectVendor(item, quote)" />
+                                    Select
+                                </label>
+
+                                
+                                <span *ngIf="quote.isAlternate" class="alt-badge" (click)="showalternates(quote.alternates)"> Alt </span>
+                            </div>
+                        </td> -->
+<td *ngFor="let quote of item.quotes; let index = index" class="vendor-cell">
+
+  <div
+    class="quote-card relative p-2 text-[12px]"
+    [ngClass]="{
+      best: isBestPrice(item, quote.unit),
+      selected: isSelected(item, quote.vendorId)
+    }"
+  >
+
+    <!-- ✅ BEST BADGE -->
+    <span *ngIf="isBestPrice(item, quote.unit)" class="best-badge">
+      Best
+    </span>
+
+    <!-- 🔥 UNIT PRICE (PRIMARY) -->
+    <div class="mb-1">
+      <p class="text-[10px] text-gray-500 uppercase leading-none">Unit</p>
+      <p class="text-sm font-semibold text-blue-600 leading-tight">
+        AED {{ quote.unit || '-' }}
+      </p>
+    </div>
+
+    <!-- 🔥 QTY ROW (COMPACT & CLEAR) -->
+    <div class="flex justify-between items-center bg-gray-50 rounded px-2 py-[3px]">
+
+      <!-- Req -->
+      <span class="text-gray-500 text-[11px]">
+        Req:
+        <span class="font-medium text-gray-800">
+          {{ item.purchaseitemQuantity || '-' }}
+        </span>
+      </span>
+
+      <!-- Avail -->
+      <span class="text-[11px] font-semibold"
+            [ngClass]="{
+              'text-green-600': quote.availableQty >= item.purchaseitemQuantity,
+              'text-red-500': quote.availableQty < item.purchaseitemQuantity
+            }">
+
+        Avl: {{ quote.availableQty || '-' }}
+      </span>
+
+    </div>
+
+    <!-- 🔥 SHORT / FULL (VERY COMPACT) -->
+    <div class="text-[10px] mt-[2px]">
+
+      <!-- <span *ngIf="quote.availableQty >= item.purchaseitemQuantity"
+            class="text-green-600 font-medium">
+        ✔ Full
+      </span>
+
+      <span *ngIf="quote.availableQty < item.purchaseitemQuantity"
+            class="text-red-500 font-medium">
+        ✖ {{ item.purchaseitemQuantity - quote.availableQty }}
+      </span> -->
+
+    </div>
+
+    <!-- 🔥 PROGRESS BAR (THIN) -->
+    <!-- <div class="w-full bg-gray-200 h-[2px] rounded mt-[2px]">
+      <div class="h-[2px] rounded"
+           [style.width.%]="(quote.availableQty / item.purchaseitemQuantity) * 100"
+           [ngClass]="{
+             'bg-green-500': quote.availableQty >= item.purchaseitemQuantity,
+             'bg-red-500': quote.availableQty < item.purchaseitemQuantity
+           }">
+      </div>
+    </div> -->
+
+    <!-- 🔥 TOTAL -->
+    <div class="mt-1 flex justify-between items-center text-[11px]">
+      <span class="text-gray-500">Total</span>
+      <span class="font-semibold text-gray-900">
+        {{
+          quote.total != null && quote.total !== '-'
+            ? (quote.total | number:'1.2-2')
+            : '-'
+        }}
+      </span>
+    </div>
+
+    <!-- ✅ SELECT -->
+    <label class="select-box mt-1 text-[11px]">
+      <input
+        type="radio"
+        name="select-{{ item.id }}"
+        [checked]="item.selectedVendor === quote.vendorId"
+        (change)="selectVendor(item, quote)"
+      />
+      Select
+    </label>
+
+    <!-- ✅ ALT -->
+    <span *ngIf="quote.isAlternate"
+          class="alt-badge"
+          (click)="showalternates(quote.alternates,item,quote.vendorId,i,index)">
+      <i class="fas fa-random mr-1"></i>
+      Alt
+    </span>
+
+<span *ngIf="quote.selectedAlternates?.length>0"
+      class="alt-badge"
+      (click)="showSelectedalternates(quote.alternates, quote)">
+
+  <i class="fas fa-random mr-1"></i>
+  {{ quote.selectedAlternates.length }} Alt
+
+</span>
+  </div>
+
+</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <div class="flex items-center justify-between rounded-2xl border bg-white p-5">
+        <div>
+            <p class="text-sm text-gray-500">Selected</p>
+            <p class="text-lg font-semibold">{{ selectedCount }} / {{ items.length }}</p>
+        </div>
+
+        <div>
+            <p class="text-sm text-gray-500">Total</p>
+            <p class="text-lg font-semibold text-green-600">${{ totalAmount }}</p>
+        </div>
+
+        <div class="flex gap-3">
+            <!-- <button class="btn-danger">Cancel</button> -->
+            <button type="button" class="btn btn-danger">Cancel</button>
+            <button *ngIf="this.selectedAlternates.length==0" class="btn-primary" (click)="generatePO()">Generate PO</button>
+            <button *ngIf="this.selectedAlternates.length>0" class="btn btn-warning" (click)="mapSpares()">Map Spares</button>
+        </div>
+    </div>
+</div>
+
+<modal #alternateModal>
+
+  <!-- ================= HEADER ================= -->
+  <ng-template #modalHeader>
+    <div class="flex items-center justify-between w-full">
+      <div>
+        <h3 class="text-lg font-semibold text-gray-800">
+          Alternate Parts
+        </h3>
+        </div>
+    </div>
+  </ng-template>
+
+
+  <!-- ================= BODY ================= -->
+  <ng-template #modalBody>
+
+    <div *ngIf="alternateList.length > 0; else noData"
+         class="max-h-[400px] overflow-auto border rounded-lg">
+
+      <table class="w-full text-sm">
+
+        <!-- HEADER -->
+        <thead class="sticky top-0 bg-gray-100 text-gray-600 text-xs uppercase">
+          <tr>
+            <th class="px-3 py-2 text-left">Part No</th>
+            <th class="px-3 py-2 text-left">Brand</th>
+            <th class="px-3 py-2 text-right">Unit Price</th>
+            <th class="px-3 py-2 text-center">Avail Qty</th>
+            <th class="px-3 py-2 text-right">Select</th>
+          </tr>
+        </thead>
+
+        <!-- BODY -->
+        <tbody>
+          <tr *ngFor="let alt of alternateList"
+              class="border-b hover:bg-gray-50 transition"
+              [ngClass]="{ 'bg-blue-50': isAltSelected(alt) }">
+
+            <!-- PART -->
+            <td class="px-3 py-2 font-medium text-blue-600">
+              {{ alt.itemasterNumber || '-' }}
+            </td>
+
+            <!-- BRAND -->
+            <td class="px-3 py-2 text-gray-700">
+              {{ alt.brandName || '-' }}
+            </td>
+
+            <!-- PRICE -->
+            <td class="px-3 py-2 text-right font-medium text-gray-800">
+              AED {{
+                alt.itemasterBaseprice
+                  ? (alt.itemasterBaseprice | number:'1.2-2')
+                  : '-'
+              }}
+            </td>
+
+            <!-- QTY -->
+            <td class="px-3 py-2 text-center">
+              <span class="px-2 py-[2px] rounded-full text-xs font-medium bg-green-100 text-green-700">
+                {{ alt.rfqItemalternateAvailQuantity || 0 }}
+              </span>
+            </td>
+
+            <!-- SELECT -->
+            <td class="px-3 py-2 text-right">
+
+              <label class="flex items-center justify-end gap-2 cursor-pointer">
+
+                <input type="checkbox"
+                       [checked]="isAltSelected(alt)"
+                       (change)="toggleAlternate(alt)"
+                       class="accent-blue-600 cursor-pointer" />
+
+                <span class="text-xs font-medium"
+                      [ngClass]="
+                        isAltSelected(alt)
+                          ? 'text-blue-600'
+                          : 'text-gray-500'
+                      ">
+                  {{ isAltSelected(alt) ? 'Selected' : 'Select' }}
+                </span>
+
+              </label>
+
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- EMPTY -->
+    <ng-template #noData>
+      <div class="text-center py-10 text-gray-400 text-sm">
+        No alternate parts available
+      </div>
+    </ng-template>
+
+  </ng-template>
+
+
+  <!-- ================= FOOTER ================= -->
+  <ng-template #modalFooter>
+
+    <div class="flex justify-between items-center w-full">
+
+      <!-- SELECTED COUNT -->
+      <div class="text-sm text-gray-500">
+        {{ selectedAlternates.length }} selected
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="flex gap-2">
+
+        <button type="button"
+                (click)="alternateModal.close()"
+                class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">
+          Cancel
+        </button>
+
+        <button type="button"
+                class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+                (click)="applyAlternates()">
+          Apply
+        </button>
+
+      </div>
+
+    </div>
+
+  </ng-template>
+
+</modal>

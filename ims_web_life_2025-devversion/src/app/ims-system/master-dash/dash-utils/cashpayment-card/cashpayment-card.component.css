@@ -1,0 +1,159 @@
+.shake-icon {
+    animation: shake 3s ease-in-out infinite;
+}
+
+@keyframes shake {
+
+    0%,
+    33.33% {
+        /* Shake active for first 1s (33.33% of 3s) */
+        transform: translateX(0);
+    }
+
+    3.33%,
+    10% {
+        transform: translateX(-2px);
+    }
+
+    6.67%,
+    13.33% {
+        transform: translateX(2px);
+    }
+
+    16.67% {
+        transform: translateX(-2px);
+    }
+
+    20% {
+        transform: translateX(2px);
+    }
+
+    23.33% {
+        transform: translateX(-2px);
+    }
+
+    26.67% {
+        transform: translateX(2px);
+    }
+
+    30% {
+        transform: translateX(-2px);
+    }
+
+    33.33%,
+    100% {
+        /* Pause for remaining 2s (66.67% of 3s) */
+        transform: translateX(0);
+    }
+}
+
+.bh-datatable .bh-table-responsive table.bh-table-compact tbody tr td,
+.bh-datatable .bh-table-responsive table.bh-table-compact thead tr th {
+    padding: 0rem 0rem !important;
+}
+
+.badge {
+    margin-top: 0rem !important;
+    margin-bottom: 0rem !important;
+}
+
+.form-input,
+.form-textarea,
+.form-select,
+.form-multiselect {
+    line-height: 0.001rem !important;
+}
+
+.table-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table-wrapper {
+  max-height: 60vh; /* Adjust height as needed */
+  overflow-y: auto; /* Enable vertical scrolling */
+  position: relative; /* For positioning sticky header */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+
+.table-wrapper::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+.table-striped {
+  table-layout: fixed; /* Ensures fixed column widths */
+  border-collapse: collapse;
+}
+
+.table-striped th,
+.table-striped td {
+  padding: 0.3rem 1rem;
+  border: 1px solid #dee2e6;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: left; /* Default alignment */
+}
+
+.table-striped th {
+  width: 20%; /* Distribute column widths evenly or adjust as needed */
+}
+
+.table-striped thead {
+  position: sticky;
+  top: 0;
+  background-color: #f8f9fa;
+  z-index: 2;
+}
+
+.table-striped tbody.scrollable-tbody {
+  display: block; /* Make tbody a block to enable scrolling */
+  max-height: 50vh; /* Adjust height to fit within table-wrapper */
+  overflow-y: auto; /* Enable vertical scrolling for tbody */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+
+.table-striped tbody.scrollable-tbody::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+.table-striped thead,
+.table-striped tfoot {
+  display: table; /* Keep thead and tfoot as table for proper layout */
+  width: 100%; /* Ensure they match the table width */
+}
+
+.table-striped tbody tr {
+  display: table; /* Ensure rows take full width */
+  width: 100%;
+  table-layout: fixed; /* Match column widths with thead */
+}
+
+.table-striped td.text-right,
+.table-striped th.text-right {
+  text-align: right; /* Align right for specific columns */
+}
+
+.skeleton-loader {
+    height: 100px;
+    margin: 10px 0;
+    background: linear-gradient(90deg,
+            #f0f0f0 25%,
+            #e0e0e0 50%,
+            #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 8px;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}

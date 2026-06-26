@@ -1,0 +1,134 @@
+<div>
+    <div
+        class="fixed inset-0 z-[51] hidden bg-[black]/60 px-4 transition-[display]"
+        [ngClass]="{ '!block': showFilter }"
+        (click)="showFilter = false"
+    ></div>
+
+    <nav
+        class="fixed bottom-0 top-0 z-[51] w-full max-w-[400px] bg-white p-4 shadow-[5px_0_25px_0_rgba(94,92,154,0.1)] transition-[right] duration-300 ltr:-right-[400px] rtl:-left-[400px] dark:bg-[#0e1726]"
+        [ngClass]="{ 'ltr:!right-0 rtl:!left-0': showFilter }"
+    >
+        <a
+            href="javascript:;"
+            class="absolute bottom-0 top-0 my-auto flex h-10 w-12 cursor-pointer items-center justify-center bg-primary text-white ltr:-left-12 ltr:rounded-bl-full ltr:rounded-tl-full rtl:-right-12 rtl:rounded-br-full rtl:rounded-tr-full"
+            (click)="showFilter = !showFilter"
+        >
+            
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 5.81445V6.50427C22 7.54211 22 8.06103 21.7404 8.49121C21.4808 8.92139 21.0065 9.18837 20.058 9.72234L17.145 11.3622C16.5085 11.7204 16.1903 11.8996 15.9625 12.0974C15.488 12.5093 15.1959 12.9933 15.0636 13.587C15 13.872 15 14.2056 15 14.8727V17.5422C15 19.4517 15 20.4064 14.3321 20.8242C13.6641 21.242 12.7248 20.8748 10.8462 20.1404C9.95128 19.7905 9.50385 19.6156 9.25192 19.2611C9 18.9065 9 18.4518 9 17.5422L9 14.8727C9 14.2056 9 13.872 8.93644 13.587C8.80408 12.9933 8.51199 12.5093 8.03751 12.0974C7.80967 11.8996 7.49146 11.7204 6.85504 11.3622L3.94202 9.72234C2.99347 9.18837 2.5192 8.92139 2.2596 8.49121C2 8.06103 2 7.54211 2 6.50427V5.81445" stroke="#ffff" stroke-width="1.5"/>
+            <path opacity="0.5" d="M22 5.81466C22 4.48782 22 3.8244 21.5607 3.4122C21.1213 3 20.4142 3 19 3H5C3.58579 3 2.87868 3 2.43934 3.4122C2 3.8244 2 4.48782 2 5.81466" stroke="#ffff" stroke-width="1.5"/>
+            </svg>
+            
+        </a>
+        <ng-scrollbar class="relative h-full overflow-x-hidden ltr:-mr-3 ltr:pr-3 rtl:-ml-3 rtl:pl-3">
+            <div>
+                <div class="relative pb-5 text-center">
+                    <a
+                        href="javascript:;"
+                        class="absolute top-0 opacity-30 hover:opacity-100 ltr:right-0 rtl:left-0 dark:text-white"
+                        (click)="showFilter = false"
+                    >
+                        <icon-x class="h-5 w-5" />
+                    </a>
+                    <h4 class="mb-1 dark:text-white">Item Query Management Filter</h4>
+                    <p class="text-white-dark text-justify">Set preferences that will filter for your item query management preview.</p>
+                </div>
+                <div class="mb-3 ">
+                    <h5 class="mb-2 text-sm leading-none text-primary font-bold ">Company</h5>
+                    <ng-select class="custom-multiselect-small flex-1" *ngIf="userRoleLevel!=5"
+                    placeholder="Select Company" [(ngModel)]="itemQueryListFilterParams.companyId" style="text-transform: capitalize;"
+                     [clearable]="false">
+                     <ng-option value="" disabled>Select Company</ng-option>
+                    <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                     {{ company.companyName }}
+                     </ng-option>
+                    </ng-select>
+                    
+                </div>
+                <div class="mb-3">
+                    <h5 class="mb-2 text-sm leading-none text-primary font-bold">Branch</h5>
+                    <ng-select class="custom-multiselect-small flex-1" placeholder="SELECT BRANCH"
+                    [clearable]="true"
+                            [(ngModel)]="itemQueryListFilterParams.branchId" style="text-transform: capitalize" [clearable]="false"
+                            *ngIf="userRoleLevel != 5">
+                            <ng-option value="" disabled>Select Branch</ng-option>
+                            <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                                {{ branch.branchName | titlecase }}
+                            </ng-option>
+                    </ng-select>
+                    
+                </div>
+                <div class="mb-3">
+                    <h5 class="mb-2 text-sm leading-none text-primary font-bold">Brand</h5>
+                    <ng-select class="custom-multiselect-small flex-1" placeholder="Select Brand" [(ngModel)]="itemQueryListFilterParams.brandvalueId"
+            (change)="onBrandSelectionChange($event)" [clearable]="false">
+            <ng-option value="">Select Brand</ng-option>
+            <ng-option *ngFor="let brand of brandList" [value]="brand.brandId">
+                {{ brand.brandName }}
+            </ng-option>
+        </ng-select>
+                    
+                </div>
+                <div class="mb-3">
+                    <h5 class="mb-2 text-sm leading-none text-primary font-bold">Item Type</h5>
+                    <ng-container *ngFor="let attribute of lockedList; let index = index">
+                        <ng-select class="custom-multiselect-small flex-1" placeholder="{{ attribute.attributePlaceholder }}"
+                            [(ngModel)]="attribute.attributevalueId" [clearable]="false"
+                            (change)="onCustomFieldValueChange(attribute.attributeId, attribute.attributevalueId, index)"
+                            name="attributeValue_{{ index }}" [ngModelOptions]="{ standalone: true }">
+                            <ng-option selected value="">{{ attribute.attributePlaceholder }}</ng-option>
+                            <ng-option *ngFor="let option of attribute.attributeValueItems" [value]="option.attributevalueId">
+                                {{ option.attributevalueContent }} ({{ option.attributevalueCode }})
+                            </ng-option>
+                        </ng-select>
+                    </ng-container>
+                </div>
+
+                <div class="mb-3">
+                    <h5 class="mb-2 text-sm leading-none text-primary font-bold">Item Name</h5>
+                    <input [(ngModel)]="itemQueryListFilterParams.itemName" type="text" class="form-input flex-1 text-xs"
+                    placeholder="Search Item Name" (keydown.enter)="getAllSpareList()" />
+                </div>
+                <div class="mb-3">
+                    <h5 class="mb-2 text-sm leading-none text-primary font-bold">Item Number</h5>
+                    <input [(ngModel)]="itemQueryListFilterParams.partNumber" type="text" (keydown.enter)="getAllSpareList()"
+                    class="form-input flex-1 text-xs" placeholder="Search Item Number/ Code..." />
+                </div>
+                <div class="mb-3">
+                    <h5 class="mb-2 text-sm leading-none text-primary font-bold">Wild Card Search</h5>
+                    <div class="mt-5 text-primary">
+                        <label class="mb-0 inline-flex">
+                            <input
+                                ngxTippy="Wild card search"
+                                [ngModel]="itemQueryListFilterParams.isWildcardSearch"
+                                type="checkbox"
+                                class="form-checkbox"
+                                [ngModelOptions]="{standalone: true}"
+                            />
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="mt-3 flex gap-2">
+                        <button
+                            type="button"
+                            class="btn flex-auto btn-primary"
+                            (click)="getAllSpareList();"
+                        >
+                            Filter
+                        </button>
+                        <button
+                            type="button"
+                            class="btn flex-auto btn-outline-primary"
+                            (click)="reset_search();"
+                        >
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </ng-scrollbar>
+    </nav>
+</div>

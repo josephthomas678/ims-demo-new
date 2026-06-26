@@ -1,0 +1,146 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/sales-order-invoice-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Report</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Risk-Purchase-List</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1.5">
+    <div class="mb-5 flex flex-col gap-4 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Risk-Purchase-List</h5>
+    </div>
+
+<div class="datatable mt-1 relative min-h-[200px]">
+
+    <!-- Loader -->
+    <div *ngIf="itemsLoad"
+        class="absolute inset-0 flex items-center justify-center bg-white/60 z-10">
+        <span class="h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary"></span>
+    </div>
+
+    <!-- Classification Legend -->
+    <div class="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs bg-gray-50 p-3 rounded-md border">
+        <div class="flex items-center gap-1">🟢 <span><b>Core Stock</b> — Fast moving & profitable</span></div>
+        <div class="flex items-center gap-1">🔵 <span><b>Controlled Stock</b> — Needs monitoring</span></div>
+        <div class="flex items-center gap-1">🟡 <span><b>At-Risk Stock</b> — Slow moving / capital blocking</span></div>
+        <div class="flex items-center gap-1">🔴 <span><b>High Risk</b> — No movement in last year</span></div>
+        <div class="flex items-center gap-1">🟣 <span><b>New Stock</b></span></div>
+    </div>
+
+    <!-- FILTER BAR -->
+<!-- FILTER SECTION -->
+<div class="bg-white border rounded-md px-4 py-4 mb-4 shadow-sm">
+
+  <div class="grid grid-cols-12 gap-6 items-end">
+
+    <!-- Date -->
+    <div class="col-span-12 md:col-span-4">
+      <label class="block text-xs font-semibold text-gray-600 mb-1">
+        Date Range
+      </label>
+
+      <form [formGroup]="riskCalendarform" class="text-xs flex-1 w-full">
+        <ng2-flatpickr
+          [config]="riskCalendar"
+          (change)="DateFilter($event,false)"
+          formControlName="date3"
+          addClass="form-input">
+        </ng2-flatpickr>
+      </form>
+    </div>
+
+    <!-- Search -->
+    <div class="col-span-12 md:col-span-5">
+      <label class="block text-xs font-semibold text-gray-600 mb-1">
+        Part Number / Code
+      </label>
+
+      <input
+        [(ngModel)]="filteredriskItemParams.partNumber"
+        type="text"
+        class="form-input text-xs w-full"
+        placeholder="Search item number..."
+        (keydown.enter)="getRiskItemsList()"
+      />
+    </div>
+
+    <!-- Buttons -->
+    <div class="col-span-12 md:col-span-3 flex gap-3 justify-end">
+      <button
+        (click)="getRiskItemsList()"
+        class="px-4 py-2 text-xs bg-primary text-white rounded-md">
+        Search
+      </button>
+
+      <button
+        (click)="resetFilters()"
+        class="px-4 py-2 text-xs bg-gray-200 text-gray-700 rounded-md">
+        Reset
+      </button>
+    </div>
+
+  </div>
+</div>
+
+    <!-- DATATABLE -->
+    <ng-datatable
+        class="bh-table-compact bh-table-striped compact-table"
+        [rows]="riskItemList"
+        [columns]="cols"
+        [totalRows]="totalRows"
+        [sortable]="true"
+        [isServerMode]="true"
+        [loading]="itemsLoad"
+        [page]="filteredriskItemParams.page"
+        [pageSize]="filteredriskItemParams.size"
+        (changeServer)="changeServer($event)"
+    >
+
+        <!-- Item + Class -->
+        <ng-template slot="itemasterNumber" let-row="data">
+            <div *ngIf="getClassInfo(row?.risktrackItemId?.itemMaster?.itemasterStockClass) as classInfo"
+                 class="flex items-center gap-2">
+
+                <span [ngxTippy]="classInfo.label">
+                    {{ classInfo.icon }}
+                </span>
+
+                <span class="font-medium">
+                    {{ row?.risktrackItemId?.itemMaster?.itemasterNumber }}
+                </span>
+            </div>
+        </ng-template>
+
+        <!-- Invoice -->
+        <ng-template slot="costsheetInvoiceNumber" let-row="data">
+            {{ row?.risktrackCostsheet?.costsheetInvoiceNumber }}
+        </ng-template>
+            <ng-template slot="salesManName" let-row="data">
+                <div class="">
+                    <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                        <span *ngIf="row.salesManName" class="badge badge-outline-info">{{ row?.salesManName |titlecase }}</span>
+                    </div>
+                </div>
+            </ng-template>
+        <!-- Status -->
+        <ng-template slot="risktrackStatus" let-row="data">
+            <span class="status-badge"
+                  [ngClass]="row.risktrackStatus == 0 ? 'pending' : 'completed'">
+                {{ row.risktrackStatus == 0 ? 'Pending' : 'Completed' }}
+            </span>
+        </ng-template>
+
+    </ng-datatable>
+
+</div>
+</div>

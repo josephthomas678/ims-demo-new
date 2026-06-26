@@ -1,0 +1,248 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/report/daily-stock-status']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Reports</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/report/fast-moving-parts-report']" class="text-primary">Item Insight</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <div class="flex-1 text-sm">
+        <div class="pb-1">
+            <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+                <h5 class="text-lg font-semibold dark:text-white-light">Item Insight Report</h5>
+            </div>
+            <div class="mb-5">
+                <!-- <div class="flex">
+                    <input
+                        id="addonsRight"
+                        type="text"
+                        placeholder="Enter Part Numbers Comma Separated"
+                        class="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                        (paste)="onPaste($event)"
+                        [(ngModel)]="partNumbers"
+                    />
+                    
+                    <button type="button" class="btn btn-secondary w-60 ltr:rounded-l-none rtl:rounded-r-none" (click)="getItemDetails()" [disabled]="loadFlag">
+                        <svg
+                            *ngIf="loadFlag"
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2"
+                        >
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                        Search Parts
+                    </button>
+                </div> -->
+                <div class="mb-4 flex gap-4 border-b border-gray-300">
+                    <button
+                        type="button"
+                        class="px-4 py-2 font-semibold"
+                        [ngClass]="activeTab === 'PART' ? 'border-b-2 border-primary text-primary' : 'text-gray-500'"
+                        (click)="activeTab = 'PART'"
+                    >
+                        Search by Part Number
+                    </button>
+
+                    <button
+                        type="button"
+                        class="px-4 py-2 font-semibold"
+                        [ngClass]="activeTab === 'FILTER' ? 'border-b-2 border-primary text-primary' : 'text-gray-500'"
+                        (click)="activeTab = 'FILTER'"
+                    >
+                        Search by Brand & Type
+                    </button>
+                </div>
+                <div *ngIf="activeTab === 'PART'" class="mb-5">
+                    <div class="flex">
+                        <input
+                            type="text"
+                            placeholder="Enter Part Numbers Comma Separated"
+                            class="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                            (paste)="onPaste($event)"
+                            [(ngModel)]="partNumbers"
+                        />
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary w-60 ltr:rounded-l-none rtl:rounded-r-none"
+                            (click)="getItemDetails()"
+                            [disabled]="loadFlag"
+                        >
+                            <svg *ngIf="loadFlag" class="inline-block h-5 w-5 animate-[spin_2s_linear_infinite]">
+                                <!-- spinner -->
+                            </svg>
+                            Search Parts
+                        </button>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'FILTER'" class="mb-5">
+                    <div class="flex gap-4">
+                        <!-- Brand -->
+                        <ng-select
+                            class="w-64"
+                            placeholder="Select Brand"
+                            [items]="brandList"
+                            bindLabel="brandName"
+                            bindValue="brandName"
+                            [(ngModel)]="selectedBrand"
+                        >
+                        </ng-select>
+
+                        <!-- Type -->
+                        <ng-select
+                            class="w-64"
+                            placeholder="Select Type"
+                            [items]="typeList"
+                            bindLabel="itemTypeName"
+                            bindValue="itemTypeName"
+                            [(ngModel)]="selectedType"
+                        >
+                        </ng-select>
+
+                        <!-- Search -->
+                        <button type="button" class="btn btn-secondary w-40" (click)="getItemsByBrandAndType()" [disabled]="loadFlag">
+                            <svg *ngIf="loadFlag" class="inline-block h-5 w-5 animate-[spin_2s_linear_infinite]">
+                                <!-- spinner -->
+                            </svg>
+                            Search
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-2 flex">
+                    <button type="button" class="btn btn-danger btn-sm" (click)="exportToExcel()" [disabled]="groupedItems.length === 0 || isExporting">
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line></svg
+                        >EXPORT
+                    </button>
+                </div>
+                <div class="table-responsive table-container mt-2" style="overflow: visible">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Part Number</th>
+                                <th rowspan="2">Part Name</th>
+                                <th rowspan="2">Brand</th>
+                                <th rowspan="2">Type</th>
+                                <th rowspan="2">Unit</th>
+                                <th rowspan="2" class="text-center">Company</th>
+                                <th rowspan="2" class="text-right">Avg Cost</th>
+                                <th colspan="4" class="text-center">Purchase History</th>
+                                <!-- <th colspan="4" class="text-center">Sale History</th> -->
+                            </tr>
+                            <tr>
+                                <th>Supplier</th>
+                                <th class="text-center">Date</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-right">Price</th>
+                                <!-- <th>Customer</th>
+                                <th class="text-center">Date</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-right">Price</th> -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngFor="let item of groupedItems">
+                                <ng-container *ngFor="let company of item.im_co_id; let cIndex = index">
+                                    <ng-container *ngFor="let purchase of company.purchases; let pIndex = index">
+                                        <tr>
+                                            <td class="part-info" *ngIf="cIndex === 0 && pIndex === 0" [attr.rowspan]="getTotalPurchaseCount(item)">
+                                                {{ item.im_number }}
+                                            </td>
+                                            <td class="part-info" *ngIf="cIndex === 0 && pIndex === 0" [attr.rowspan]="getTotalPurchaseCount(item)">
+                                                {{ item.im_name | titlecase }}
+                                            </td>
+                                            <td class="part-info" *ngIf="cIndex === 0 && pIndex === 0" [attr.rowspan]="getTotalPurchaseCount(item)">
+                                                {{ item.brand_name | uppercase }}
+                                            </td>
+                                            <td class="part-info" *ngIf="cIndex === 0 && pIndex === 0" [attr.rowspan]="getTotalPurchaseCount(item)">
+                                                {{ item.attributes }}
+                                            </td>
+                                            <td class="part-info" *ngIf="cIndex === 0 && pIndex === 0" [attr.rowspan]="getTotalPurchaseCount(item)">
+                                                {{ item.unit_name }}
+                                            </td>
+                                            <td class="text-center" *ngIf="pIndex === 0" [attr.rowspan]="company.purchases.length">
+                                                {{ company.company_name | titlecase }}
+                                            </td>
+                                            <td class="part-info text-right" *ngIf="pIndex === 0" [attr.rowspan]="company.purchases.length">
+                                                {{ company.unit_cost | number : '1.2-2' }}
+                                            </td>
+                                            <td>{{ purchase.supplierDisplayName | titlecase }}</td>
+                                            <!-- Updated to use supplierDisplayName -->
+                                            <td class="text-center">{{ purchase.purchase_date | date : 'dd-MM-yyyy' }}</td>
+                                            <td class="text-center">{{ purchase.purchase_quantity | number : '1.2-2' }}</td>
+                                            <td class="text-right">{{ purchase.purchase_price | number : '1.2-2' }}</td>
+                                            <!-- <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td>
+                                            <td>-</td> -->
+                                        </tr>
+                                    </ng-container>
+                                </ng-container>
+                            </ng-container>
+                            <ng-container *ngIf="groupedItems.length === 0">
+                                <tr>
+                                    <td colspan="15" class="text-center" *ngIf="loadFlag === false">No Data Found</td>
+                                    <td colspan="15" class="text-center" *ngIf="loadFlag === true">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            width="24"
+                                            height="24"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            fill="none"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2"
+                                        >
+                                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                        </svg>
+                                        &nbsp; Loading...
+                                    </td>
+                                </tr>
+                            </ng-container>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

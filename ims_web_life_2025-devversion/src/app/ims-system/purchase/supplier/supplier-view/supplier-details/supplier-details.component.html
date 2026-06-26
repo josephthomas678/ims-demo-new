@@ -1,0 +1,405 @@
+<div class="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-3 xl:grid-cols-4">
+    <div class="ml-5">
+        <div class="flex items-center justify-between">
+            <h5 class="text-lg font-semibold dark:text-white-light">Vendor Details</h5>
+            <button type="submit" class="btn btn-primary rounded-full p-2 ltr:ml-auto rtl:mr-auto"
+                (click)="toggleUpdateSupplierDetailsModal()" *ngIf="hasPermission(29, 'featureEditFlag')">
+                <icon-pencil-paper />
+            </button>
+        </div>
+        <div class="flex">
+            <label class="text-primary font-semibold dark:text-white-light"
+                *ngIf="!supplier.supplierIscreditallowed">Transaction Type: Cash</label>
+        </div>
+        <div class="flex" *ngIf="supplier?.supplierIscreditallowed">
+            <label class="text-primary font-semibold dark:text-white-light"
+                *ngIf="supplier.supplierIscreditallowed">Transaction Type: Credit </label>
+        </div>
+        <div class="flex" *ngIf="supplier?.supplierIscreditallowed">
+            <label class="text-success font-semibold dark:text-white-light">Credit Available: </label>
+            <label class="text-success font-semibold dark:text-white-light">
+                &nbsp; {{
+                supplier?.supplierCreditLReached == null
+                ? supplier?.supplierCreditLimit.toFixed(2) + " / " + supplier?.supplierCreditLimit.toFixed(2)
+                : (supplier?.supplierCreditLimit - supplier?.supplierCreditLReached).toFixed(2) + " / " +
+                supplier?.supplierCreditLimit.toFixed(2)
+                }}
+            </label>
+        </div>
+        <div class="flex" *ngIf="supplier?.supplierIscreditallowed">
+            <label class="text-secondary font-semibold dark:text-white-light">Credit Period: </label>
+            <label class="text-secondary font-semibold dark:text-white-light">&nbsp; {{
+                supplier?.supplierPaymentTerms?.paymentTermsDueDays
+                }} Days</label>
+        </div>
+        <hr>
+        <ul class="mt-2 space-y-2 font-semibold text-white-dark">
+            <li class="flex items-center gap-2">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5"
+                        d="M14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4Z"
+                        fill="currentColor" />
+                    <path
+                        d="M13.25 9C13.25 8.58579 13.5858 8.25 14 8.25H19C19.4142 8.25 19.75 8.58579 19.75 9C19.75 9.41421 19.4142 9.75 19 9.75H14C13.5858 9.75 13.25 9.41421 13.25 9Z"
+                        fill="currentColor" />
+                    <path
+                        d="M14.25 12C14.25 11.5858 14.5858 11.25 15 11.25H19C19.4142 11.25 19.75 11.5858 19.75 12C19.75 12.4142 19.4142 12.75 19 12.75H15C14.5858 12.75 14.25 12.4142 14.25 12Z"
+                        fill="currentColor" />
+                    <path
+                        d="M15.25 15C15.25 14.5858 15.5858 14.25 16 14.25H19C19.4142 14.25 19.75 14.5858 19.75 15C19.75 15.4142 19.4142 15.75 19 15.75H16C15.5858 15.75 15.25 15.4142 15.25 15Z"
+                        fill="currentColor" />
+                    <path
+                        d="M9 11C10.1046 11 11 10.1046 11 9C11 7.89543 10.1046 7 9 7C7.89543 7 7 7.89543 7 9C7 10.1046 7.89543 11 9 11Z"
+                        fill="currentColor" />
+                    <path
+                        d="M9 17C13 17 13 16.1046 13 15C13 13.8954 11.2091 13 9 13C6.79086 13 5 13.8954 5 15C5 16.1046 5 17 9 17Z"
+                        fill="currentColor" />
+                </svg>
+                <span style="color: black;">{{ supplier.supplierDisplayName | titlecase }}</span>
+                <div>
+                    <ng-container *ngIf="supplierEditParams.get('supplierstatusFlag')?.value">
+                        <span
+                            class="rounded-full bg-[#e2a03f] px-4 py-1.5 text-xs text-white before:inline-block before:h-1.5 before:w-1.5 before:rounded-full before:bg-white ltr:before:mr-2 rtl:before:ml-2">
+                            INACTIVE
+                        </span>
+                    </ng-container>
+                </div>
+            </li>
+            <li class="flex items-center gap-2">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M10.75 2H12.75C14.6356 2 15.5784 2 16.1642 2.58579C16.75 3.17157 16.75 4.11438 16.75 6V21.25H21.25H21.75C22.1642 21.25 22.5 21.5858 22.5 22C22.5 22.4142 22.1642 22.75 21.75 22.75H1.75C1.33579 22.75 1 22.4142 1 22C1 21.5858 1.33579 21.25 1.75 21.25H5.25H6.75V6C6.75 4.11438 6.75 3.17157 7.33579 2.58579C7.92157 2 8.86438 2 10.75 2ZM11.75 4.25C12.1642 4.25 12.5 4.58579 12.5 5V6.25H13.75C14.1642 6.25 14.5 6.58579 14.5 7C14.5 7.41421 14.1642 7.75 13.75 7.75H12.5V9C12.5 9.41421 12.1642 9.75 11.75 9.75C11.3358 9.75 11 9.41421 11 9V7.75H9.75C9.33579 7.75 9 7.41421 9 7C9 6.58579 9.33579 6.25 9.75 6.25H11V5C11 4.58579 11.3358 4.25 11.75 4.25ZM9 12C9 11.5858 9.33579 11.25 9.75 11.25H13.75C14.1642 11.25 14.5 11.5858 14.5 12C14.5 12.4142 14.1642 12.75 13.75 12.75H9.75C9.33579 12.75 9 12.4142 9 12ZM9 15C9 14.5858 9.33579 14.25 9.75 14.25H13.75C14.1642 14.25 14.5 14.5858 14.5 15C14.5 15.4142 14.1642 15.75 13.75 15.75H9.75C9.33579 15.75 9 15.4142 9 15ZM11.75 18.25C12.1642 18.25 12.5 18.5858 12.5 19V21.25H11V19C11 18.5858 11.3358 18.25 11.75 18.25Z"
+                        fill="currentColor" />
+                    <path opacity="0.5"
+                        d="M20.9129 5.88881C21.25 6.39325 21.25 7.09549 21.25 8.49995V21.2499H21.75C22.1642 21.2499 22.5 21.5857 22.5 21.9999C22.5 22.4142 22.1642 22.7499 21.75 22.7499H1.75C1.33579 22.7499 1 22.4142 1 21.9999C1 21.5857 1.33579 21.2499 1.75 21.2499H2.25V8.49995C2.25 7.09549 2.25 6.39325 2.58706 5.88881C2.73298 5.67043 2.92048 5.48293 3.13886 5.33701C3.58008 5.04219 5.67561 5.00524 6.75702 5.00061C6.75291 5.292 6.75294 5.59649 6.75298 5.91045L6.75299 5.99995V7.24995H4.25C3.83579 7.24995 3.5 7.58573 3.5 7.99995C3.5 8.41416 3.83579 8.74995 4.25 8.74995H6.75299V10.2499H4.25C3.83579 10.2499 3.5 10.5857 3.5 10.9999C3.5 11.4142 3.83579 11.7499 4.25 11.7499H6.75299V13.2499H4.25C3.83579 13.2499 3.5 13.5857 3.5 13.9999C3.5 14.4142 3.83579 14.7499 4.25 14.7499H6.75299V21.2499H16.7529V14.7499H19.25C19.6642 14.7499 20 14.4142 20 13.9999C20 13.5857 19.6642 13.2499 19.25 13.2499H16.7529V11.7499H19.25C19.6642 11.7499 20 11.4142 20 10.9999C20 10.5857 19.6642 10.2499 19.25 10.2499H16.7529V8.74995H19.25C19.6642 8.74995 20 8.41416 20 7.99995C20 7.58573 19.6642 7.24995 19.25 7.24995H16.7529V5.99995L16.7529 5.91046V5.91043C16.753 5.59648 16.753 5.292 16.7489 5.00061C17.8303 5.00524 19.9199 5.04219 20.3611 5.33701C20.5795 5.48293 20.767 5.67043 20.9129 5.88881Z"
+                        fill="currentColor" />
+                </svg>
+                <span style="color: black;">{{ supplier.supplierCompany.companyName| titlecase }}</span>
+            </li>
+            <li>
+                <a href="javascript:;" class="flex items-center gap-2">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path opacity="0.5"
+                            d="M14.2 3H9.8C5.65164 3 3.57746 3 2.28873 4.31802C1 5.63604 1 7.75736 1 12C1 16.2426 1 18.364 2.28873 19.682C3.57746 21 5.65164 21 9.8 21H14.2C18.3484 21 20.4225 21 21.7113 19.682C23 18.364 23 16.2426 23 12C23 7.75736 23 5.63604 21.7113 4.31802C20.4225 3 18.3484 3 14.2 3Z"
+                            fill="currentColor" />
+                        <path
+                            d="M19.1284 8.03302C19.4784 7.74133 19.5257 7.22112 19.234 6.87109C18.9423 6.52106 18.4221 6.47377 18.0721 6.76546L15.6973 8.74444C14.671 9.59966 13.9585 10.1915 13.357 10.5784C12.7747 10.9529 12.3798 11.0786 12.0002 11.0786C11.6206 11.0786 11.2258 10.9529 10.6435 10.5784C10.0419 10.1915 9.32941 9.59966 8.30315 8.74444L5.92837 6.76546C5.57834 6.47377 5.05812 6.52106 4.76643 6.87109C4.47474 7.22112 4.52204 7.74133 4.87206 8.03302L7.28821 10.0465C8.2632 10.859 9.05344 11.5176 9.75091 11.9661C10.4775 12.4334 11.185 12.7286 12.0002 12.7286C12.8154 12.7286 13.523 12.4334 14.2495 11.9661C14.947 11.5176 15.7372 10.859 16.7122 10.0465L19.1284 8.03302Z"
+                            fill="currentColor" />
+                    </svg>
+                    <span class="truncate text-primary">{{ supplier.supplierEmail ? supplier.supplierEmail : '-'
+                        }}</span>
+                </a>
+            </li>
+            <li class="flex items-center gap-2">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 9L19 5M19 5V8M19 5H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path opacity="0.5"
+                        d="M10.0376 5.31617L10.6866 6.4791C11.2723 7.52858 11.0372 8.90532 10.1147 9.8278C10.1147 9.8278 10.1147 9.8278 10.1147 9.8278C10.1146 9.82792 8.99588 10.9468 11.0245 12.9755C13.0525 15.0035 14.1714 13.8861 14.1722 13.8853C14.1722 13.8853 14.1722 13.8853 14.1722 13.8853C15.0947 12.9628 16.4714 12.7277 17.5209 13.3134L18.6838 13.9624C20.2686 14.8468 20.4557 17.0692 19.0628 18.4622C18.2258 19.2992 17.2004 19.9505 16.0669 19.9934C14.1588 20.0658 10.9183 19.5829 7.6677 16.3323C4.41713 13.0817 3.93421 9.84122 4.00655 7.93309C4.04952 6.7996 4.7008 5.77423 5.53781 4.93723C6.93076 3.54428 9.15317 3.73144 10.0376 5.31617Z"
+                        fill="currentColor" />
+                </svg>
+                <span style="color: black;">{{ supplier.supplierCountryCode }} {{
+                    supplier.supplierContactNumber }}</span>
+            </li>
+            <li class="flex items-center gap-2" *ngIf="supplier.supplierWhatsapp?.length > 0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 256 258">
+                    <defs>
+                        <linearGradient id="logosWhatsappIcon0" x1="50%" x2="50%" y1="100%" y2="0%">
+                            <stop offset="0%" stop-color="#1faf38" />
+                            <stop offset="100%" stop-color="#60d669" />
+                        </linearGradient>
+                        <linearGradient id="logosWhatsappIcon1" x1="50%" x2="50%" y1="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f9f9f9" />
+                            <stop offset="100%" stop-color="#fff" />
+                        </linearGradient>
+                    </defs>
+                    <path fill="url(#logosWhatsappIcon0)"
+                        d="M5.463 127.456c-.006 21.677 5.658 42.843 16.428 61.499L4.433 252.697l65.232-17.104a123 123 0 0 0 58.8 14.97h.054c67.815 0 123.018-55.183 123.047-123.01c.013-32.867-12.775-63.773-36.009-87.025c-23.23-23.25-54.125-36.061-87.043-36.076c-67.823 0-123.022 55.18-123.05 123.004" />
+                    <path fill="url(#logosWhatsappIcon1)"
+                        d="M1.07 127.416c-.007 22.457 5.86 44.38 17.014 63.704L0 257.147l67.571-17.717c18.618 10.151 39.58 15.503 60.91 15.511h.055c70.248 0 127.434-57.168 127.464-127.423c.012-34.048-13.236-66.065-37.3-90.15C194.633 13.286 162.633.014 128.536 0C58.276 0 1.099 57.16 1.071 127.416m40.24 60.376l-2.523-4.005c-10.606-16.864-16.204-36.352-16.196-56.363C22.614 69.029 70.138 21.52 128.576 21.52c28.3.012 54.896 11.044 74.9 31.06c20.003 20.018 31.01 46.628 31.003 74.93c-.026 58.395-47.551 105.91-105.943 105.91h-.042c-19.013-.01-37.66-5.116-53.922-14.765l-3.87-2.295l-40.098 10.513z" />
+                    <path fill="#fff"
+                        d="M96.678 74.148c-2.386-5.303-4.897-5.41-7.166-5.503c-1.858-.08-3.982-.074-6.104-.074c-2.124 0-5.575.799-8.492 3.984c-2.92 3.188-11.148 10.892-11.148 26.561s11.413 30.813 13.004 32.94c1.593 2.123 22.033 35.307 54.405 48.073c26.904 10.609 32.379 8.499 38.218 7.967c5.84-.53 18.844-7.702 21.497-15.139c2.655-7.436 2.655-13.81 1.859-15.142c-.796-1.327-2.92-2.124-6.105-3.716s-18.844-9.298-21.763-10.361c-2.92-1.062-5.043-1.592-7.167 1.597c-2.124 3.184-8.223 10.356-10.082 12.48c-1.857 2.129-3.716 2.394-6.9.801c-3.187-1.598-13.444-4.957-25.613-15.806c-9.468-8.442-15.86-18.867-17.718-22.056c-1.858-3.184-.199-4.91 1.398-6.497c1.431-1.427 3.186-3.719 4.78-5.578c1.588-1.86 2.118-3.187 3.18-5.311c1.063-2.126.531-3.986-.264-5.579c-.798-1.593-6.987-17.343-9.819-23.64" />
+                </svg>
+                <span class="badge bg-success" style="cursor: pointer" (click)="openWhatsappChat()">{{
+                    supplier.supplierWbCountryCode }} {{ supplier.supplierWhatsapp }}</span>
+            </li>
+        </ul>
+        <div class="flex items-center justify-between w-full">
+            <h4 class="text-lg font-semibold dark:text-white-light">Active/Inactive</h4>
+            <label class="w-12 h-6 relative">
+                <input type="checkbox" class="custom_switch absolute w-full h-full opacity-0 z-10 cursor-pointer peer"
+                    id="custom_switch_checkbox2" [checked]="!supplierEditParams.get('supplierstatusFlag')?.value"
+                    (change)="onToggle($event)" />
+                <span for="custom_switch_checkbox2"
+                    class="outline_checkbox bg-icon border-2 border-danger dark:border-danger block h-full rounded-full before:absolute before:left-1 before:bg-danger dark:before:bg-danger before:bottom-1 before:w-4 before:h-4 before:rounded-full before:bg-[url('../images/close.svg')] before:bg-no-repeat before:bg-center peer-checked:before:left-7 peer-checked:before:bg-[url('../images/checked.svg')] peer-checked:border-success peer-checked:before:bg-success before:transition-all before:duration-300">
+                </span>
+            </label>
+        </div>
+    </div>
+    <div class="lg:col-span-2 xl:col-span-3">
+        <div class="panel overflow-hidden mb-1">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-lg font-bold">Statement</div>
+                </div>
+                <!-- <div hlMenu class="dropdown">
+                    <button type="button" hlMenuButton>
+                        <icon-horizontal-dots class="hover:opacity-80 opacity-70" />
+                    </button>
+                    <ul *hlMenuItems @toggleAnimation class="ltr:right-0 rtl:left-0">
+                        <li>
+                            <a href="javascript:;" *hlMenuItem="let menuItem">View Report</a>
+                        </li>
+                        <li>
+                            <a href="javascript:;" *hlMenuItem="let menuItem">Edit Report</a>
+                        </li>
+                    </ul>
+                </div> -->
+            </div>
+            <div class="relative mt-3">
+                <div class="absolute -bottom-12 h-24 w-24 ltr:-right-12 rtl:-left-12">
+                    <icon-circle-check class="text-success opacity-20 w-full h-full" />
+                </div>
+                <div class="grid grid-cols-4 gap-2 md:grid-cols-4">
+                    <div>
+                        <div class="text-primary">Total Purchase Amount</div>
+                        <div class="mt-2 text-2xl font-semibold">AED 0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-primary">Total Gross Profit</div>
+                        <div class="mt-2 text-2xl font-semibold">AED 0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-primary">Pending Payment</div>
+                        <div class="mt-2 text-2xl font-semibold">AED 0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-primary">Paid Amount</div>
+                        <div class="mt-2 text-2xl font-semibold">AED 0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4">
+        <div class="mb-5 flex items-center justify-between">
+            <h5 class="text-lg font-semibold dark:text-white-light">Recent Cost Sheet</h5>
+        </div>
+        <ng-datatable [rows]="supplierCostSheetList" [columns]="cols" [sortable]="true" [loading]="itemsLoad"
+            skin="bh-table-compact bh-table-striped compact-table"
+            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+            <ng-template slot="costsheetStatus" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3">
+                        <span class="badge badge-outline-primary" *ngIf="row.costsheetStatus=='0'">Draft</span>
+                        <span class="badge badge-outline-warning" *ngIf="row.costsheetStatus=='1'">Approval</span>
+                        <span class="badge badge-outline-info" *ngIf="row.costsheetStatus=='2'">Finalized</span>
+                        <span class="badge badge-outline-danger" *ngIf="row.costsheetStatus=='3'">Rejected</span>
+                        <span class="badge badge-outline-warning" *ngIf="row.costsheetStatus=='4'">Re-reviewing</span>
+                        <span class="badge badge-outline-success" *ngIf="row.costsheetStatus=='5'">Settled</span>
+                        <span class="badge badge-outline-warning" *ngIf="row.costsheetStatus=='6'">Partially
+                            Settled</span>
+                        <span class="badge badge-outline-dark" *ngIf="row.costsheetStatus=='7'">Pending
+                        </span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="action" let-value="data">
+                <div class="text-center">
+                    <button type="button" ngxTippy="Edit" *ngIf="hasPermission(31, 'featureEditFlag')"
+                        (click)="navigateToCostSheet(value.costsheetId)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.5999C5.26166 13.1771 4.97308 13.4656 4.7249 13.7838C4.43213 14.1592 4.18114 14.5653 3.97634 14.995C3.80273 15.3593 3.67368 15.7465 3.41556 16.5208L2.32181 19.8021L2.05445 20.6042C1.92743 20.9852 2.0266 21.4053 2.31063 21.6894C2.59466 21.9734 3.01478 22.0726 3.39584 21.9456L4.19792 21.6782L7.47918 20.5844L7.47919 20.5844C8.25353 20.3263 8.6407 20.1973 9.00498 20.0237C9.43469 19.8189 9.84082 19.5679 10.2162 19.2751C10.5344 19.0269 10.8229 18.7383 11.4001 18.1612L11.4001 18.1612L19.9213 9.63993L20.8482 8.71306C22.3839 7.17735 22.3839 4.68748 20.8482 3.15178C19.3125 1.61607 16.8226 1.61607 15.2869 3.15178Z"
+                                stroke="currentColor" stroke-width="1.5" />
+                            <path opacity="0.5"
+                                d="M14.36 4.07812C14.36 4.07812 14.4759 6.04774 16.2138 7.78564C17.9517 9.52354 19.9213 9.6394 19.9213 9.6394M4.19789 21.6777L2.32178 19.8015"
+                                stroke="currentColor" stroke-width="1.5" />
+                        </svg>
+                    </button>
+                </div>
+            </ng-template>
+        </ng-datatable>
+    </div>
+</div>
+
+<!-- Edit Supplier Modal -->
+<modal #editSupplierModal class="no-footer" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Edit Vendor Details</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="supplierEditParams" class="text-sm" (ngSubmit)="editSupplierDetails()" ngNativeValidate>
+            <div class="mb-1 flex">
+                <div style="width: 40%" class="flex items-center border border-[#e0e6ed]
+                     bg-[#eee] px-3 font-semibold dark:border-[#17263c]
+                      dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0
+                       rtl:rounded-r-md rtl:border-l-0">
+                    Vendor Name<span style="color: red;">*</span>
+                </div>
+                <input type="text" [ngClass]="{
+                    'border-red-500 placeholder-red-500': isSubmitForm && supplierEditParams.controls['supplierName'].errors,
+                    'border-green-500': isSubmitForm && !supplierEditParams.controls['supplierName'].errors
+                }" formControlName="supplierName" (ngModelChange)="updateDisplayNames()" placeholder="Vendor Name"
+                    class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="60" />
+            </div>
+            <ng-container *ngIf="isSubmitForm && supplierEditParams.controls['supplierName'].errors">
+                <p class="mt-1 text-danger" style="text-align: end;">Please enter valid vendor name</p>
+            </ng-container>
+            <div class="mb-1 flex">
+                <div style="width: 40%"
+                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                    Contact Name<span style="color: red;">*</span>
+                </div>
+                <input type="text" [ngClass]="{
+                    'border-red-500 placeholder-red-500': isSubmitForm && supplierEditParams.controls['supplierCompanyName'].errors,
+                    'border-green-500': isSubmitForm && !supplierEditParams.controls['supplierCompanyName'].errors
+                }" (ngModelChange)="updateDisplayNames()" placeholder="Company Name"
+                    formControlName="supplierCompanyName"
+                    class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="60" />
+            </div>
+            <ng-container *ngIf="isSubmitForm && supplierEditParams.controls['supplierCompanyName'].errors">
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="supplierEditParams.controls['supplierCompanyName'].errors['required']">
+                    Please enter contact name
+                </p>
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="supplierEditParams.controls['supplierCompanyName'].errors['minlength']">
+                    Vendor name must be at least 4 characters long
+                </p>
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="supplierEditParams.controls['supplierCompanyName'].errors['maxlength']">
+                    Vendor name must not exceed 60 characters
+                </p>
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="supplierEditParams.controls['supplierCompanyName'].errors['pattern']">
+                    Please enter valid contact name
+                </p>
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="supplierEditParams.controls['supplierCompanyName'].errors['duplicate']">
+                    Please enter another contact name
+                </p>
+            </ng-container>
+            <div class="mb-1 flex">
+                <div style="width: 39%"
+                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                    Display Name
+                </div>
+                <ng-select class="custom-multiselect" style="width: 100%" formControlName="selectedDisplayName">
+                    <ng-option *ngFor="let name of displayNames" [value]="name">{{ name }}</ng-option>
+                </ng-select>
+            </div>
+            <!-- <div class="mb-1 flex" *ngIf="userRoleLevel!=5">
+                <div style="width: 40%"
+                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                    Select Company<span style="color: red;">*</span>
+                </div>
+                <ng-select class="custom-multiselect" style="width: 100%" formControlName="supplierCompanyId"
+                    (change)="onCompanyChange($event)">
+                    <ng-option value="">Select Company</ng-option>
+                    <ng-option *ngFor="let comp of companyList" [value]="comp.companyId">{{ comp.companyName
+                        }}</ng-option>
+                </ng-select>
+            </div> -->
+            <ng-container *ngIf="isSubmitForm && supplierEditParams.controls['supplierCompanyId'].errors">
+                <p class="mt-1 text-danger" style=" text-align: end;">Please choose company</p>
+            </ng-container>
+            <div class="mb-1 flex">
+                <div style="width: 40%"
+                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                    Email
+                </div>
+                <input type="email" placeholder="Enter Email Id" formControlName="supplierEmail" [ngClass]="{
+                    'border-red-500 placeholder-red-500': isSubmitForm && supplierEditParams.controls['supplierEmail'].errors,
+                    'border-green-500': isSubmitForm && !supplierEditParams.controls['supplierEmail'].errors
+                }" class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow" maxlength="100" />
+            </div>
+            <ng-container *ngIf="isSubmitForm && supplierEditParams.controls['supplierEmail'].errors">
+                <p class="mt-1 text-danger" style="text-align: end;">Please enter valid email id</p>
+            </ng-container>
+            <div class="mb-1 flex">
+                <div style="width: 29%"
+                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                    Contact Number<span style="color: red;">*</span>
+                </div>
+                <div style="width: 100px">
+                    <ng-select placeholder="Select Country Code" id="supplierCountryCode" [items]="countryCodes"
+                        bindLabel="label" bindValue="value" formControlName="supplierCountryCode" [searchable]="true"
+                        [clearable]="false">
+                    </ng-select>
+                </div>
+                <input type="number" placeholder="Enter Contact Number" (wheel)="onMouseWheel($event)"
+                    formControlName="supplierContactNumber" (keydown)="limitInput($event)" [ngClass]="{'border-red-500 placeholder-red-500':
+                                isSubmitForm &&
+                                supplierEditParams.controls['supplierContactNumber'].errors,
+                                'border-green-500':
+                                isSubmitForm &&
+                                !supplierEditParams.controls['supplierContactNumber'].errors
+                            }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" min="0" />
+            </div>
+            <ng-container *ngIf="isSubmitForm && supplierEditParams.controls['supplierContactNumber'].errors">
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="supplierEditParams.controls['supplierContactNumber'].errors['required']">
+                    Please enter mobile number
+                </p>
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="supplierEditParams.controls['supplierContactNumber'].errors['pattern']">
+                    Please enter valid mobile number
+                </p>
+            </ng-container>
+            <div class="mb-1 flex">
+                <div style="width: 29%"
+                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                    Whatsapp
+                </div>
+                <div style="width: 100px">
+                    <ng-select placeholder="Select Country Code" id="supplierWbCountryCode" [items]="countryCodes"
+                        bindLabel="label" bindValue="value" formControlName="supplierWbCountryCode" [searchable]="true"
+                        [clearable]="false">
+                    </ng-select>
+                </div>
+                <input type="number" placeholder="Enter Contact Number" (wheel)="onMouseWheel($event)"
+                    formControlName="supplierWhatsapp" (keydown)="WAlimitInput($event)" [ngClass]="{'border-red-500 placeholder-red-500':
+                                isSubmitForm &&
+                                supplierEditParams.controls['supplierWhatsapp'].errors,
+                                'border-green-500':
+                                isSubmitForm &&
+                                !supplierEditParams.controls['supplierWhatsapp'].errors
+                            }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" min="0" />
+            </div>
+            <ng-container *ngIf="isSubmitForm && supplierEditParams.controls['supplierWhatsapp'].errors">
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="supplierEditParams.controls['supplierWhatsapp'].errors['pattern']">
+                    Please enter valid whatsapp number
+                </p>
+            </ng-container>
+            <div class="mb-1 flex">
+                <p class="text-sm dark:text-white-light">
+                    NB: Display Name will be displayed while you create invoice
+                </p>
+            </div>
+            <div class="mt-8 flex items-center justify-end">
+                <button type="button" class="btn btn-outline-danger"
+                    (click)="editSupplierModal.close()">DISCARD</button>
+                <button type="submit" class="btn btn-primary ltr:ml-4 rtl:mr-4" [disabled]="is_btn_active==true">
+                    <ng-container *ngIf="is_btn_active==true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                            fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2">
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </ng-container>
+                    UPDATE</button>
+            </div>
+        </form>
+    </ng-template>
+</modal>

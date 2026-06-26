@@ -1,0 +1,106 @@
+<div class="panel">
+    <div class="flex flex-wrap justify-between gap-4 px-4">
+        <div class="text-2xl font-semibold uppercase">Receipt</div>
+        <div class="shrink-0">
+            <img src="/assets/images/dummy.jpg" alt="" class="w-14 ltr:ml-auto rtl:mr-auto" />
+        </div>
+    </div>
+    <div class="px-4 ltr:text-right rtl:text-left">
+        <div class="mt-3 space-y-1 text-white-dark">
+            <div>{{ shippingAddress }}</div>
+            <div>{{ emailId }}</div>
+            <div>{{ contactNumber }}</div>
+        </div>
+    </div>
+    <hr class="my-6 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+    <div class="flex flex-col flex-wrap justify-between gap-6 lg:flex-row">
+        <div class="flex-1">
+            <div class="space-y-1 text-white-dark">
+                <div>Issue For:</div>
+                <div class="font-semibold text-black dark:text-dark">Customer Name: {{
+                    selectedCustomer?.customerCompanyName || ' ' }}</div>
+                <div>Shipping Address: {{ shippingAddress }}</div>
+                <div>Contact Number: {{ contactNumber }}</div>
+            </div>
+        </div>
+        <div class="flex flex-col justify-between gap-6 sm:flex-row lg:w-2/3">
+            <div class="xl:1/3 sm:w-1/2 lg:w-2/5">
+            </div>
+            <div class="xl:1/3 sm:w-1/2 lg:w-2/5">
+                <div class="mb-2 flex w-full items-center justify-between">
+                    <div class="text-white-dark">Invoice Number:</div>
+                    <div class="whitespace-nowrap">{{ invoiceDetails?.salesorderInvoiceNumber || ' ' }}</div>
+                </div>
+                <div class="mb-2 flex w-full items-center justify-between">
+                    <div class="text-white-dark">TRN Number:</div>
+                    <div class="whitespace-nowrap">{{ selectedCustomer?.customerTaxNumber || ' ' }}</div>
+                </div>
+                <div class="mb-2 flex w-full items-center justify-between">
+                    <div class="text-white-dark">Date:</div>
+                    <div class="whitespace-nowrap">{{ invoiceDate }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive mt-6">
+        <table class="table-striped">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Part Number</th>
+                    <th>Brand</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Unit Cost</th>
+                    <th>VAT</th>
+                    <th class="ltr:text-right rtl:text-left">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of salesItems; let i = index">
+                    <td>{{ i + 1 }}</td> <!-- Auto-incrementing S.No -->
+                    <td>{{ item.salesitemitemmaster.itemMaster.itemasterNumber}} </td>
+                    <td>{{ item.salesitemitemmaster.iteminventoryBrandId.brandName }}</td>
+                    <td></td>
+                    <td>{{ item.salesitemQuantity }}</td>
+                    <td>{{ item.salesitemUnitcost }}</td>
+                    <td>{{ item.salesitemVAT }}</td>
+                    <td class="ltr:text-right rtl:text-left">{{ (item.salesitemQuantity * item.salesitemUnitcost) +
+                        (item.salesitemVAT) }}</td> <!-- Calculated Amount -->
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-6 grid grid-cols-1 px-4 sm:grid-cols-2">
+        <div></div>
+        <div class="space-y-2 ltr:text-right rtl:text-left">
+            <div class="flex items-center">
+                <div class="flex-1">Total Amount:</div>
+                <div class="w-[37%]">AED {{invoiceDetails?.salesorderTotal || 0}}</div>
+            </div>
+            <div class="flex items-center">
+                <div class="flex-1">VAT:</div>
+                <div class="w-[37%]">AED {{invoiceDetails?.salesorderVAT || 0}}</div>
+            </div>
+            <div class="flex items-center">
+                <div class="flex-1">Discount:</div>
+                <div class="w-[37%]">AED {{invoiceDetails?.salesorderDiscount || 0}}</div>
+            </div>
+            <div class="flex items-center">
+                <div class="flex-1">Net Amount:</div>
+                <div class="w-[37%]">AED {{ (invoiceDetails?.salesorderTotal || 0) + (invoiceDetails?.salesorderVAT
+                    || 0) - (invoiceDetails?.salesorderDiscount || 0) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 lg:justify-end">
+        <button type="button" class="btn btn-outline-primary btn-sm gap-2" (click)="print()">
+            <icon-printer />
+            PRINT
+        </button>
+        <button type="button" class="btn btn-outline-success btn-sm gap-2">
+            <icon-download />
+            DOWNLOAD
+        </button>
+    </div>
+</div>

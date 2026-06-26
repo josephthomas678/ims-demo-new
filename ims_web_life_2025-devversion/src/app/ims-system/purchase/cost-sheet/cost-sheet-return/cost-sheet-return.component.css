@@ -1,0 +1,30 @@
+.flex-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.po-number {
+  color: blue;
+  text-decoration: none;
+}
+
+.po-number:hover {
+  text-decoration: underline;
+}
+
+.input-small {
+  width: 150px;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}

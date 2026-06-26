@@ -1,0 +1,56 @@
+.po-number {
+  color: blue;
+  text-decoration: none;
+}
+
+.po-number:hover {
+  text-decoration: underline;
+}
+
+.input-small {
+  width: 150px;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.table-container {
+  max-height: 75vh;
+  overflow-y: auto;
+  position: relative;
+  font-size: 13px !important;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+thead,
+tfoot {
+  position: sticky;
+  z-index: 2;
+}
+
+thead {
+  top: 0;
+  background-color: lightgrey;
+}
+
+tfoot {
+  bottom: 0;
+  background-color: #e9e9e9;
+}
+
+::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked {
+  background-color: #c8e4ff;
+  color: #333;
+}

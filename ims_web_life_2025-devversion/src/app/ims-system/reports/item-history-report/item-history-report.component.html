@@ -1,0 +1,767 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/report/daily-stock-status']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Reports</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/report/fast-moving-parts-report']" class="text-primary">Item Movement</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <div class="flex-1 text-sm">
+        <div class="pb-1">
+            <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+                <h5 class="text-lg font-semibold dark:text-white-light">Item Movement Report</h5>
+            </div>
+            <div class="mb-5">
+                <div class="mb-4 flex gap-4 border-b border-gray-300">
+                    <button
+                        type="button"
+                        class="px-4 py-2 font-semibold"
+                        [ngClass]="activeTab === 'INVOICE' ? 'border-b-2 border-primary text-primary' : 'text-gray-500'"
+                        (click)="changeTab('INVOICE')"
+                    >
+                        Search by Cost Sheet Invoice Number
+                    </button>
+
+                    <button
+                        type="button"
+                        class="px-4 py-2 font-semibold"
+                        [ngClass]="activeTab === 'PART' ? 'border-b-2 border-primary text-primary' : 'text-gray-500'"
+                        (click)="changeTab('PART')"
+                    >
+                        Search by Part Number
+                    </button>
+                    <button
+                        type="button"
+                        class="px-4 py-2 font-semibold"
+                        [ngClass]="activeTab === 'DATE_RANGE' ? 'border-b-2 border-primary text-primary' : 'text-gray-500'"
+                        (click)="activeTab = 'DATE_RANGE'"
+                    >
+                        Search by Date Range
+                    </button>
+                </div>
+                <div *ngIf="activeTab === 'INVOICE'" class="mb-5">
+                    <div class="flex">
+                        <!-- <input
+                            type="text"
+                            placeholder="Enter Cost Sheet Invoice Number"
+                            class="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                            [(ngModel)]="invoiceNumber"
+                        /> -->
+                        <ng-select class="custom-multiselect w-full" [(ngModel)]="invoiceNumber" (input)="onItemChange($event)" (change)="getItemDetails()">
+                            <ng-option value="" disable>Select Vendor Invoice Number</ng-option>
+                            <ng-option *ngFor="let invoice of supplierInvoiceList" [value]="invoice.costsheetId">
+                                {{ invoice.costsheetInvoiceNumber | uppercase }} (<b>{{ invoice.costsheetSupplierInvoiceNumber | uppercase }}</b> -
+                                {{ invoice.supplierDisplayName }})
+                            </ng-option>
+                        </ng-select>
+                        <button
+                            type="button"
+                            class="btn btn-secondary w-60 ltr:rounded-l-none rtl:rounded-r-none"
+                            (click)="getItemDetails()"
+                            [disabled]="loadFlag"
+                        >
+                            <svg *ngIf="loadFlag" class="inline-block h-5 w-5 animate-[spin_2s_linear_infinite]">
+                                <!-- spinner -->
+                            </svg>
+                            Search Parts
+                        </button>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'PART'" class="mb-5">
+                    <div class="flex gap-4">
+                        <input
+                            type="text"
+                            placeholder="Enter Part Numbers Comma Separated"
+                            class="form-input ltr:rounded-r-none rtl:rounded-l-none"
+                            (paste)="onPaste($event)"
+                            [(ngModel)]="partNumbers"
+                        />
+                        <button type="button" class="btn btn-secondary w-40" (click)="getItemDetails()" [disabled]="loadFlag">
+                            <svg *ngIf="loadFlag" class="inline-block h-5 w-5 animate-[spin_2s_linear_infinite]"></svg>
+                            Search
+                        </button>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'DATE_RANGE'" class="mb-5">
+                    <div class="flex items-center justify-between">
+                        <!-- LEFT SIDE -->
+                        <div class="flex items-center gap-3">
+                            <form [formGroup]="rangeCalendarform" class="w-32 sm:w-64">
+                                <ng2-flatpickr
+                                    [config]="rangeCalendar"
+                                    (change)="DateFilter($event, false)"
+                                    [placeholder]="defaultFilterDate"
+                                    formControlName="date3"
+                                    addClass="form-input"
+                                >
+                                </ng2-flatpickr>
+                            </form>
+
+                            <button type="button" class="btn btn-secondary w-60" (click)="getItemDetails()" [disabled]="loadFlag">
+                                <svg *ngIf="loadFlag" class="inline-block h-5 w-5 animate-[spin_2s_linear_infinite]">
+                                    <!-- spinner -->
+                                </svg>
+                                Search Parts
+                            </button>
+                        </div>
+
+                        <!-- RIGHT SIDE -->
+                        <button
+                            type="button"
+                            class="btn btn-danger btn-sm"
+                            *ngIf="filteredItemList.length > 0"
+                            (click)="exportToExcel()"
+                            [disabled]="filteredItemList.length === 0 || isExporting"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            EXPORT
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cost Sheet Summary Card -->
+                <div *ngIf="activeTab === 'INVOICE'" class="rounded-xl border border-gray-200 bg-white px-6 py-4 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-4 text-sm">
+                        <!-- Invoice -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Invoice</span>
+                            <span class="font-semibold text-gray-900">
+                                {{ selectedCostSheet?.invoiceNumber | uppercase }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Supplier -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Supplier</span>
+                            <span class="font-semibold text-gray-900">
+                                {{ selectedCostSheet?.supplierName | titlecase }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Purchase Date -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Date</span>
+                            <span class="font-semibold text-gray-900">
+                                {{ selectedCostSheet?.approvedDate | date : 'dd-MM-yyyy' }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Salesman -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Salesman</span>
+                            <span class="font-semibold text-gray-900">
+                                {{ selectedCostSheet?.salesManName || '—' }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Total Value -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500"> Purchase Value </span>
+                            <span class="font-semibold text-emerald-600">
+                                {{ selectedCostSheet?.totalPurchaseValue | number : '1.2-2' }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Quantity -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500"> Total Qty </span>
+                            <span class="font-semibold text-gray-900">
+                                {{ selectedCostSheet?.totalPurchasedQty | number : '1.2-2' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="rounded-xl border border-gray-200 bg-white px-6 py-4 shadow-sm" *ngIf="activeTab === 'DATE_RANGE'">
+                    <div class="flex flex-wrap items-center justify-between gap-4 text-sm">
+                        <!-- Invoice -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Total Purchased Qty</span>
+                            <span class="font-semibold text-gray-900">
+                                {{ this.totalPurchasedQty | number : '1.2-2' }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Supplier -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Total Purchased Value</span>
+                            <span class="font-semibold text-gray-900">
+                                {{ saleCardSummary['ALL']?.value | number : '1.2-2' }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Purchase Date -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Total Sales Qty</span>
+                            <span class="font-semibold text-gray-900">
+                                {{ this.totalSalesQty | number : '1.2-2' }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Salesman -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Total Sales Value</span>
+                            <span class="font-semibold text-gray-900">
+                                AED {{ (getAllSummary()?.totalValue || 0) - (getAllSummary()?.remainingValue || 0) | number : '1.2-2' }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-8 w-px bg-gray-200 md:block"></div>
+
+                        <!-- Salesman -->
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium uppercase text-gray-500">Overall Sale %</span>
+                            <!-- <span class="font-semibold text-gray-900">
+                                {{ (this.itemList[0]?.total_sale_qty / this.itemList[0]?.total_po_qty) * 100 | number : '1.2-2' }}
+                            </span> -->
+                            <span class="font-semibold text-gray-900">
+                                {{
+                                    (((getAllSummary()?.totalValue || 0) - (getAllSummary()?.remainingValue || 0)) / (getAllSummary()?.totalValue || 0)) * 100
+                                        | number : '1.2-2'
+                                }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <br />
+                <!-- <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6" *ngIf="filteredItemList.length > 0">
+                    
+                    <div
+                        (click)="resetFilter()"
+                        class="cursor-pointer rounded-xl border p-4 text-center transition"
+                        [ngClass]="!activeRange ? 'border-gray-400 bg-gray-100' : 'bg-white'"
+                    >
+                        <p class="text-sm font-semibold text-gray-700">ALL</p>
+
+                        <p class="text-xl font-bold text-gray-900">
+                            {{ saleCardSummary['ALL']?.count }}
+                        </p>
+                        <p class="text-xs text-gray-500">Line Items</p>
+
+                        <div class="mt-2 border-t pt-2 text-xs">
+                            <p>
+                                Qty:
+                                <b>{{ saleCardSummary['ALL']?.qty | number : '1.2-2' }}</b>
+                            </p>
+                            <p>
+                                Value:
+                                <b>{{ saleCardSummary['ALL']?.value | number : '1.2-2' }}</b>
+                            </p>
+                        </div>
+                    </div>
+
+                    
+                    <div
+                        (click)="filterByRange(0, 20)"
+                        class="cursor-pointer rounded-xl border border-red-200 bg-red-50 p-4 text-center transition"
+                        [ngClass]="activeRange?.min === 0 ? 'ring-2 ring-red-400' : ''"
+                    >
+                        <p class="text-sm font-semibold text-red-600">0–20%</p>
+
+                        <p class="text-xl font-bold text-red-700">
+                            {{ saleCardSummary['R0_20']?.count }}
+                        </p>
+                        <p class="text-xs text-gray-500">Items</p>
+
+                        <div class="mt-2 border-t pt-2 text-xs">
+                            <p>
+                                Qty:
+                                <b>{{ saleCardSummary['R0_20']?.qty | number : '1.2-2' }}</b>
+                            </p>
+                            <p>
+                                Value:
+                                <b>{{ saleCardSummary['R0_20']?.value | number : '1.2-2' }}</b>
+                            </p>
+                        </div>
+                    </div>
+
+                    
+                    <div
+                        (click)="filterByRange(20, 40)"
+                        class="cursor-pointer rounded-xl border border-orange-200 bg-orange-50 p-4 text-center transition"
+                        [ngClass]="activeRange?.min === 20 ? 'ring-2 ring-orange-400' : ''"
+                    >
+                        <p class="text-sm font-semibold text-orange-600">20–40%</p>
+
+                        <p class="text-xl font-bold text-orange-700">
+                            {{ saleCardSummary['R20_40']?.count }}
+                        </p>
+                        <p class="text-xs text-gray-500">Items</p>
+
+                        <div class="mt-2 border-t pt-2 text-xs">
+                            <p>
+                                Qty:
+                                <b>{{ saleCardSummary['R20_40']?.qty | number : '1.2-2' }}</b>
+                            </p>
+                            <p>
+                                Value:
+                                <b>{{ saleCardSummary['R20_40']?.value | number : '1.2-2' }}</b>
+                            </p>
+                        </div>
+                    </div>
+
+                    
+                    <div
+                        (click)="filterByRange(40, 60)"
+                        class="cursor-pointer rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-center transition"
+                        [ngClass]="activeRange?.min === 40 ? 'ring-2 ring-yellow-400' : ''"
+                    >
+                        <p class="text-sm font-semibold text-yellow-600">40–60%</p>
+
+                        <p class="text-xl font-bold text-yellow-700">
+                            {{ saleCardSummary['R40_60']?.count }}
+                        </p>
+                        <p class="text-xs text-gray-500">Items</p>
+
+                        <div class="mt-2 border-t pt-2 text-xs">
+                            <p>
+                                Qty:
+                                <b>{{ saleCardSummary['R40_60']?.qty | number : '1.2-2' }}</b>
+                            </p>
+                            <p>
+                                Value:
+                                <b>{{ saleCardSummary['R40_60']?.value | number : '1.2-2' }}</b>
+                            </p>
+                        </div>
+                    </div>
+
+                    
+                    <div
+                        (click)="filterByRange(60, 80)"
+                        class="cursor-pointer rounded-xl border border-blue-200 bg-blue-50 p-4 text-center transition"
+                        [ngClass]="activeRange?.min === 60 ? 'ring-2 ring-blue-400' : ''"
+                    >
+                        <p class="text-sm font-semibold text-blue-600">60–80%</p>
+
+                        <p class="text-xl font-bold text-blue-700">
+                            {{ saleCardSummary['R60_80']?.count }}
+                        </p>
+                        <p class="text-xs text-gray-500">Items</p>
+
+                        <div class="mt-2 border-t pt-2 text-xs">
+                            <p>
+                                Qty:
+                                <b>{{ saleCardSummary['R60_80']?.qty | number : '1.2-2' }}</b>
+                            </p>
+                            <p>
+                                Value:
+                                <b>{{ saleCardSummary['R60_80']?.value | number : '1.2-2' }}</b>
+                            </p>
+                        </div>
+                    </div>
+
+                    
+                    <div
+                        (click)="filterByRange(80, 100)"
+                        class="cursor-pointer rounded-xl border border-green-200 bg-green-50 p-4 text-center transition"
+                        [ngClass]="activeRange?.min === 80 ? 'ring-2 ring-green-400' : ''"
+                    >
+                        <p class="text-sm font-semibold text-green-600">80–100%</p>
+
+                        <p class="text-xl font-bold text-green-700">
+                            {{ saleCardSummary['R80_100']?.count }}
+                        </p>
+                        <p class="text-xs text-gray-500">Items</p>
+
+                        <div class="mt-2 border-t pt-2 text-xs">
+                            <p>
+                                Qty:
+                                <b>{{ saleCardSummary['R80_100']?.qty | number : '1.2-2' }}</b>
+                            </p>
+                            <p>
+                                Value:
+                                <b>{{ saleCardSummary['R80_100']?.value | number : '1.2-2' }}</b>
+                            </p>
+                        </div>
+                    </div>
+                </div> -->
+                <div class="class-cards" *ngIf="filteredItemList.length > 0">
+                    <!-- ALL ITEMS -->
+                    <div class="class-cards" *ngIf="getDisplaySummary().length > 0">
+                        <div
+                            class="class-card"
+                            *ngFor="let c of getDisplaySummary()"
+                            (click)="filterByColor(c.key === 'ALL' ? null : c.key)"
+                            [ngClass]="[c.key.toLowerCase(), selectedColor === c.key ? 'active' : '']"
+                        >
+                            <!-- TITLE -->
+                            <div class="mb-2 flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs uppercase tracking-wide text-gray-500">
+                                        {{ c.label }}
+                                    </p>
+
+                                    <p class="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-gray-900">
+                                        <!-- SKU -->
+                                        <span>
+                                            {{ c.count }}
+                                            <span class="ml-1 text-xs text-gray-400">SKUs</span>
+                                        </span>
+
+                                        <!-- Separator -->
+                                        <span class="text-gray-300">•</span>
+
+                                        <!-- VALUE -->
+                                        <span class="font-semibold text-blue-600"> AED {{ c.totalValue | number : '1.2-2' }} </span>
+
+                                        <!-- % -->
+                                        <span class="text-xs font-medium text-blue-500">
+                                            ({{ (c.totalValue / (saleCardSummary['ALL']?.value || 1)) * 100 | number : '1.2-2' }}%)
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- SOLD -->
+                            <div class="mt-2">
+                                <p class="text-[11px] uppercase text-gray-500">Sold</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-semibold text-green-600"> AED {{ c.totalValue - c.remainingValue | number : '1.2-2' }} </span>
+
+                                    <span class="text-[11px] text-green-500">
+                                        {{ ((c.totalValue - c.remainingValue) / (getAllSummary().totalValue || 1)) * 100 | number : '1.2-2' }}%
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- UNSOLD -->
+<!-- UNSOLD -->
+<!-- UNSOLD -->
+<div class="mt-2">
+    <p class="text-[11px] uppercase text-gray-500">Unsold</p>
+    
+    <div class="flex items-center justify-between">
+        <span class="text-sm font-semibold text-red-500">
+            AED {{ c.remainingValue | number : '1.2-2' }}
+        </span>
+
+        <span class="text-[11px] text-red-400">
+            {{ (c.remainingValue / (getAllSummary().totalValue || 1)) * 100 | number : '1.2-2' }}%
+        </span>
+    </div>
+
+    <!-- 🔴 RETURNED (Improved Styling) -->
+<div class="mt-1 flex items-center justify-between text-[11px]">
+
+    <!-- LEFT: empty or keep spacing -->
+    
+
+    <!-- RIGHT: Combined Value + Label -->
+    <span class="font-medium text-red-600">
+        AED {{ c.negativeValue | number:'1.2-2' }}
+        <span class="text-gray-500">
+            (↩ Returned)
+        </span>
+    </span>
+    <span></span>
+
+</div>
+</div>
+
+                            <!-- DIVIDER -->
+                            <div class="my-2 border-t"></div>
+
+                            <!-- QTY -->
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <p class="text-gray-500">Qty Purchased</p>
+                                    <p class="font-semibold text-gray-800">
+                                        {{ c.totalPurchasedQty | number : '1.2-2' }}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p class="text-gray-500">Qty Unsold</p>
+                                    <p class="font-semibold text-gray-800">
+                                        {{ c.remainingQty | number : '1.2-2' }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'DATE_RANGE'" class="table-responsive table-container relative mt-2">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Part Number</th>
+                                <th rowspan="2">Part Name</th>
+                                <th rowspan="2">Brand</th>
+                                <th rowspan="2">Type</th>
+                                <th rowspan="2">Unit</th>
+                                <th rowspan="2" class="cursor-pointer text-right" (click)="sortBy('unit_cost')">
+                                    Avg Cost <span>{{ getSortIcon('unit_cost') }}</span>
+                                </th>
+                                <th colspan="3" class="text-center">Purchase History</th>
+                                <th colspan="5" class="text-center">Sale History</th>
+                            </tr>
+                            <tr>
+                                <th class="cursor-pointer text-center" (click)="sortBy('total_purchase')">
+                                    Total Purchased Qty
+                                    <span>{{ getSortIcon('total_purchase') }}</span>
+                                </th>
+
+                                <th class="cursor-pointer text-center" (click)="sortBy('stock_before_purchase')">
+                                    Stock Qty Before Start Date
+                                    <span>{{ getSortIcon('stock_before_purchase') }}</span>
+                                </th>
+
+                                <th class="cursor-pointer text-center" (click)="sortBy('stock_after_purchase')">
+                                    Purchased Qty After End Date
+                                    <span>{{ getSortIcon('stock_after_purchase') }}</span>
+                                </th>
+
+                                <th class="cursor-pointer text-center" (click)="sortBy('netsale_after_purchase')">
+                                    Total Sold After Start Date
+                                    <span>{{ getSortIcon('netsale_after_purchase') }}</span>
+                                </th>
+                                <th class="cursor-pointer text-center">Total Adjustment Qty</th>
+                                <th class="cursor-pointer text-center" (click)="sortBy('current_stock')">
+                                    Current Stock Qty
+                                    <span>{{ getSortIcon('current_stock') }}</span>
+                                </th>
+
+                                <th class="cursor-pointer text-right" (click)="sortBy('sale_percentage')">
+                                    Sale %
+                                    <span>{{ getSortIcon('sale_percentage') }}</span>
+                                </th>
+                                <th class="cursor-pointer text-right">Cycle Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of filteredItemList">
+                                <td class="part-number-cell">
+                                    <div class="part-number-wrapper">
+                                        <ng-container *ngIf="getClassInfo(item.itemasterStockClass) as cls">
+                                            <span *ngIf="cls.icon" class="class-dot" [style.background]="cls.color" ngxTippy="{{ cls.label }}"> </span>
+                                        </ng-container>
+
+                                        <span class="part-number-text" (click)="copyPart(item.im_number)" ngxTippy="Click to copy full part number">
+                                            {{ item.im_number }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="part-info">
+                                    {{ item.im_name | titlecase }}
+                                </td>
+                                <td class="part-info">
+                                    {{ item.brand_name | uppercase }}
+                                </td>
+                                <td class="part-info">
+                                    {{ item.attributes }}
+                                </td>
+                                <td class="part-info">
+                                    {{ item.unit_name }}
+                                </td>
+                                <td class="part-info text-right">
+                                    {{ item.unit_cost | number : '1.2-2' }}
+                                </td>
+
+                                <td class="text-center">{{ item.total_purchase | number : '1.2-2' }}</td>
+                                <td class="text-center">{{ item.stock_before_purchase | number : '1.2-2' }}</td>
+                                <td class="text-center">{{ item.stock_after_purchase | number : '1.2-2' }}</td>
+                                <!-- <td class="text-center">{{ item.netsale_before_purchase | number : '1.2-2' }}</td> -->
+                                <td class="text-center">{{ item.netsale_after_purchase | number : '1.2-2' }}</td>
+                                <td class="text-center" *ngIf="item.stock_adjustment_qty <= 0">{{ item.stock_adjustment_qty | number : '1.2-2' }}</td>
+                                <td class="text-center" *ngIf="item.stock_adjustment_qty > 0">+{{ item.stock_adjustment_qty | number : '1.2-2' }}</td>
+                                <td class="text-center">{{ item.current_stock | number : '1.2-2' }}</td>
+                                <td class="text-center" *ngIf="item.total_purchase != 0">
+                                    {{
+                                        ((item.netsale_after_purchase / item.total_purchase) * 100 > 100
+                                            ? 100
+                                            : (item.netsale_after_purchase / item.total_purchase) * 100
+                                        ) | number : '1.2-2'
+                                    }}%
+                                </td>
+
+                                <td class="text-center" *ngIf="item.total_purchase == 0">0.00%</td>
+                                <td class="text-center" *ngIf="item.total_purchase != 0">
+                                    {{ item.netsale_after_purchase / item.total_purchase | number : '1.2-2' }}%
+                                </td>
+                            </tr>
+
+                            <tr *ngIf="loadFlag">
+                                <td colspan="15" class="py-6 text-center">
+                                    <div class="flex items-center justify-center gap-2 text-gray-600">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            width="40"
+                                            height="40"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            fill="none"
+                                            class="animate-spin"
+                                        >
+                                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                                        </svg>
+                                        <span>Loading data...</span>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- NO DATA ROW -->
+                            <tr *ngIf="!loadFlag && filteredItemList.length === 0">
+                                <td colspan="15" width="40" height="40" class="py-6 text-center text-gray-500">No Data Found</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div *ngIf="activeTab != 'DATE_RANGE'" class="table-responsive table-container mt-2" style="overflow: visible">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Part Number</th>
+                                <th rowspan="2">Part Name</th>
+                                <th rowspan="2">Brand</th>
+                                <th rowspan="2">Type</th>
+                                <th rowspan="2">Unit</th>
+                                <!-- <th rowspan="2" class="text-center">Company</th> -->
+                                <th rowspan="2" class="text-right">Avg Cost</th>
+                                <th colspan="3" class="text-center">Purchase History</th>
+                                <th colspan="5" class="text-center">Sale History</th>
+                                <!-- <th colspan="4" class="text-center">Sale History</th> -->
+                            </tr>
+                            <tr>
+                                <th class="text-center">Purchased Qty</th>
+                                <!-- <th class="text-center">Price</th> -->
+                                <th class="text-center">Stock Qty Before Start Date</th>
+                                <th class="text-center">Stock Qty After End Date</th>
+                                <!--<th>Sold By Sales Man</th>-->
+                                <th class="text-center">Total Sold After Start Date</th>
+                                <th class="text-center">Total Adjustment Qty</th>
+                                <th class="text-center">Current Stock Qty</th>
+                                <th class="text-right">Sale %</th>
+                                <th class="text-right">Cycle Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of filteredItemList">
+                                <td class="part-number-cell">
+                                    <div class="part-number-wrapper">
+                                        <span
+                                            *ngIf="getClassInfo(item.itemasterStockClass).icon"
+                                            class="class-dot"
+                                            ngxTippy="{{ getClassInfo(item.itemasterStockClass).label }}"
+                                        >
+                                            {{ getClassInfo(item.itemasterStockClass).icon }}
+                                        </span>
+
+                                        <span class="part-number-text">
+                                            {{ item.im_number }}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="part-info">
+                                    {{ item.im_name | titlecase }}
+                                </td>
+                                <td class="part-info">
+                                    {{ item.brand_name | uppercase }}
+                                </td>
+                                <td class="part-info">
+                                    {{ item.attributes }}
+                                </td>
+                                <td class="part-info">
+                                    {{ item.unit_name }}
+                                </td>
+                                <td class="part-info text-right">
+                                    {{ item.unit_cost | number : '1.2-2' }}
+                                </td>
+
+                                <td class="text-center">{{ item.total_purchase | number : '1.2-2' }}</td>
+                                <td class="text-center">{{ item.stock_before_purchase | number : '1.2-2' }}</td>
+                                <td class="text-center">{{ item.stock_after_purchase | number : '1.2-2' }}</td>
+                                <!-- <td class="text-center">{{ item.netsale_before_purchase | number : '1.2-2' }}</td> -->
+                                <td class="text-center">{{ item.netsale_after_purchase | number : '1.2-2' }}</td>
+                                <td class="text-center" *ngIf="item.stock_adjustment_qty <= 0">{{ item.stock_adjustment_qty | number : '1.2-2' }}</td>
+                                <td class="text-center" *ngIf="item.stock_adjustment_qty > 0">+{{ item.stock_adjustment_qty | number : '1.2-2' }}</td>
+                                <td class="text-center">{{ item.current_stock | number : '1.2-2' }}</td>
+                                <td class="text-center" *ngIf="item.total_purchase != 0">
+                                    {{
+                                        ((item.netsale_after_purchase / item.total_purchase) * 100 > 100
+                                            ? 100
+                                            : (item.netsale_after_purchase / item.total_purchase) * 100
+                                        ) | number : '1.2-2'
+                                    }}%
+                                </td>
+
+                                <td class="text-center" *ngIf="item.total_purchase == 0">0.00%</td>
+                                <td class="text-center" *ngIf="item.total_purchase != 0">
+                                    {{ item.netsale_after_purchase / item.total_purchase | number : '1.2-2' }}%
+                                </td>
+                            </tr>
+
+                            <ng-container *ngIf="filteredItemList.length === 0">
+                                <tr>
+                                    <td colspan="15" class="text-center" *ngIf="loadFlag === false">No Data Found</td>
+                                    <td colspan="15" class="text-center" *ngIf="loadFlag === true">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            width="24"
+                                            height="24"
+                                            stroke="currentColor"
+                                            stroke-width="1.5"
+                                            fill="none"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2"
+                                        >
+                                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                                        </svg>
+                                        &nbsp; Loading...
+                                    </td>
+                                </tr>
+                            </ng-container>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

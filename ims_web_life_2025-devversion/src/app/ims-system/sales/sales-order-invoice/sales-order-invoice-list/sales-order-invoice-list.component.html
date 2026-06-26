@@ -1,0 +1,401 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/sales-order-invoice-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Sales</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Invoices</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1.5">
+    <div class="mb-5 flex flex-col gap-4 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Invoices</h5>
+        <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto">
+            <button *ngIf="userIsExport==1" class="btn btn-outline-success btn-sm" [disabled]="isAllExcelDownload" (click)="exportToExcel()">
+                <ng-container *ngIf="isAllExcelDownload">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.0" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round" class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite]
+                                  align-middle ltr:ml-1 rtl:mr-1">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg> &nbsp;
+                </ng-container>
+                <ng-container *ngIf="!isAllExcelDownload">
+                    <icon-code-file class="h-3 w-3 ltr:mr-2 rtl:ml-2"></icon-code-file>
+                </ng-container>
+                EXCEL
+            </button>
+            <button type="button" [disabled]="isAllPrintDownload" class="btn btn-outline-primary btn-sm"
+                (click)="printList()">
+                <ng-container *ngIf="!isAllPrintDownload">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                            fill="currentColor" />
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                            fill="currentColor" />
+                        <g opacity="0.5">
+                            <path
+                                d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                                fill="currentColor" />
+                            <path
+                                d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                                fill="currentColor" />
+                        </g>
+                        <path opacity="0.5"
+                            d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                            fill="currentColor" />
+                        <path
+                            d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                            fill="currentColor" />
+                        <path
+                            d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                            fill="currentColor" />
+                    </svg>
+                </ng-container>
+                <ng-container *ngIf="isAllPrintDownload">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.0" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round" class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite]
+                                  align-middle ltr:ml-1 rtl:mr-1">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </ng-container>
+                &nbsp; PRINT
+            </button>
+        </div>
+    </div>
+    <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto">
+        <!-- <div class="flex-1" *ngIf="userRoleLevel != 5">
+                    <ng-select class="custom-multiselect-small flex-1 w-full" placeholder="Select Company"
+                        [(ngModel)]="filteredsalesInvoiceListParams.companyId" (change)="onCompanyChange($event)"
+                        [clearable]="false">
+                        <ng-option value="" disabled>Select Company</ng-option>
+                        <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                            {{ company.companyName | titlecase }}
+                        </ng-option>
+                    </ng-select>
+                </div> -->
+        <div *ngIf="userRoleLevel != 5">
+            <ng-select class="custom-multiselect-small flex-1 w-full" placeholder="Select Branch"
+                [(ngModel)]="filteredsalesInvoiceListParams.branchId" [clearable]="false">
+                <ng-option value="" disabled>Select Branch</ng-option>
+                <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                    {{ branch.branchName | titlecase }}
+                </ng-option>
+            </ng-select>
+        </div>
+        <form [formGroup]="salesorderCalendarform" class="text-xs flex-1 w-full">
+            <ng2-flatpickr [config]="salesorderCalendar" (change)="DateFilter($event,false)" formControlName="date3"
+                addClass="form-input"></ng2-flatpickr>
+        </form>
+        <div class="flex-1">
+            <ng-select class="custom-multiselect-small flex-1 w-full" placeholder="Select User"
+                [(ngModel)]="filteredsalesInvoiceListParams.salesManId" style="text-transform: capitalize"
+                [clearable]="true" (change)="onUserChange($event)">
+                <ng-option value="" disabled>Select User</ng-option>
+                <ng-option *ngFor="let salesman of salesmanList" [value]="salesman.userId">
+                    {{ salesman.userName | titlecase }}
+                </ng-option>
+            </ng-select>
+        </div>
+        <div class="flex-1">
+            <ng-select class="custom-multiselect-small flex-1 w-full" placeholder="Select Transaction Type"
+                [(ngModel)]="filteredsalesInvoiceListParams.customerType" [clearable]="false">
+                <ng-option value="">All Transaction Type</ng-option>
+                <ng-option [value]="0">Cash</ng-option>
+                <ng-option [value]="1">Credit</ng-option>
+            </ng-select>
+        </div>
+        <div class="flex-1">
+            <ng-select class="custom-multiselect-small flex-1 w-full" placeholder="Select Sales Order Status"
+                [(ngModel)]="filteredsalesInvoiceListParams.salesorderStatus" [clearable]="false">
+                <ng-option value="">Select Sales Order Status</ng-option>
+                <ng-option *ngFor="let costsheet of salesorderStatusParams" [value]="costsheet.salesorderStatusID">
+                    {{ costsheet.salesorderStatus | titlecase }}
+                </ng-option>
+            </ng-select>
+        </div>
+        <div class="flex-1">
+            <input [(ngModel)]="filteredsalesInvoiceListParams.salesorderInvoiceNumber" type="text"
+                (keydown.enter)="getAllSalesList()" class="form-input text-xs flex-1"
+                placeholder="Search Invoice Number" />
+        </div>
+        <div class="flex-1">
+            <ng-select class="custom-multiselect-small ml-1 w-full"
+                [(ngModel)]="filteredsalesInvoiceListParams.customerId" (change)="getAllSalesList()"
+                [items]="customerList" bindLabel="customerName" bindValue="customerId" placeholder="Select Customer">
+                <ng-template ng-option-tmp let-customer="item">
+                    <strong>{{ customer.customerName | titlecase }}</strong> -
+                    <span class="text-gray-500">{{ customer.customerCountryCode }}
+                        <span>{{ customer.customerContactNumber }}</span></span>
+                </ng-template>
+            </ng-select>
+        </div>
+        <button type="button" class="btn btn-outline-info btn-sm" (click)="getAllSalesList()" [disabled]="itemsLoad">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path opacity="0.5"
+                    d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                    fill="currentColor" />
+                <path
+                    d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                    fill="currentColor" />
+            </svg>
+        </button>
+    </div>
+    <div class="datatable  mt-1 relative min-h-[200px]">
+        <div *ngIf="itemsLoad"
+            class="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-white bg-opacity-50 z-10">
+            <span class="h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary"></span>
+        </div>
+        <ng-datatable [rows]="salesInvoiceList" [totalRows]="totalRows" [columns]="cols" [sortable]="true"
+            [isServerMode]="true" [loading]="itemsLoad" [page]="filteredsalesInvoiceListParams.page"
+            [pageSize]="filteredsalesInvoiceListParams.size" paginationInfo="{0} to {1} of {2}"
+            (changeServer)="changeServer($event)" skin="bh-table-compact bh-table-striped compact-table"
+            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+            <ng-template slot="salesorderInvoiceNumber" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3">
+                        {{ row.salesorderInvoiceNumber | uppercase }}
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="salesStatus" let-row="data">
+                <div class="">
+                    <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                        <span class="badge badge-outline-primary" *ngIf="row.salesStatus == '0'">Draft</span>
+                        <span class="badge badge-outline-secondary" *ngIf="row.salesStatus == '1'">Pending
+                            Approval</span>
+                        <span class="badge badge-outline-success" *ngIf="row.salesStatus == '2'">Approved</span>
+                        <span class="badge badge-outline-danger" *ngIf="row.salesStatus == '3'">Rejected</span>
+                        <span class="badge badge-outline-info" *ngIf="row.salesStatus == '4'">Invoiced</span>
+                        <span class="badge badge-outline-info" *ngIf="row.salesStatus == '8'"> Settled</span>
+                        <span class="badge badge-outline-info" *ngIf="row.salesStatus == '9'">Partially
+                            Settled</span>
+                        <span class="badge badge-outline-success" *ngIf="row.salesStatus == '5'">Completed</span>
+                        <span class="badge badge-outline-warning" *ngIf="row.salesStatus == '6'">Re-Reviewing</span>
+                        <span class="badge badge-outline-warning" *ngIf="row.salesStatus == '10'">Payment
+                            Pending</span>
+                        <span class="badge badge-outline-warning" *ngIf="row.salesStatus == '11'">Cheque
+                            Pending</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="salesCreatedBy" let-row="data">
+                <div class="">
+                    <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                        <span class="badge badge-outline-warning">{{ row.salesCreatedBy |titlecase }}</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="customerCreditType" let-row="data">
+                <div class="">
+                    <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                        <span class="badge bg-primary rounded-full" *ngIf="row.customerCreditType">Credit</span>
+                        <span class="badge bg-secondary rounded-full" *ngIf="!row.customerCreditType">Cash</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="action" let-value="data">
+                <div class="text-center">
+                    <button type="button" ngxTippy="Pick List" (click)="togglepicklist(value)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M5.68436 11.9997C5.68436 12.5844 5.21309 13.0585 4.63173 13.0585C4.05038 13.0585 3.5791 12.5844 3.5791 11.9997C3.5791 11.4149 4.05038 10.9408 4.63173 10.9408C5.21309 10.9408 5.68436 11.4149 5.68436 11.9997Z"
+                                fill="currentColor" />
+                            <path
+                                d="M5.68436 18.3526C5.68436 18.9374 5.21309 19.4114 4.63173 19.4114C4.05038 19.4114 3.5791 18.9374 3.5791 18.3526C3.5791 17.7678 4.05038 17.2938 4.63173 17.2938C5.21309 17.2938 5.68436 17.7678 5.68436 18.3526Z"
+                                fill="currentColor" />
+                            <path
+                                d="M5.68436 5.64671C5.68436 6.23149 5.21309 6.70554 4.63173 6.70554C4.05038 6.70554 3.5791 6.23149 3.5791 5.64671C3.5791 5.06194 4.05038 4.58789 4.63173 4.58789C5.21309 4.58789 5.68436 5.06194 5.68436 5.64671Z"
+                                fill="currentColor" />
+                            <g opacity="0.5">
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M3.5155 15.7248C3.78702 15.7062 4.13391 15.7059 4.63158 15.7059H19.3684C19.8661 15.7059 20.213 15.7062 20.4845 15.7248C20.7513 15.7431 20.9067 15.7774 21.0253 15.8268C21.4122 15.988 21.7196 16.2972 21.8798 16.6863C21.9289 16.8056 21.963 16.9619 21.9812 17.2303C21.9997 17.5034 22 17.8523 22 18.3529C22 18.8535 21.9997 19.2025 21.9812 19.4756C21.963 19.744 21.9289 19.9002 21.8798 20.0196C21.7196 20.4087 21.4122 20.7179 21.0253 20.8791C20.9067 20.9285 20.7513 20.9628 20.4845 20.9811C20.213 20.9997 19.8661 21 19.3684 21H4.63158C4.13391 21 3.78702 20.9997 3.5155 20.9811C3.2487 20.9628 3.09333 20.9285 2.97471 20.8791C2.58782 20.7179 2.28044 20.4087 2.12019 20.0196C2.07105 19.9002 2.03701 19.744 2.01881 19.4756C2.00028 19.2025 2 18.8535 2 18.3529C2 17.8523 2.00028 17.5034 2.01881 17.2303C2.03701 16.9619 2.07105 16.8056 2.12019 16.6863C2.28044 16.2972 2.58782 15.988 2.97471 15.8268C3.09333 15.7774 3.2487 15.7431 3.5155 15.7248ZM4.63158 19.4118C5.21293 19.4118 5.68421 18.9377 5.68421 18.3529C5.68421 17.7682 5.21293 17.2941 4.63158 17.2941C4.05023 17.2941 3.57895 17.7682 3.57895 18.3529C3.57895 18.9377 4.05023 19.4118 4.63158 19.4118Z"
+                                    fill="currentColor" />
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M4.63158 8.29412C4.13391 8.29412 3.78702 8.29383 3.5155 8.2752C3.2487 8.25689 3.09333 8.22264 2.97471 8.17322C2.58782 8.01202 2.28044 7.70284 2.12019 7.31367C2.07105 7.19435 2.03701 7.03807 2.01881 6.7697C2.00028 6.49658 2 6.14765 2 5.64706C2 5.14647 2.00028 4.79753 2.01881 4.52441C2.03701 4.25605 2.07105 4.09977 2.12019 3.98044C2.28044 3.59128 2.58782 3.28209 2.97471 3.1209C3.09333 3.07147 3.2487 3.03723 3.5155 3.01892C3.78702 3.00029 4.13391 3 4.63158 3H19.3684C19.8661 3 20.213 3.00029 20.4845 3.01892C20.7513 3.03723 20.9067 3.07147 21.0253 3.1209C21.4122 3.28209 21.7196 3.59128 21.8798 3.98044C21.9289 4.09977 21.963 4.25605 21.9812 4.52441C21.9997 4.79753 22 5.14647 22 5.64706C22 6.14765 21.9997 6.49658 21.9812 6.7697C21.963 7.03807 21.9289 7.19435 21.8798 7.31367C21.7196 7.70284 21.4122 8.01202 21.0253 8.17322C20.9067 8.22264 20.7513 8.25689 20.4845 8.2752C20.213 8.29383 19.8661 8.29412 19.3684 8.29412H4.63158ZM4.63158 9.35294C4.13391 9.35294 3.78702 9.35323 3.5155 9.37186C3.2487 9.39017 3.09333 9.42441 2.97471 9.47384C2.58782 9.63504 2.28044 9.94422 2.12019 10.3334C2.07105 10.4527 2.03701 10.609 2.01881 10.8774C2.00028 11.1505 2 11.4994 2 12C2 12.5006 2.00028 12.8495 2.01881 13.1226C2.03701 13.391 2.07105 13.5473 2.12019 13.6666C2.28044 14.0558 2.58782 14.365 2.97471 14.5262C3.09333 14.5756 3.2487 14.6098 3.5155 14.6281C3.78702 14.6468 4.13391 14.6471 4.63158 14.6471H19.3684C19.8661 14.6471 20.213 14.6468 20.4845 14.6281C20.7513 14.6098 20.9067 14.5756 21.0253 14.5262C21.4122 14.365 21.7196 14.0558 21.8798 13.6666C21.9289 13.5473 21.963 13.391 21.9812 13.1226C21.9997 12.8495 22 12.5006 22 12C22 11.4994 21.9997 11.1505 21.9812 10.8774C21.963 10.609 21.9289 10.4527 21.8798 10.3334C21.7196 9.94422 21.4122 9.63504 21.0253 9.47384C20.9067 9.42441 20.7513 9.39017 20.4845 9.37186C20.213 9.35323 19.8661 9.35294 19.3684 9.35294H4.63158ZM5.68421 12C5.68421 12.5848 5.21293 13.0588 4.63158 13.0588C4.05023 13.0588 3.57895 12.5848 3.57895 12C3.57895 11.4152 4.05023 10.9412 4.63158 10.9412C5.21293 10.9412 5.68421 11.4152 5.68421 12ZM4.63158 6.70588C5.21293 6.70588 5.68421 6.23183 5.68421 5.64706C5.68421 5.06229 5.21293 4.58824 4.63158 4.58824C4.05023 4.58824 3.57895 5.06229 3.57895 5.64706C3.57895 6.23183 4.05023 6.70588 4.63158 6.70588Z"
+                                    fill="currentColor" />
+                            </g>
+                        </svg>
+                    </button>
+                    <button type="button" class="ml-2" [disabled]="value.isPrint" ngxTippy="Print"
+                        (click)="printView(value)">
+                        <ng-container *ngIf="value.isPrint">
+                            <svg viewBox="0 0 24 24" width="8" height="8" stroke="#e7515a" stroke-width="1.0"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round" class="mb-2 inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite]
+                                      align-middle ltr:ml-1 rtl:mr-1">
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </ng-container>
+                        <ng-container *ngIf="!value.isPrint">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                                    fill="currentColor" />
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                                    fill="currentColor" />
+                                <g opacity="0.5">
+                                    <path
+                                        d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                                        fill="currentColor" />
+                                    <path
+                                        d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                                        fill="currentColor" />
+                                </g>
+                                <path opacity="0.5"
+                                    d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                                    fill="currentColor" />
+                            </svg>
+                        </ng-container>
+                    </button>
+                    <button [disabled]="value.isDownload" type="button" class="ml-2" ngxTippy="Download"
+                        (click)="downloadView(value)">
+                        <ng-container *ngIf="value.isDownload">
+                            <svg viewBox="0 0 24 24" width="8" height="8" stroke="#e7515a" stroke-width="1.0"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round" class="mb-2 inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite]
+                                  align-middle ltr:ml-1 rtl:mr-1">
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </ng-container>
+                        <ng-container *ngIf="!value.isDownload">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12" stroke="#1C274C"
+                                    stroke-width="1.5" stroke-linecap="round" />
+                                <path d="M12 4L12 14M12 14L15 11M12 14L9 11" stroke="#1C274C" stroke-width="1.5"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </ng-container>
+                    </button>
+                    <button type="button" class="ml-2" ngxTippy="View" *ngIf="hasPermission(38, 'featureViewFlag')"
+                        (click)=" viewSalesOrderInvoice(value)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                </div>
+            </ng-template>
+        </ng-datatable>
+    </div>
+</div>
+
+<!-- PickListModal -->
+<modal #PickListModal class="modal-top animate animate-slide-in-down call-view extra-large-modal"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Pick List</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <ng-datatable [rows]="salesInvoicePickList" [columns]="pickListCols" [sortable]="true" [search]="search"
+            skin="bh-table-compact bh-table-striped compact-table"
+            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+        </ng-datatable>
+    </ng-template>
+    <ng-template #modalFooter>
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="printPickList()" [disabled]="printSubmit">
+            <ng-container *ngIf="printSubmit">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                </svg>
+            </ng-container>
+            <ng-container *ngIf="!printSubmit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                        fill="currentColor" />
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                        fill="currentColor" />
+                    <g opacity="0.5">
+                        <path
+                            d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                            fill="currentColor" />
+                        <path
+                            d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                            fill="currentColor" />
+                    </g>
+                    <path opacity="0.5"
+                        d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                        fill="currentColor" />
+                    <path
+                        d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                        fill="currentColor" />
+                    <path
+                        d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                        fill="currentColor" />
+                </svg>
+            </ng-container>
+            &nbsp; PRINT
+        </button>
+    </ng-template>
+</modal>
+
+<!-- <app-sales-order-invoice-filter 
+[companyList]="companyList" 
+[salesmanList]="salesmanList"
+(handleFilterSalesRequest)="handleFilterSalesRequest($event)">
+</app-sales-order-invoice-filter> -->

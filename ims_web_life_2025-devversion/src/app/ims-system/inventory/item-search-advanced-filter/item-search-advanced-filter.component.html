@@ -1,0 +1,468 @@
+<div class="main-container panel">
+    <div class="mb-3 flex w-full items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="header" style="margin-bottom: 0">Part Search:</span>
+            <div class="flex flex-col">
+                <input type="text" [(ngModel)]="itemNumber" (blur)="removeSpaces()" (paste)="onPaste($event)"
+                    placeholder="Enter part number..." (keydown.enter)="advanceSearch(itemNumber)"
+                    style="padding: 5px 9px; font-size: 1em; border-radius: 3px; border: 1px solid #ccd8e2; width: 180px" />
+                <div *ngIf="showWarning" style="color: red; font-size: 0.9em; margin-top: 2px">Enter part number</div>
+            </div>
+            <button (click)="advanceSearch(itemNumber)" [disabled]="isSearch"
+                style="padding: 6px 14px; background: #2464b6; color: #fff; border: none; border-radius: 3px; font-size: 1em; cursor: pointer">
+                <ng-container *ngIf="isSearch">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.5" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        class="mr-2 inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </ng-container>
+                Retrieve
+            </button>
+        </div>
+        <div class="flex items-center" *ngIf="selectedCompanyId == 1">
+            <label class="relative h-6 w-12">
+                <input #astraCheck type="checkbox" class="custom_switch peer absolute z-10 h-full w-full cursor-pointer opacity-0"
+                    id="custom_switch_checkbox2" (change)="onViewToggleNM($event)" />
+                <span for="custom_switch_checkbox2"
+                    class="outline_checkbox bg-icon block h-full rounded-full border-2 border-[#ebedf2] before:absolute before:bottom-1 before:left-1 before:h-4 before:w-4 before:rounded-full before:bg-[#ebedf2] before:bg-[url('../images/close.svg')] before:bg-center before:bg-no-repeat before:transition-all before:duration-300 peer-checked:border-primary peer-checked:before:left-7 peer-checked:before:bg-primary peer-checked:before:bg-[url('../images/checked.svg')] dark:border-white-dark dark:before:bg-white-dark">
+                </span>
+            </label>
+            &nbsp;&nbsp;
+            <span class="text-sm" style="padding-bottom: 2%; font-weight: bold">Show NM Parts</span>
+        </div>
+        <div class="flex items-center" *ngIf="selectedCompanyId == 2">
+            <label class="relative h-6 w-12">
+                <input #nmCheck  type="checkbox" class="custom_switch peer absolute z-10 h-full w-full cursor-pointer opacity-0"
+                    id="custom_switch_checkbox2" (change)="onViewToggleAstra($event)" />
+                <span for="custom_switch_checkbox2"
+                    class="outline_checkbox bg-icon block h-full rounded-full border-2 border-[#ebedf2] before:absolute before:bottom-1 before:left-1 before:h-4 before:w-4 before:rounded-full before:bg-[#ebedf2] before:bg-[url('../images/close.svg')] before:bg-center before:bg-no-repeat before:transition-all before:duration-300 peer-checked:border-primary peer-checked:before:left-7 peer-checked:before:bg-primary peer-checked:before:bg-[url('../images/checked.svg')] dark:border-white-dark dark:before:bg-white-dark">
+                </span>
+            </label>
+            &nbsp;&nbsp;
+            <span class="text-sm" style="padding-bottom: 2%; font-weight: bold">Show Astra Parts</span>
+        </div>
+    </div>
+    <div class="grid-outer">
+        <!-- Part Details -->
+        <div class="section">
+            <div class="scroll-table">
+                <table class="table-striped table">
+                    <tr>
+                        <th colspan="4" class="main-heading">Part Details</th>
+                    </tr>
+                    <tr>
+                        <th class="sub-main-heading">Part #</th>
+                        <th class="sub-main-heading">Brand</th>
+                        <th class="sub-main-heading">Description</th>
+                        <th class="sub-main-heading-end">Price</th>
+                    </tr>
+                    <ng-container *ngIf="partList.length > 0; else noPartData">
+                        <tr *ngFor="let item of partList; let i = index">
+                            <td class="bodyEntries">{{ item.partnumber }}</td>
+                            <td class="bodyEntries">{{ item.brand }}</td>
+                            <td class="bodyEntries">{{ item.description }}</td>
+                            <td class="bodyEntriesEnd">{{ item.price }}</td>
+                        </tr>
+                    </ng-container>
+                    <ng-template #noPartData>
+                        <tr>
+                            <td colspan="4" class="no-data">No Data Found</td>
+                        </tr>
+                    </ng-template>
+                </table>
+            </div>
+        </div>
+        <!-- Parts Brand -->
+        <div class="section">
+            <div class="scroll-table">
+                <table class="table">
+                    <tr>
+                        <th colspan="1" class="main-heading">Parts Brand</th>
+                    </tr>
+                    <ng-container *ngIf="brandList.length > 0; else noBrandData">
+                        <tr *ngFor="let brand of brandList; let i = index" (click)="onRowClick($event, i, brand)"
+                            [class.selected]="selectedIndices.includes(i)">
+                            <td class="bodyEntries">{{ brand.mainart_BRANDS }}</td>
+                        </tr>
+                    </ng-container>
+                    <ng-template #noBrandData>
+                        <tr>
+                            <td colspan="1" class="no-data-brand">No Data Found</td>
+                        </tr>
+                    </ng-template>
+                </table>
+            </div>
+        </div>
+        <!-- Cross Numbers -->
+        <div class="section">
+            <div class="scroll-table">
+                <table class="table">
+                    <tr>
+                        <th colspan="1" class="main-heading">Parts Cross Numbers</th>
+                    </tr>
+                    <ng-container *ngIf="crossNumbers.length > 0; else noCrossData">
+                        <tr *ngFor="let crosnum of crossNumbers; let i = index">
+                            <td class="bodyEntries">{{ crosnum.code_PARTS }}</td>
+                        </tr>
+                    </ng-container>
+                    <ng-template #noCrossData>
+                        <tr>
+                            <td colspan="1" class="no-data-brand">No Data Found</td>
+                        </tr>
+                    </ng-template>
+                </table>
+            </div>
+        </div>
+        <div class="section">
+            <div class="scroll-table">
+                <table class="table">
+                    <tr>
+                        <th colspan="2" class="main-heading">Manufacturer Numbers</th>
+                    </tr>
+                    <tr>
+                        <th class="sub-main-heading">Brand</th>
+                        <th class="sub-main-heading">Code</th>
+                    </tr>
+                    <ng-container *ngIf="manuNumbers.length > 0; else noManuData">
+                        <tr *ngFor="let manum of manuNumbers; let i = index">
+                            <td class="bodyEntries">{{ manum.mainart_BRANDS }}</td>
+                            <td class="bodyEntries">{{ manum.mainart_CODE_PARTS }}</td>
+                        </tr>
+                    </ng-container>
+                    <ng-template #noManuData>
+                        <tr>
+                            <td colspan="2" class="no-data">No Data Found</td>
+                        </tr>
+                    </ng-template>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="grid-outer">
+        <!-- Inventory Details -->
+        <div class="section section-inventory">
+            <div class="crossref-area">
+                <div class="crossref-scroll-table">
+                    <table class="table" *ngIf="this.viewCompanyId == 1">
+                        <thead>
+                            <tr *ngIf="nmShow">
+                                <th *ngIf="!isToggle" colspan="9" class="main-heading">Inventory Details</th>
+                                <th *ngIf="isToggle" colspan="8" class="main-heading">Inventory Details</th>
+                            </tr>
+                            <tr *ngIf="!nmShow">
+                                <th *ngIf="!isToggle" colspan="8" class="main-heading">Inventory Details</th>
+                                <th *ngIf="isToggle" colspan="7" class="main-heading">Inventory Details</th>
+                            </tr>
+                            <tr>
+                                <th class="sub-main-heading">Part Number</th>
+                                <th class="sub-main-heading">Part Name</th>
+                                <th class="sub-main-heading">Brand</th>
+                                <th class="sub-main-heading">Type</th>
+                                <th class="sub-main-heading">Unit</th>
+                                <th class="sub-main-heading-center">Total Qty</th>
+                                <th class="sub-main-heading-end" *ngIf="!isToggle">Avg Cost</th>
+                                <!-- <th class="sub-main-heading-end">Special Price</th> -->
+                                <th class="sub-main-heading-end">Qty - MAIN</th>
+                                <th class="sub-main-heading-end" *ngIf="nmShow">Qty - NM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngIf="inventorydetailsList.length > 0; else noInventoryData">
+                                <tr *ngFor="let eachItem of inventorydetailsList; let i = index"
+                                    (click)="onItemRowClick(i,eachItem.itemasterNumber)" [ngClass]="{ 'item-row-selected': selectedItemRowIndex === i,
+                                             'item-stock-zero': eachItem.itemStock === 0 }">
+                                    <td class="bodyEntries">{{ eachItem.itemasterNumber }}</td>
+                                    <td class="bodyEntries">{{ eachItem.itemasterName }}</td>
+                                    <td class="bodyEntries">{{ eachItem.brandName }}</td>
+                                    <td class="bodyEntries">
+                                        <ng-container *ngFor="let attr of eachItem.itemAttribute">
+                                            <span class="badge badge-outline-secondary mr-1 rounded-full"
+                                                ngxTippy="{{ attr.itemattributeParentId.attributeName | titlecase }}">
+                                                {{ attr.itemattributeValueId.attributevalueContent | titlecase }}
+                                            </span>
+                                        </ng-container>
+                                    </td>
+                                    <td class="bodyEntries">{{ eachItem.itemasterUnitId.unitName }}</td>
+                                    <td class="bodyEntriesCenter">
+                                        <span style="display: inline-flex; align-items: center">
+                                            <svg (click)="toggleBranchStockModal(eachItem.itemMasterId)"
+                                                style="cursor: pointer" width="18" height="18" viewBox="0 0 24 24"
+                                                fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path opacity="0.5"
+                                                    d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                                    fill="#4361ee" />
+                                                <path
+                                                    d="M12 17.75C12.4142 17.75 12.75 17.4142 12.75 17V11C12.75 10.5858 12.4142 10.25 12 10.25C11.5858 10.25 11.25 10.5858 11.25 11V17C11.25 17.4142 11.5858 17.75 12 17.75Z"
+                                                    fill="#4361ee" />
+                                                <path
+                                                    d="M12 7C12.5523 7 13 7.44771 13 8C13 8.55229 12.5523 9 12 9C11.4477 9 11 8.55229 11 8C11 7.44771 11.4477 7 12 7Z"
+                                                    fill="#4361ee" />
+                                            </svg>
+                                            &nbsp; {{ eachItem.itemStock }}
+                                        </span>
+                                    </td>
+                                    <td class="bodyEntriesEnd" *ngIf="!isToggle">{{ eachItem.itemasterAverageprice }}</td>
+                                    <!-- <td class="bodyEntriesEnd">{{ eachItem.itemasterAverageprice }}</td> -->
+                                    <td class="bodyEntriesEnd">{{ eachItem.mainStock }}</td>
+                                    <td class="bodyEntriesEnd" *ngIf="nmShow"></td>
+                                </tr>
+                            </ng-container>
+                            <ng-template #noInventoryData>
+                                <tr *ngIf="nmShow">
+                                    <td colspan="11" class="no-data-inventory">No Data Found</td>
+                                </tr>
+                                <tr *ngIf="!nmShow">
+                                    <td colspan="10" class="no-data-inventory">No Data Found</td>
+                                </tr>
+                            </ng-template>
+                        </tbody>
+                    </table>
+                    <table class="table" *ngIf="this.viewCompanyId == 2">
+                        <thead>
+                            <tr *ngIf="astraShow">
+                                <th *ngIf="!isToggle" colspan="10" class="main-heading" >Inventory Details</th>
+                                <th *ngIf="isToggle" colspan="9" class="main-heading" >Inventory Details</th>
+                            </tr>
+                            <tr *ngIf="!astraShow">
+                                <th colspan="9" class="main-heading" *ngIf="!isToggle">Inventory Details</th>
+                                <th colspan="8" class="main-heading" *ngIf="isToggle">Inventory Details</th>
+                            </tr>
+                            <tr>
+                                <th class="sub-main-heading">Part Number</th>
+                                <th class="sub-main-heading">Part Name</th>
+                                <th class="sub-main-heading">Brand</th>
+                                <th class="sub-main-heading">Type</th>
+                                <th class="sub-main-heading">Unit</th>
+                                <th class="sub-main-heading-center">Total Qty</th>
+                                <th class="sub-main-heading-end" *ngIf="!isToggle">Avg Cost</th>
+                                <!-- <th class="sub-main-heading-end">Special Price</th> -->
+                                <th class="sub-main-heading-end">Qty - BR1</th>
+                                <th class="sub-main-heading-end">Qty - BR2</th>
+                                <th class="sub-main-heading-end" *ngIf="astraShow">Qty - NM</th>
+                                <!-- <th class="sub-main-heading-end">Bin - BR1</th> -->
+                                <!-- <th class="sub-main-heading-end">Bin - BR2</th> -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ng-container *ngIf="inventorydetailsList.length > 0; else noInventoryData">
+                                <tr *ngFor="let eachItem of inventorydetailsList; let i = index"
+                                    (click)="onItemRowClick(i,eachItem.itemasterNumber)" [ngClass]="{ 'item-row-selected': selectedItemRowIndex === i,
+                                             'item-stock-zero': eachItem.itemStock === 0 }">
+                                    <td class="bodyEntries">{{ eachItem.itemasterNumber }}</td>
+                                    <td class="bodyEntries">{{ eachItem.itemasterName }}</td>
+                                    <td class="bodyEntries">{{ eachItem.brandName }}</td>
+                                    <td class="bodyEntries">
+                                        <ng-container *ngFor="let attr of eachItem.itemAttribute">
+                                            <span class="badge badge-outline-secondary mr-1 rounded-full"
+                                                ngxTippy="{{ attr.itemattributeParentId.attributeName | titlecase }}">
+                                                {{ attr.itemattributeValueId.attributevalueContent | titlecase }}
+                                            </span>
+                                        </ng-container>
+                                    </td>
+                                    <td class="bodyEntries">{{ eachItem.itemasterUnitId.unitName }}</td>
+                                    <td class="bodyEntriesCenter">
+                                        <span style="display: inline-flex; align-items: center">
+                                            <svg (click)="toggleBranchStockModal(eachItem.itemMasterId)"
+                                                style="cursor: pointer" width="18" height="18" viewBox="0 0 24 24"
+                                                fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path opacity="0.5"
+                                                    d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                                    fill="#4361ee" />
+                                                <path
+                                                    d="M12 17.75C12.4142 17.75 12.75 17.4142 12.75 17V11C12.75 10.5858 12.4142 10.25 12 10.25C11.5858 10.25 11.25 10.5858 11.25 11V17C11.25 17.4142 11.5858 17.75 12 17.75Z"
+                                                    fill="#4361ee" />
+                                                <path
+                                                    d="M12 7C12.5523 7 13 7.44771 13 8C13 8.55229 12.5523 9 12 9C11.4477 9 11 8.55229 11 8C11 7.44771 11.4477 7 12 7Z"
+                                                    fill="#4361ee" />
+                                            </svg>
+                                            &nbsp; {{ eachItem.itemStock }}
+                                        </span>
+                                    </td>
+                                    <td class="bodyEntriesEnd" *ngIf="!isToggle">{{ eachItem.itemasterAverageprice }}</td>
+                                    <!-- <td class="bodyEntriesEnd">{{ eachItem.itemasterAverageprice }}</td> -->
+                                    <td class="bodyEntriesEnd">{{ eachItem.br1Stock }}</td>
+                                    <td class="bodyEntriesEnd">{{ eachItem.br2Stock }}</td>
+                                    <td class="bodyEntriesEnd" *ngIf="astraShow"></td>
+                                    <!-- <td class="bodyEntriesEnd">{{ eachItem.br1Isle }}{{ eachItem.br1Bin }}</td> -->
+                                    <!-- <td class="bodyEntriesEnd">{{ eachItem.br2Isle }}{{ eachItem.br2Bin }}</td> -->
+                                </tr>
+                            </ng-container>
+                            <ng-template #noInventoryData>
+                                <tr *ngIf="astraShow">
+                                    <td colspan="13" class="no-data-inventory">No Data Found</td>
+                                </tr>
+                                <tr *ngIf="!astraShow">
+                                    <td colspan="12" class="no-data-inventory">No Data Found</td>
+                                </tr>
+                            </ng-template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- Recommended By -->
+        <div class="section section-inventory">
+            <div class="scroll-table">
+                <table class="table">
+                    <tr>
+                        <th colspan="1" class="main-heading">Recommended By</th>
+                    </tr>
+                    <ng-container *ngIf="recommendedList.length > 0; else noRecommendedData">
+                        <tr *ngFor="let rec of recommendedList">
+                            <td class="bodyEntries">{{ rec.mainart_BRANDS }}</td>
+                        </tr>
+                    </ng-container>
+                    <ng-template #noRecommendedData>
+                        <tr>
+                            <td colspan="1" class="no-data-recommeded">No Data Found</td>
+                        </tr>
+                    </ng-template>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="row-combo">
+        <!-- Used In Vehicles -->
+        <div class="flex-section">
+            <div class="scroll-table">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th colspan="3" class="main-heading">Used In Vehicles</th>
+                        </tr>
+                        <tr>
+                            <th class="sub-main-heading">ID</th>
+                            <th class="sub-main-heading">Car Brand</th>
+                            <th class="sub-main-heading">Model</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="usedVehicle.length > 0; else noUsedVehicle">
+                            <tr *ngFor="let uveh of usedVehicle; let i = index">
+                                <td class="bodyEntries">{{ uveh.ttc_TYP_ID }}</td>
+                                <td class="bodyEntries">{{ uveh.car_BRANDS }}</td>
+                                <td class="bodyEntries">{{ uveh.model_CAR }}</td>
+                            </tr>
+                        </ng-container>
+                        <ng-template #noUsedVehicle>
+                            <tr>
+                                <td colspan="3" class="no-data">No Data Found</td>
+                            </tr>
+                        </ng-template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Specifications -->
+        <div class="flex-section">
+            <div class="scroll-table">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th colspan="2" class="main-heading">Specifications</th>
+                        </tr>
+                        <tr>
+                            <th class="sub-main-heading">Name Criteria</th>
+                            <th class="sub-main-heading">Value Criteria</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="specifications.length > 0; else noSpecs">
+                            <tr *ngFor="let specif of specifications; let i = index">
+                                <td class="bodyEntries">{{ specif.NAMECRITERIA }}</td>
+                                <td class="bodyEntries">{{ specif.VALUECRITERIA }}</td>
+                            </tr>
+                        </ng-container>
+                        <ng-template #noSpecs>
+                            <tr>
+                                <td colspan="2" class="no-data">No Data Found</td>
+                            </tr>
+                        </ng-template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- showBranchStockModal -->
+<modal #showBranchStockModal class="modal-top animate animate-slide-in-down xxl-modal call-view no-footer"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Branch Stock</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="table-responsive table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL.No</th>
+                        <th>Branch</th>
+                        <th>Cur. Stock</th>
+                        <th>Res. Stock</th>
+                        <th>Bin</th>
+                        <th>Tot. Purchased</th>
+                        <th>Tot. Purchase Ret</th>
+                        <th>Tot Sold</th>
+                        <th>Tot Sold Ret</th>
+                        <th>Stock Adj In</th>
+                        <th>Stock Adj Out</th>
+                        <th>Stock Chk In</th>
+                        <th>Stock Chk Out</th>
+                        <th>Trns In</th>
+                        <th>Trns Out</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let eachstock of stockDetails; let index = index">
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ index + 1 }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.branchName | titlecase }}
+                        </td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.stock
+                            }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.reservedStock }}</td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            {{ eachstock.iteminventoryIsle }} - {{ eachstock.iteminventoryRack }}
+                        </td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            {{ eachstock.purchased }}
+                        </td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            {{ eachstock.purchaseFReturn }}
+                        </td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.sold }}
+                        </td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            {{ eachstock.soldReturn }}
+                        </td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            eachstock.totalstockAdjustIn }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            eachstock.totalstockAdjustOut }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            eachstock.totalstockCheckIn }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            eachstock.totalstockCheckOut }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            eachstock.totalstockTransIn }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            eachstock.totalstockTransOut }}</td>
+                    </tr>
+                    <ng-template #noDataTemplate>
+                        <tr>
+                            <td colspan="10" class="text-center">No data found.</td>
+                        </tr>
+                    </ng-template>
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+</modal>

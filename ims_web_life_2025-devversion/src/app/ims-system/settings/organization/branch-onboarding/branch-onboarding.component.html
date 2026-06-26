@@ -1,0 +1,351 @@
+<div *ngIf="isLoading" class="flex flex-wrap items-center justify-center" style="height: 100%">
+    <span
+        class="m-auto mb-10 mt-10 animate-[spin_2s_linear_infinite] border-8 border-[#f1f2f3] border-l-primary border-r-primary rounded-full w-10 h-10 inline-block align-middle"></span>
+</div>
+<form  *ngIf="!isLoading" [formGroup]="createBranchParams" class="text-sm" (ngSubmit)="createBranch()" ngNativeValidate>
+    <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+        <div class="mb-1 md:col-span-2 xl:col-span-2">
+            <div class="mb-1">
+                <div class="flex">
+                    <div style="width: 40%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Branch Name*
+                    </div>
+                    <input type="text" placeholder="Enter Branch Name" formControlName="branchName" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createBranchParams.controls['branchName'].errors,
+                                'border-green-500': isSubmitForm && !createBranchParams.controls['branchName'].errors
+                            }" class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                        style="text-transform: capitalize;" maxlength="40" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchName'].errors">
+                    <p class="mt-1 text-danger" style=" text-align: end;">Please enter the branch name</p>
+                </ng-container>
+            </div>
+            <div class="mb-1">
+                <div class="relative flex">
+                    <div style="width: 29%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Contact Number*
+                    </div>
+                    <select id="branchWbCountryCode" style="width: 15%" formControlName="branchWbCountryCode"
+                        class="form-select rounded-none text-white-dark focus:!border-l focus:!border-r ltr:border-r-0 rtl:border-l-0"
+                        required>
+                        <option value="971">+971</option>
+                        <option value="91">+91</option>
+                    </select>
+                    <input type="tel" placeholder="Enter Mobile Number"
+                        *ngIf="createBranchParams.value.branchWbCountryCode == '971'"
+                        formControlName="branchPhone" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createBranchParams.controls['branchPhone'].errors,
+                            'border-green-500': isSubmitForm && !createBranchParams.controls['branchPhone'].errors
+                        }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" maxlength="9" />
+                    <input type="tel" placeholder="Enter Mobile Number"
+                        *ngIf="createBranchParams.value.branchWbCountryCode == '91'"
+                        formControlName="branchPhone" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createBranchParams.controls['branchPhone'].errors,
+                            'border-green-500': isSubmitForm && !createBranchParams.controls['branchPhone'].errors
+                        }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none"
+                        maxlength="10" />
+                </div>
+                <ng-container
+                    *ngIf="isSubmitForm && createBranchParams.controls['branchPhone'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="createBranchParams.controls['branchPhone'].errors['required']">
+                        Please enter mobile number
+                    </p>
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="createBranchParams.controls['branchPhone'].errors['pattern']">
+                        Please enter valid mobile number
+                    </p>
+                </ng-container>
+            </div>
+            <div class="mb-1">
+                <div class="relative flex">
+                    <div style="width: 29%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Whatsapp Number
+                    </div>
+                    <select id="branchWbCountryCode" style="width: 15%" formControlName="branchWbCountryCode"
+                        class="form-select rounded-none text-white-dark focus:!border-l focus:!border-r ltr:border-r-0 rtl:border-l-0"
+                        required>
+                        <option value="971">+971</option>
+                        <option value="91">+91</option>
+                    </select>
+                    <input type="tel" placeholder="Enter Whatsapp Number"
+                        *ngIf="createBranchParams.value.branchWbCountryCode == '971'"
+                        formControlName="branchWhatsapp" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createBranchParams.controls['branchWhatsapp'].errors,
+                            'border-green-500': isSubmitForm && !createBranchParams.controls['branchWhatsapp'].errors
+                        }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" maxlength="9" />
+                    <input type="tel" placeholder="Enter Whatsapp Number"
+                        *ngIf="createBranchParams.value.branchWbCountryCode == '91'"
+                        formControlName="branchWhatsapp" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createBranchParams.controls['branchWhatsapp'].errors,
+                            'border-green-500': isSubmitForm && !createBranchParams.controls['branchWhatsapp'].errors
+                        }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none"
+                        maxlength="10" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchWhatsapp'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="createBranchParams.controls['branchWhatsapp'].errors['pattern']">
+                        Please enter valid whatsapp number
+                    </p>
+                </ng-container>
+            </div>
+            <div class="mb-1">
+                <div class="flex">
+                    <div style="width: 40%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Branch Email
+                    </div>
+                    <input type="email" placeholder="Enter Branch Email" formControlName="branchEmail" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createBranchParams.controls['branchEmail'].errors,
+                            'border-green-500': isSubmitForm && !createBranchParams.controls['branchEmail'].errors
+                        }" class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow" maxlength="40" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchEmail'].errors">
+                    <p class="mt-1 text-danger" style=" text-align: end;">Please fill the branch email id</p>
+                </ng-container>
+            </div>
+            <div class="mb-1">
+                <div class="flex">
+                    <div style="width: 40%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Trade License
+                    </div>
+                    <input type="text" placeholder="Enter Trade License" formControlName="branchTradeLicense" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createBranchParams.controls['branchTradeLicense'].errors,
+                            'border-green-500': isSubmitForm && !createBranchParams.controls['branchTradeLicense'].errors
+                        }" class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow" maxlength="20" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchTradeLicense'].errors">
+                    <p class="mt-1 text-danger" style=" text-align: end;">Please fill the trade license id</p>
+                </ng-container>
+            </div>
+            <div class="mb-1">
+                <div class="flex">
+                    <div style="width: 39%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Currency*
+                    </div>
+                    <ng-select formControlName="branchCurrencyId" [searchable]="true" [clearable]="true"
+                        placeholder="Select Currency" class="custom-multiselect" fullWidth appendTo="body"
+                        style="width: 100%;" (change)="onCurrencyChange($event)">
+                        <ng-option value="">Select Currency</ng-option>
+                        <ng-option *ngFor="let currency of currencyList" [value]="currency.currencyId">
+                            {{ currency.currencyCode }} - {{ currency.currencyName }}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchCurrencyId'].errors">
+                    <p class="mt-1 text-danger" style=" text-align: end;">Please choose currency</p>
+                </ng-container>
+            </div>
+            <!-- <div class="mb-1">
+                <div class="flex">
+                    <div style="width: 40%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Opening Time*
+                    </div>
+                    <input type="time" id="openingTime" name="openTime" formControlName="branchOpenTime"
+                        placeholder="Set Opening Time"
+                        class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow">
+                </div>
+            </div>
+            <div class="mb-1">
+                <div class="flex">
+                    <div style="width: 40%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Closing Time*
+                    </div>
+                    <input type="time" id="closingTime" name="closeTime" formControlName="branchCloseTime"
+                        placeholder="Set Closing Time"
+                        class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow">
+                </div>
+            </div> -->
+            <div class="mb-1">
+                <div class="flex">
+                    <div style="width: 40%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                        Website URL:
+                    </div>
+                    <input type="text" placeholder="Enter Website URL" formControlName="branchWebsite"
+                        class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow" maxlength="40" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3 flex flex-wrap border-b border-white-light dark:border-[#191e3a]">
+        <a href="javascript:;"
+            class="-mb-[1px] flex items-center border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:text-primary"
+            [ngClass]="{
+                    '!border-white-light !border-b-white text-primary dark:!border-[#191e3a] dark:!border-b-black': selectedTab.toLowerCase() === 'address'
+                }" (click)="selectedTab = 'address'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22Z"
+                    stroke="#1C274C" stroke-width="1.5" />
+                <path opacity="0.5"
+                    d="M5.5 8.75732C5.5 6.95835 7.067 5.5 9 5.5C10.933 5.5 12.5 6.95835 12.5 8.75732C12.5 10.5422 11.3829 12.625 9.64003 13.3698C9.23374 13.5434 8.76626 13.5434 8.35997 13.3698C6.61708 12.625 5.5 10.5422 5.5 8.75732Z"
+                    stroke="#1C274C" stroke-width="1.5" />
+                <path opacity="0.5"
+                    d="M14.0004 13.9993L20.5004 20.4993M14.0004 13.9993L6.39453 21.6053M14.0004 13.9993L21.6072 6.39258"
+                    stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                <path opacity="0.5"
+                    d="M10 9C10 9.55228 9.55228 10 9 10C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8C9.55228 8 10 8.44772 10 9Z"
+                    fill="#1C274C" />
+            </svg>
+            Address Settings
+        </a>
+        <a href="javascript:;"
+            class="-mb-[1px] flex items-center border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:text-primary"
+            [ngClass]="{
+                    '!border-white-light !border-b-white text-primary dark:!border-[#191e3a] dark:!border-b-black': selectedTab.toLowerCase() === 'binsettings'
+                }" (click)="selectedTab = 'binsettings'">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M12 10C16.4183 10 20 8.20914 20 6C20 3.79086 16.4183 2 12 2C7.58172 2 4 3.79086 4 6C4 8.20914 7.58172 10 12 10Z"
+                    fill="#1C274C" />
+                <path opacity="0.5"
+                    d="M4 12V18C4 20.2091 7.58172 22 12 22C16.4183 22 20 20.2091 20 18V12C20 14.2091 16.4183 16 12 16C7.58172 16 4 14.2091 4 12Z"
+                    fill="#1C274C" />
+                <path opacity="0.7"
+                    d="M4 6V12C4 14.2091 7.58172 16 12 16C16.4183 16 20 14.2091 20 12V6C20 8.20914 16.4183 10 12 10C7.58172 10 4 8.20914 4 6Z"
+                    fill="#1C274C" />
+            </svg>
+            Bin configuration
+        </a>
+    </div>
+    <div class="flex-1 border border-t-0 border-white-light p-4 text-sm dark:border-[#191e3a]">
+        <div *ngIf="selectedTab.toLowerCase() === 'address'">
+            <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+                <div class="mb-1 md:col-span-2 xl:col-span-2">
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 39%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                Country*
+                            </div>
+                            <ng-select formControlName="branchCountry" [searchable]="true" [clearable]="true"
+                                placeholder="Select Country" class="custom-multiselect" fullWidth appendTo="body"
+                                style="width: 100%;" (change)="onCountryChange($event)">
+                                <ng-option value="">Select Country</ng-option>
+                                <ng-option *ngFor="let country of countryList" [value]="country.countryId">
+                                    {{ country.countryName }} ({{ country.countryCode }})
+                                    </ng-option>
+                            </ng-select>
+                        </div>
+                        <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchCountry'].errors">
+                            <p class="mt-1 text-danger" style=" text-align: end;">Please choose country</p>
+                        </ng-container>
+                    </div>
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 39%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                State*
+                            </div>
+                            <ng-select formControlName="branchState" [searchable]="true" [clearable]="true"
+                                placeholder="Select State" class="custom-multiselect" fullWidth appendTo="body"
+                                style="width: 100%;" (change)="onStateChange($event)">
+                                <ng-option value="">Select State</ng-option>
+                                <ng-option *ngFor="let state of stateList" [value]="state.stateId">
+                                    {{ state.stateCode }} - {{ state.stateName }}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchState'].errors">
+                            <p class="mt-1 text-danger" style=" text-align: end;">Please choose state</p>
+                        </ng-container>
+                    </div>
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 39%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                City*
+                            </div>
+                            <ng-select formControlName="branchCityId" [searchable]="true" [clearable]="true"
+                                placeholder="Select City" class="custom-multiselect" fullWidth appendTo="body"
+                                style="width: 100%;" (change)="onCityChange($event)">
+                                <ng-option value="">Select City</ng-option>
+                                <ng-option *ngFor="let city of cityList" [value]="city.cityId">
+                                    {{ city.cityName }}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchCityId'].errors">
+                            <p class="mt-1 text-danger" style=" text-align: end;">Please choose city</p>
+                        </ng-container>
+                    </div>
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                Address*
+                            </div>
+                            <textarea rows="3" class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow" style="text-transform: capitalize;"
+                                formControlName="branchAddress" maxlength="80"></textarea>
+                        </div>
+                        <ng-container *ngIf="isSubmitForm && createBranchParams.controls['branchAddress'].errors">
+                            <p class="mt-1 text-danger" style=" text-align: end;">Please enter valid address</p>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="selectedTab.toLowerCase() === 'binsettings'">
+            <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+                <div class="mb-1 md:col-span-2 xl:col-span-2">
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 39%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                Isle Start
+                            </div>
+                            <input type="text" placeholder="Enter Isle Start"
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                formControlName="branchIsleStart" maxlength="5" />
+                        </div>
+                    </div>
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 39%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                Iste End
+                            </div>
+                            <input type="text" placeholder="Enter Isle End"
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                formControlName="branchIsleEnd" maxlength="5" />
+                        </div>
+                    </div>
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 39%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                Rack Start
+                            </div>
+                            <input type="text" placeholder="Enter Rack Start"
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                formControlName="branchRackStart" maxlength="5" />
+                        </div>
+                    </div>
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 39%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                Rack End
+                            </div>
+                            <input type="text" placeholder="Enter Rack End"
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                formControlName="branchRackEnd" maxlength="5" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr class="my-1 dark:border-[#191e3a]" />
+    <div class="mt-1 flex flex-col items-end justify-end gap-6 sm:flex-row ng-tns-c23-4">
+        <button type="submit" class="btn btn-success ltr:ml-4 rtl:mr-4" [disabled]="isSubmit">FINISH</button>
+    </div>
+</form>

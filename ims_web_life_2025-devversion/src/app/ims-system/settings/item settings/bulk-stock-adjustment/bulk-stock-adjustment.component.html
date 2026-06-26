@@ -1,0 +1,198 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-master-list-new']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Inventory</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-master-list-new']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70"
+                >Stock Adjustment</a
+            >
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-master-list/item-master-new']" class="text-primary">Stock Adjustment</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <form [formGroup]="bulkstockadjustParams" class="text-sm" (keydown)="onKeyDown($event)" (ngSubmit)="updatebulkItemstock()" ngNativeValidate>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3">
+            <div class="mb-1">
+                <div class="flex">
+                    <div
+                        style="width: 45%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0"
+                    >
+                        Branch<span style="color: red">*</span>
+                    </div>
+                    <ng-select class="custom-multiselect w-full" formControlName="branchId" style="text-transform: capitalize">
+                        <ng-option value="">Select Branch</ng-option>
+                        <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">{{ branch.branchName | titlecase }}</ng-option>
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && bulkstockadjustParams.controls['branchId'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Please choose Branch</p>
+                </ng-container>
+            </div>
+            <div class="mb-1">
+                <div class="flex">
+                    <div
+                        style="width: 45%"
+                        class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0"
+                    >
+                        Update Type<span style="color: red">*</span>
+                    </div>
+                    <ng-select class="custom-multiselect w-full" formControlName="updateType" style="text-transform: capitalize">
+                        <ng-option value="">Select Type</ng-option>
+                        <ng-option [value]="0" >Excess Items</ng-option>
+                        <ng-option [value]="1" >Shortage Items</ng-option>
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && bulkstockadjustParams.controls['branchId'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Please choose Type</p>
+                </ng-container>
+            </div>
+            <!-- Excel Import Section -->
+<div class="col-span-1 md:col-span-3 mt-4">
+    <div class="rounded-md border border-[#e0e6ed] dark:border-[#17263c] p-4 bg-white dark:bg-[#1b2e4b]">
+
+        <!-- Section Header -->
+        <div class="mb-3 flex items-center justify-between">
+            <h5 class="font-semibold text-lg">Excel Import</h5>
+
+            <!-- Template Download -->
+            <button
+                type="button"
+                class="text-primary underline text-sm"
+                (click)="downloadExcelTemplate()"
+            >
+                Download Template
+            </button>
+        </div>
+
+        <!-- Upload Box -->
+        <div
+            class="flex flex-col items-center justify-center border-2 border-dashed border-[#e0e6ed] dark:border-[#17263c]
+                   rounded-md p-6 text-center bg-[#fafafa] dark:bg-[#0e1726]"
+        >
+            <svg
+                class="mb-2 h-10 w-10 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+            >
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M7 16V4a1 1 0 011-1h8a1 1 0 011 1v12m-5 4v-4m0 0l-3 3m3-3l3 3" />
+            </svg>
+
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+                Drag & drop Excel file here or
+                <label class="text-primary cursor-pointer underline ml-1">
+                    browse
+                    <input
+                        type="file"
+                        accept=".xls,.xlsx"
+                        class="hidden"
+                        (change)="onExcelFileChange($event)"
+                    />
+                </label>
+            </p>
+
+            <p class="mt-1 text-xs text-gray-500">
+                Supported formats: .xls, .xlsx | Max size: 5MB
+            </p>
+        </div>
+
+        <!-- Selected File Name -->
+        <div *ngIf="selectedExcelFile" class="mt-2 text-sm text-success text-right">
+            {{ selectedExcelFile.name }} selected
+        </div>
+
+        <!-- Validation Error -->
+        <div *ngIf="isSubmitForm && excelFileError" class="mt-2 text-danger text-right">
+            Please upload a valid Excel file
+        </div>
+
+        <!-- Action Buttons -->
+        <!-- <div class="mt-4 flex justify-end gap-2">
+            <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="resetExcelUpload()"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                (click)="importExcel()"
+            >
+                Import
+            </button>
+        </div> -->
+    </div>
+</div>
+
+        </div>
+        <!-- </div> -->
+        <hr class="my-2 dark:border-[#191e3a]" *ngIf="!isLoading" />
+
+        <div class="mt-8 flex items-center justify-end" *ngIf="!isLoading">
+            <button type="button" (click)="onDiscard(0)" class="btn btn-outline-danger">DISCARD</button>
+            <button type="submit" class="btn btn-success ltr:ml-4 rtl:mr-4" [disabled]="is_btn_active">
+                <ng-container *ngIf="is_btn_active == true">
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        fill="none"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2"
+                    >
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </ng-container>
+                SAVE
+            </button>
+        </div>
+    </form>
+    <!-- Loader Overlay -->
+<div *ngIf="isLoading"
+     class="absolute inset-0 z-50 flex items-center justify-center
+            bg-white/70 dark:bg-[#0e1726]/80 rounded-md">
+
+    <div class="flex flex-col items-center gap-3">
+        <!-- Spinner -->
+        <svg class="h-10 w-10 animate-spin text-primary"
+             viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25"
+                    cx="12" cy="12" r="10"
+                    stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4
+                     a4 4 0 00-4 4H4z"></path>
+        </svg>
+
+        <!-- Text -->
+        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Processing Excel file, please wait…
+        </p>
+    </div>
+</div>
+
+</div>

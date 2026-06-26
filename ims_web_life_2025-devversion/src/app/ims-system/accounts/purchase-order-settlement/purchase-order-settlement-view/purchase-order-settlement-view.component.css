@@ -1,0 +1,40 @@
+.uppercase-input {
+    text-transform: uppercase;
+}
+
+.uppercase-input::placeholder {
+    text-transform: none;
+}
+
+.badge {
+    margin-top: 0rem !important;
+    margin-bottom: 0rem !important;
+}
+
+.table-container {
+    max-height: 75vh;
+    overflow-y: auto;
+    position: relative;
+    font-size: 13px !important;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+thead,
+tfoot {
+    position: sticky;
+    z-index: 2;
+}
+
+thead {
+    top: 0;
+    background-color: lightgrey;
+}
+
+tfoot {
+    bottom: 0;
+    background-color: #e9e9e9;
+}

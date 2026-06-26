@@ -1,0 +1,46 @@
+.equal-width {
+    flex: 1 1 0 !important;
+    min-width: 0;
+}
+
+.table-container {
+    max-height: 75vh;
+    overflow-y: auto;
+    position: relative;
+    font-size: 13px !important;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+thead,
+tfoot {
+    position: sticky;
+    z-index: 2;
+}
+
+thead {
+    top: 0;
+    background-color: lightgrey;
+}
+
+tfoot {
+    bottom: 0;
+    background-color: #e9e9e9;
+}
+
+::ng-deep .ng-option {
+    white-space: normal !important;
+    word-wrap: break-word;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 10px;
+}
+
+.table-striped tbody tr:hover {
+    background-color: #8396ee;
+    cursor: pointer;
+}

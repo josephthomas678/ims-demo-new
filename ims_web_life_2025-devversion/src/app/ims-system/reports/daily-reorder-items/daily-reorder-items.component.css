@@ -1,0 +1,59 @@
+.table-container {
+    overflow-y: auto;
+    position: relative;
+    font-size: 12px !important;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    position: relative;
+    /* Ensure z-index works within the table */
+}
+
+thead,
+tfoot {
+    position: sticky;
+    z-index: 10;
+    /* Higher z-index to stay above rows and first column */
+}
+
+thead {
+    top: 0;
+    background-color: lightgrey;
+}
+
+thead th {
+    z-index: 10;
+    /* Ensure header cells are also above */
+}
+
+tfoot {
+    bottom: 0;
+    background-color: #e9e9e9;
+}
+
+tfoot td {
+    z-index: 10;
+    /* Ensure footer cells are also above */
+}
+.risk-checkbox{
+  appearance:auto !important;
+  opacity:1 !important;
+  width:16px;
+  height:16px;
+}
+tbody tr {
+    position: relative;
+    /* Allow z-index on rows */
+    transition: all 0.3s ease;
+    /* Smooth transition for hover effects */
+    z-index: 1;
+    /* Default z-index for rows */
+}
+
+/* 
+tbody tr:hover {
+    background-color: #f9f1b5 !important;
+    font-weight: bold;
+} */

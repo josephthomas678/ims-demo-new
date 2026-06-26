@@ -1,0 +1,8 @@
+.custom-dropdown {
+    z-index: 1000;
+    overflow: visible;
+}
+
+.table-responsive {
+    overflow: visible;
+}

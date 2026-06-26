@@ -1,0 +1,35 @@
+.table-container {
+    max-height: 65vh;
+    overflow: auto;
+}
+
+.table-header th {
+    position: sticky;
+    top: 0;
+    background-color: #f8f9fa;
+    z-index: 1;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table td,
+.table th {
+    padding: 0.5rem 0.75rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.truncate {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fw-semibold {
+    font-weight: 600;
+}

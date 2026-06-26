@@ -1,0 +1,74 @@
+.border-red-500 {
+    background: #fdf1f2;
+    border-color: #dc3545;
+    /* Bootstrap danger color or any red color you prefer */
+}
+
+.border-red-500::placeholder {
+    color: #ed8187;
+}
+
+/* Tailwind CSS classes for placeholder */
+.placeholder-red-500::placeholder {
+    color: #f87171;
+    /* Red color for placeholder */
+}
+
+.placeholder-green-500::placeholder {
+    color: #34d399;
+    /* Green color for placeholder */
+}
+
+/* Custom classes if not using Tailwind */
+.border-red-500 {
+    border-color: #f87171;
+    /* Red color for border */
+}
+
+.border-green-500 {
+    border-color: #34d399;
+    /* Green color for border */
+}
+
+.file-upload-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    font-family: Arial, sans-serif;
+}
+
+.file-input {
+    display: none;
+}
+
+.file-upload-button {
+    display: inline-block;
+    background-color: #007bff;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-size: 16px;
+}
+
+.file-upload-button:hover {
+    background-color: #0056b3;
+}
+
+.file-upload-text {
+    margin-top: 5px;
+    font-size: 14px;
+    color: #555;
+}
+
+.file-upload-wrapper .file-upload-button span {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.file-upload-wrapper input[type="file"]+label {
+    margin-right: 10px;
+}

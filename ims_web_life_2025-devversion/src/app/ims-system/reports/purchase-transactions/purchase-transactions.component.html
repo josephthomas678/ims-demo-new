@@ -1,0 +1,338 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Reports</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="" class="text-primary">Purchase Analytics</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1">
+    <div class="mb-4 flex flex-col gap-5 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Purchase Analytics</h5>
+        <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto">
+            <!-- <ng-select class="custom-multiselect-small" placeholder="Select Company" [clearable]="false"
+                style="width: 200px" bindLabel="companyName" bindValue="companyId" ngxTippy="Choose Company"
+                [(ngModel)]="filterParams.companyId" [items]="companyList" (change)="onCompanyChange($event)">
+            </ng-select> -->
+            <ng-select class="custom-multiselect-small w-full" *ngIf="userRoleLevel != 5" placeholder="Select Branch"
+                [clearable]="false" bindLabel="branchName" bindValue="branchId" ngxTippy="Choose Branch"
+                [items]="branchList" [(ngModel)]="filterParams.branchId" (change)="onBranchChange($event)">
+            </ng-select>
+            <ng-select class="custom-multiselect-small w-64 flex-1" placeholder="Transaction Type"
+                [(ngModel)]="filterParams.transactionType" ngxTippy="Transaction Type or Category"
+                (change)="getFilteredTransactionReport()">
+                <ng-option value="">Cash & Credit Transaction</ng-option>
+                <ng-option value="0">Credit Only Transactions</ng-option>
+                <ng-option value="1">Cash Only Transactions</ng-option>
+            </ng-select>
+            <ng-select class="custom-multiselect-small w-64 flex-1" placeholder="Transaction View"
+                [(ngModel)]="filterParams.transactionViewType" ngxTippy="Transaction View"
+                (change)="getFilteredTransactionReport()">
+                <ng-option value="0">All Transaction</ng-option>
+                <ng-option value="1">Payable Only</ng-option>
+            </ng-select>
+            <div *ngIf="filterParams.transactionViewType == 1">
+                <label class="flex items-center">
+                    <input type="checkbox" class="form-checkbox" [(ngModel)]="filterParams.zerOutstanding"
+                        (change)="getFilteredTransactionReport()" />
+                    <span class="text-white-dark">Show Zero Payable</span>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="panel mt-2">
+    <div class="table-responsive table-container">
+        <table class="table-striped">
+            <thead>
+                <tr>
+                    <th class="text-left">Vendor Name</th>
+                    <th class="text-right" style="white-space: nowrap; font-size: 11px">{{ lastMonth }}</th>
+                    <th class="text-right" style="white-space: nowrap" *ngFor="let month of '' | lastYearMonths">{{
+                        month }}</th>
+                    <th class="text-right">TOTAL</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngIf="!isLoading">
+                    <tr *ngFor="let summary of cumulativeData">
+                        <td style="padding: 0.1rem 0.3rem; white-space: nowrap; cursor: pointer;"
+                            (click)="copyToClipboard(summary.customerName)">
+                            {{ summary.customerName | titlecase | slice : 0 : 30 }}{{ summary.customerName.length > 30 ?
+                            '...' : '' }}
+                            <!-- <span class="badge bg-primary rounded-outline" *ngIf="summary.customerType">CR</span>
+                            <span class="badge bg-secondary rounded-outline" *ngIf="!summary.customerType">CS</span> -->
+                        </td>
+                        <td style="padding: 0.1rem 0.3rem; text-align: right">
+                            {{ summary.salesData.oldTotal | number : '1.2-2' }}
+                        </td>
+                        <td style="padding: 0.1rem 0.3rem; text-align: right" *ngFor="
+                                let month of [
+                                    'twelveMonth',
+                                    'elevenMonth',
+                                    'tenMonth',
+                                    'nineMonth',
+                                    'eightMonth',
+                                    'sevenMonth',
+                                    'sixMonth',
+                                    'fiveMonth',
+                                    'fourMonth',
+                                    'threeMonth',
+                                    'twoMonth',
+                                    'oneMonth',
+                                    'zeroMonth'
+                                ]
+                            ">
+                            {{ summary[month] | number : '1.2-2' }}
+                        </td>
+                        <td style="padding: 0.1rem 0.3rem 0.1rem 0.3rem; text-align: right">
+                            <b>{{ summary.totalPending | number : '1.2-2' }}</b>
+                        </td>
+                    </tr>
+                </ng-container>
+                <ng-container *ngIf="isLoading">
+                    <tr>
+                        <td colspan="16" style="text-align: center">
+                            <span
+                                class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+                        </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+            <tfoot *ngIf="!isLoading">
+                <tr *ngIf="filterParams.transactionViewType == 1">
+                    <td style="text-align: right; padding-right: 1%">
+                        <span><strong>Payable</strong></span>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem">
+                        <b ngxTippy="Net Amount">{{ cumulativeSums.oldTotal | number : '1.2-2' }}</b>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem" *ngFor="
+                            let month of [
+                                'twelveMonth',
+                                'elevenMonth',
+                                'tenMonth',
+                                'nineMonth',
+                                'eightMonth',
+                                'sevenMonth',
+                                'sixMonth',
+                                'fiveMonth',
+                                'fourMonth',
+                                'threeMonth',
+                                'twoMonth',
+                                'oneMonth',
+                                'zeroMonth'
+                            ]
+                        ">
+                        <b [ngxTippy]="
+                                month === 'twelveMonth'
+                                    ? 'Net Amount'
+                                    : month === 'elevenMonth'
+                                    ? 'Total VAT'
+                                    : month === 'tenMonth'
+                                    ? 'Grand Total'
+                                    : month === 'nineMonth'
+                                    ? 'Total Paid Amount'
+                                    : month === 'eightMonth'
+                                    ? 'Total Pending Amount'
+                                    : 'Total VAT'
+                            ">
+                            {{ cumulativeSums[month] | number : '1.2-2' }}
+                        </b>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem">
+                        <b ngxTippy="Net Amount">{{ totalValues.grandTotalPending | number : '1.2-2' }}</b>
+                    </td>
+                </tr>
+                <tr *ngIf="filterParams.transactionViewType == 1">
+                    <td style="text-align: right; padding-right: 1%">
+                        <span><strong>Total Payable</strong></span>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem">
+                        <b ngxTippy="Net Amount">{{ cumulativeSums.oldTotal | number : '1.2-2' }}</b>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem" *ngFor="
+                            let month of [
+                                'twelveMonth',
+                                'elevenMonth',
+                                'tenMonth',
+                                'nineMonth',
+                                'eightMonth',
+                                'sevenMonth',
+                                'sixMonth',
+                                'fiveMonth',
+                                'fourMonth',
+                                'threeMonth',
+                                'twoMonth',
+                                'oneMonth',
+                                'zeroMonth'
+                            ];
+                            let i = index
+                        ">
+                        <b [ngxTippy]="
+                                i === 0
+                                    ? 'Net Amount'
+                                    : i === 1
+                                    ? 'Total VAT'
+                                    : i === 2
+                                    ? 'Grand Total'
+                                    : i === 3
+                                    ? 'Total Paid Amount'
+                                    : i === 4
+                                    ? 'Total Pending Amount'
+                                    : 'Total VAT'
+                            ">
+                            {{
+                            cumulativeSums[month] +
+                            (i > 0 ? cumulativeSums['twelveMonth'] : 0) +
+                            (i > 1 ? cumulativeSums['elevenMonth'] : 0) +
+                            (i > 2 ? cumulativeSums['tenMonth'] : 0) +
+                            (i > 3 ? cumulativeSums['nineMonth'] : 0) +
+                            (i > 4 ? cumulativeSums['eightMonth'] : 0) +
+                            (i > 5 ? cumulativeSums['sevenMonth'] : 0) +
+                            (i > 6 ? cumulativeSums['sixMonth'] : 0) +
+                            (i > 7 ? cumulativeSums['fiveMonth'] : 0) +
+                            (i > 8 ? cumulativeSums['fourMonth'] : 0) +
+                            (i > 9 ? cumulativeSums['threeMonth'] : 0) +
+                            (i > 10 ? cumulativeSums['twoMonth'] : 0) +
+                            (i > 11 ? cumulativeSums['oneMonth'] : 0) | number : '1.2-2'
+                            }}
+                        </b>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem">
+                        <b ngxTippy="Net Amount">{{ totalValues.grandTotalPending | number : '1.2-2' }}</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding-right: 1%">
+                        <span><strong>Total Purchase</strong></span>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem">
+                        <b ngxTippy="Net Amount">{{ monthlyTotal.oldTotal | number : '1.2-2' }}</b>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem" *ngFor="
+                            let month of [
+                                'zeroMonth',
+                                'oneMonth',
+                                'twoMonth',
+                                'threeMonth',
+                                'fourMonth',
+                                'fiveMonth',
+                                'sixMonth',
+                                'sevenMonth',
+                                'eightMonth',
+                                'nineMonth',
+                                'tenMonth',
+                                'elevenMonth',
+                                'twelveMonth'
+                            ]
+                        ">
+                        <b [ngxTippy]="
+                                month === 'zeroMonth'
+                                    ? 'Total VAT'
+                                    : month === 'oneMonth'
+                                    ? 'Grand Total'
+                                    : month === 'twoMonth'
+                                    ? 'Total Paid Amount'
+                                    : month === 'threeMonth'
+                                    ? 'Total Pending Amount'
+                                    : 'Net Amount'
+                            ">
+                            {{ monthlyTotal[month] | number : '1.2-2' }}
+                        </b>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem">
+                        <b ngxTippy="Net Amount" *ngIf="filterParams.transactionViewType == 0">{{
+                            totalValues.grandTotalPending | number : '1.2-2' }}</b>
+                    </td>
+                </tr>
+                <tr *ngIf="filterParams.transactionViewType == 1">
+                    <td style="text-align: right; padding-right: 1%">
+                        <span><strong>Paid %</strong></span>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem">
+                        <b ngxTippy="Net Amount">{{ ((monthlyTotal.oldTotal - cumulativeSums.oldTotal) /
+                            monthlyTotal.oldTotal) * 100 | number : '1.2-2' }}</b>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem" *ngFor="
+                            let month of [
+                                'zeroMonth',
+                                'oneMonth',
+                                'twoMonth',
+                                'threeMonth',
+                                'fourMonth',
+                                'fiveMonth',
+                                'sixMonth',
+                                'sevenMonth',
+                                'eightMonth',
+                                'nineMonth',
+                                'tenMonth',
+                                'elevenMonth',
+                                'twelveMonth'
+                            ];
+                            let i = index
+                        ">
+                        <b [ngxTippy]="
+                                i === 0
+                                    ? 'Total VAT'
+                                    : i === 1
+                                    ? 'Grand Total'
+                                    : i === 2
+                                    ? 'Total Paid Amount'
+                                    : i === 3
+                                    ? 'Total Pending Amount'
+                                    : 'Net Amount'
+                            ">
+                            {{
+                            ((monthlyTotal[month] -
+                            cumulativeSums[
+                            [
+                            'twelveMonth',
+                            'elevenMonth',
+                            'tenMonth',
+                            'nineMonth',
+                            'eightMonth',
+                            'sevenMonth',
+                            'sixMonth',
+                            'fiveMonth',
+                            'fourMonth',
+                            'threeMonth',
+                            'twoMonth',
+                            'oneMonth',
+                            'zeroMonth'
+                            ][i]
+                            ]) /
+                            monthlyTotal[month]) *
+                            100 | number : '1.2-2'
+                            }}%
+                        </b>
+                    </td>
+                    <td style="text-align: right; padding: 0.3rem 0.3rem 0.3rem 0.3rem"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <div class="mt-4 flex items-center justify-end">
+        <button type="button" class="btn btn-outline-success btn-sm ltr:ml-4 rtl:mr-4" (click)="exportToExcel()">
+            <ng-container>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 7L12 14M12 14L15 11M12 14L9 11" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M16 17H12H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <path
+                        d="M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z"
+                        stroke="currentColor" stroke-width="1.5" />
+                </svg>
+            </ng-container>
+            &nbsp; EXPORT EXCEL
+        </button>
+    </div>
+</div>

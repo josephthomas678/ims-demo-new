@@ -1,0 +1,1703 @@
+<div class="breadcrumbs p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/purchase-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Purchase</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/purchase-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Purchase-List</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a *ngIf="purchaseId == 0" [routerLink]="['/access-module/purchase/purchase-create']"
+                class="text-primary">Purchase-Create</a>
+            <a *ngIf="purchaseId != 0" class="text-primary">Purchase-Update</a>
+        </li>
+    </ol>
+</div>
+<div *ngIf="isLoading" class="flex flex-wrap items-center justify-center" style="height: 100%">
+    <span
+        class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"></span>
+</div>
+<div class="panel" *ngIf="!isLoading">
+    <div class="mb-1 flex items-center justify-between">
+        <h5 *ngIf="purchaseId == 0" class="text-lg font-semibold dark:text-white-light">Create Purchase Order</h5>
+        <h5 *ngIf="purchaseId != 0" class="text-lg font-semibold dark:text-white-light">Update Purchase Order</h5>
+    </div>
+    <hr class="my-1 dark:border-[#191e3a]" />
+    <form [formGroup]="createPurchaseParams" class="text-sm" (keydown)="onKeyDown($event)"
+        (ngSubmit)="createPurchaseOrder(createPurchaseParams.controls['purchaseorderStatus'].value)" ngNativeValidate>
+        <div class="xs:grid-cols-1 mb-2 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6"
+            *ngIf="purchaseId == 0">
+            <!-- <div class="ml-1 md:col-span-2 xl:col-span-2" *ngIf="userRoleLevel != 5">
+                <div class="flex items-center"
+                    [ngClass]="isSubmitForm ? (createPurchaseParams.controls['purchaseCompanyId'].errors ? 'has-error' : 'has-success') : ''">
+                    <label class="mb-0 w-32">Company<span style="color: red">*</span></label>
+                    <ng-select class="custom-multiselect w-full" style="text-transform: capitalize"
+                        formControlName="purchaseCompanyId" (change)="onCompanyChange($event)">
+                        <ng-option value="">Select Company</ng-option>
+                        <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                            {{ company.companyName | titlecase}}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseCompanyId'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Choose a company</p>
+                </ng-container>
+            </div> -->
+            <div class="ml-1 md:col-span-2 xl:col-span-2" *ngIf="userRoleLevel != 5">
+                <div class="flex items-center"
+                    [ngClass]="isSubmitForm ? (createPurchaseParams.controls['purchaseBranchId'].errors ? 'has-error' : 'has-success') : ''">
+                    <label class="mb-0 w-24">Branch<span style="color: red">*</span></label>
+                    <ng-select class="custom-multiselect w-full" formControlName="purchaseBranchId"
+                        (change)="onBranchChange($event)">
+                        <ng-option value="">Select Branch</ng-option>
+                        <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                            {{ branch.branchName | titlecase }}
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseBranchId'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Choose a branch</p>
+                </ng-container>
+            </div>
+            <div class="ml-1 md:col-span-2 xl:col-span-2">
+                <div class="flex items-center">
+                    <label class="mb-0 w-32">PO Date<span style="color: red">*</span></label>
+                    <input type="date" class="form-input-sm form-input" formControlName="purchaseorderDate"
+                        style="height: 35px" [max]="maxDate" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createPurchaseParams.controls['purchaseorderDate'].errors,
+                            'border-green-500': isSubmitForm && !createPurchaseParams.controls['purchaseorderDate'].errors
+                        }" />
+                </div>
+            </div>
+        </div>
+        <div class="mb-2 grid grid-cols-1 gap-4 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
+            *ngIf="createPurchaseParams.value.purchaseorderId">
+            <!-- <div class="col-span-1" *ngIf="userRoleLevel != 5">
+                <div class="flex items-center"
+                    [ngClass]="isSubmitForm ? (createPurchaseParams.controls['purchaseCompanyId'].errors ? 'has-error' : 'has-success') : ''">
+                    <label class="mb-0 w-32">Company<span style="color: red">*</span></label>
+                    <ng-select class="custom-multiselect ml-2 w-full" formControlName="purchaseCompanyId"
+                        (change)="onCompanyChange($event)" [readonly]="purchaseId != 0 || isPurchaseOrderReadOnly">
+                        <ng-option value="">Select Company</ng-option>
+                        <ng-option *ngFor="let company of companyList" [value]="company.companyId">{{company.companyName
+                            | titlecase}}</ng-option>
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseCompanyId'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Choose a company</p>
+                </ng-container>
+            </div> -->
+            <div class="col-span-1" *ngIf="userRoleLevel != 5">
+                <div class="flex items-center"
+                    [ngClass]="isSubmitForm ? (createPurchaseParams.controls['purchaseBranchId'].errors ? 'has-error' : 'has-success') : ''">
+                    <label class="mb-0 w-20">Branch<span style="color: red">*</span></label>
+                    <ng-select class="custom-multiselect w-full" formControlName="purchaseBranchId"
+                        (change)="onBranchChange($event)" [readonly]="purchaseId != 0 || isPurchaseOrderReadOnly">
+                        <ng-option value="">Select Branch</ng-option>
+                        <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">{{ branch.branchName |
+                            titlecase }}</ng-option>
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseBranchId'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Choose a branch</p>
+                </ng-container>
+            </div>
+            <div class="col-span-1">
+                <div class="flex items-center">
+                    <label class="mb-0 w-32">PO Date<span style="color: red">*</span></label>
+                    <input type="date" class="form-input-sm form-input w-full" formControlName="purchaseorderDate"
+                        style="height: 35px" [min]="minDate" [max]="maxDate" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createPurchaseParams.controls['purchaseorderDate'].errors,
+                            'border-green-500': isSubmitForm && !createPurchaseParams.controls['purchaseorderDate'].errors
+                        }" [readonly]="isPurchaseOrderReadOnly"
+                        [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : 'transparent' }" />
+                </div>
+            </div>
+            <div class="col-span-1">
+                <div class="flex items-center">
+                    <label class="mb-0 w-32">PO Number<span style="color: red">*</span></label>
+                    <input type="text" placeholder="Enter PO Number" formControlName="purchaseorderNumber" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createPurchaseParams.controls['purchaseorderNumber'].errors,
+                            'border-green-500': isSubmitForm && !createPurchaseParams.controls['purchaseorderNumber'].errors
+                        }" class="form-input w-full py-1.5" [readonly]="true" [ngStyle]="{ background: '#F9F9F9' }" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseorderNumber'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Please enter po number</p>
+                </ng-container>
+            </div>
+        </div>
+        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <div class="panel rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                <div class="flex items-center justify-between">
+                    <div class="text-md">
+                        <b>Order To (Vendor Details)</b>
+                    </div>
+                </div>
+                <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                    <div class="flex items-center">
+                        <label for="acno" class="mb-0 flex w-1/3 ltr:mr-2 rtl:ml-2"> Vendor Name<span
+                                style="color: red">*</span> </label>
+                        <div class="ml-1 w-2/3">
+                            <div class="flex"
+                                [ngClass]="isSubmitForm ? (createPurchaseParams.controls['purchaseCompanyId'].errors ? 'has-error' : 'has-success') : ''">
+                                <ng-select class="custom-multiselect w-full" formControlName="purchaseSupplierId"
+                                    (change)="onSupplierChange($event)" placeholder="Select Vendor"
+                                    [readonly]="isPurchaseOrderReadOnly">
+                                    <ng-option value="">Select Vendor</ng-option>
+                                    <ng-option *ngFor="let supplier of supplierList" [value]="supplier.supplierId">
+                                        {{ supplier.supplierDisplayName | titlecase }}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <ng-container
+                                *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseSupplierId'].errors">
+                                <p class="ml-2 mt-1 text-danger" style="text-align: end">Choose a vendor</p>
+                            </ng-container>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Vendor Mobile</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{ purchaseSupplierContact
+                                }}</b></label>
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Vendor Email</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{ purchaseSupplierEmail || '-'
+                                }}</b></label>
+                    </div>
+                    <div class="mt-1 flex items-center" *ngIf="supplierIscreditallowed">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Available</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{ purchaseSupplierCredit
+                                }}</b></label>
+                    </div>
+                    <div class="mt-1 flex items-center" *ngIf="supplierIscreditallowed">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Period</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{ purchaseSupplierCreditPeriod
+                                }}</b></label>
+                    </div>
+                </div>
+            </div>
+            <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                <div *ngIf="createPurchaseParams.get('purchaseSupplierId')?.value" class="mt-1 flex items-center">
+                    <label class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Transaction Type</label>
+                    <div class="ml-1 flex w-2/3">
+                        <ng-select class="custom-multiselect ml-1 w-full" formControlName="purchaseorderTransactionType"
+                            placeholder="Select Transaction Type"
+                            [readonly]="!createPurchaseParams.get('purchaseSupplierCreditAllowed')?.value || isPurchaseOrderReadOnly">
+                            <ng-option value="" disabled>Select Transaction Type</ng-option>
+                            <ng-option *ngIf="createPurchaseParams.get('purchaseSupplierCreditAllowed')?.value"
+                                value="0">Credit</ng-option>
+                            <ng-option value="1">Cash</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">PO Type<span
+                            style="color: red">*</span></label>
+                    <div class="ml-1 w-2/3">
+                        <ng-select class="custom-multiselect ml-1" formControlName="purchaseorderTypeId"
+                            (change)="onTypeChange($event)" [readonly]="isPurchaseOrderReadOnly">
+                            <ng-option value="" disabled>Select PO Type</ng-option>
+                            <ng-option *ngFor="let potype of purchaseTypes" [value]="potype.purchaseTypeId">
+                                {{ potype.purchaseTypeName | titlecase }}
+                            </ng-option>
+                        </ng-select>
+                        <ng-container
+                            *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseorderTypeId'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end">Choose PO type</p>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mt-1 flex items-center" *ngIf="createPurchaseParams.controls['isSalesman'].value">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Sales Person<span
+                            style="color: red">*</span></label>
+                    <div class="ml-1 w-2/3">
+                        <ng-select class="custom-multiselect ml-1" formControlName="purchaseorderSalesmanId"
+                            (change)="onSalesmanChange($event)" [readonly]="isPurchaseOrderReadOnly">
+                            <ng-option value="" disabled>Select Sales Man</ng-option>
+                            <ng-option *ngFor="let user of userList" [value]="user.userId">{{ user.userName | titlecase
+                                }}</ng-option>
+                        </ng-select>
+                        <ng-container
+                            *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseorderSalesmanId'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end">Choose Sales Person</p>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Expected Date of Delivery (ETA)<span
+                            style="color: red">*</span></label>
+                    <div class="ml-1 mr-1 w-2/3">
+                        <input type="date" class="form-input ml-1" formControlName="purchaseorderdeliveryDate"
+                            style="height: 35px" [max]="maxDate"
+                            [min]="createPurchaseParams.controls['purchaseorderDate'].value"
+                            [readonly]="isPurchaseOrderReadOnly"
+                            [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : '#ffffff' }" />
+                        <ng-container
+                            *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseorderdeliveryDate'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end">Choose expected date of delivery</p>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mt-1 flex items-center" *ngIf="createPurchaseParams.controls['isCustomer'].value">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Customer<span
+                            style="color: red">*</span></label>
+                    <div class="ml-1 w-2/3">
+                        <ng-select class="custom-multiselect ml-1" formControlName="purchaseorderCustomerId"
+                            (change)="onCustomerChange($event)" placeholder="Select Customer"
+                            [readonly]="isPurchaseOrderReadOnly">
+                            <ng-option *ngIf="!customerList || customerList.length === 0" value="" disabled>Select
+                                Customer</ng-option>
+                            <ng-option *ngFor="let customer of customerList" [value]="customer.customerId">
+                                <strong>{{ customer.customerName | titlecase }}</strong> -
+                                <span class="text-gray-500">{{ customer.customerCountryCode }}{{
+                                    customer.customerContactNumber }}</span>
+                            </ng-option>
+                        </ng-select>
+                        <ng-container
+                            *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseorderCustomerId'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end">Choose Customer</p>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mt-1 flex items-center" *ngIf="purchaseId != 0">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Status</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                        :
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '0'"
+                            class="text-gray-500">Draft</b>
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '1'"
+                            class="text-yellow-500">Waiting for approval</b>
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '2'"
+                            class="text-green-500">Approved</b>
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '3'"
+                            class="text-red-500">Rejected</b>
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '4'"
+                            class="text-blue-500">Confirmed</b>
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '5'"
+                            class="text-purple-500">Converted to costsheet</b>
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '6'"
+                            class="text-green-700">Completed</b>
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '7'"
+                            class="text-orange-500">Under Review Again</b>
+                        <b *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '8'"
+                            class="text-teal-500">Created</b>
+                    </label>
+                </div>
+                <div class="mt-1 flex items-center" *ngIf="purchaseId != 0">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Created By</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                        :
+                        <b class="text-blue-500">{{ createPurchaseParams.controls['purchasecreatedUser'].value }}</b>
+                    </label>
+                </div>
+                <div class="mt-1 flex items-center" *ngIf="purchaseId != 0">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Created On</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                        :
+                        <b>{{ createPurchaseParams.controls['purchaseorderCreatedOn'].value |
+                            date:'dd-MM-yyyy hh.mm.ss a' }}</b>
+                    </label>
+                </div>
+                <div class="mt-1 flex items-center"
+                    *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '3'">
+                    <label for="acno" class="mb-0 w-1/3 text-danger ltr:mr-2 rtl:ml-2">Reject Reason</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:- <b>{{
+                            this.createPurchaseParams.controls['purchaseorRejectReason'].value | titlecase }}
+                        </b></label>
+                </div>
+                <div class="mt-1 flex items-center" *ngIf="createPurchaseParams.controls['isAdvancerequired'].value">
+                    <label for="acno" class="mb-0 w-1/3 text-primary ltr:mr-2 rtl:ml-2">Advance Required</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:- <b>The purchase order request a {{
+                            createPurchaseParams.controls['advancePercentage'].value }}% advance payment. </b></label>
+                </div>
+            </div>
+            <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                <div class="mt-1 flex items-center" *ngIf="
+                        createPurchaseParams.controls['purchaseorderStatus'].value == '0' ||
+                        createPurchaseParams.controls['purchaseorderStatus'].value == '1' ||
+                        createPurchaseParams.controls['purchaseorderStatus'].value == '8'
+                    ">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Reference No</label>
+                    <div class="ml-1 flex w-2/3">
+                        <input type="text" placeholder="Reference Number" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createPurchaseParams.controls['purchaseSupplierContact'].errors,
+                                'border-green-500': isSubmitForm && !createPurchaseParams.controls['purchaseSupplierContact'].errors
+                            }" class="form-input flex-grow py-1.5" formControlName="purchaseorderReference"
+                            maxlength="30" [readonly]="isPurchaseOrderReadOnly"
+                            [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : '#ffffff' }" />
+                    </div>
+                </div>
+                <div class="mb-1 mt-1 flex items-center" *ngIf="
+                        createPurchaseParams.controls['isWIPNumber'].value === true &&
+                        createPurchaseParams.controls['purchaseorderStatus'].value != '0' &&
+                        createPurchaseParams.controls['purchaseorderStatus'].value != '1' &&
+                        createPurchaseParams.controls['purchaseorderStatus'].value != '3'
+                    ">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">WIP Number <span
+                            style="color: red">*</span></label>
+                    <div class="ml-1 flex w-2/3">
+                        <input type="text" placeholder="Enter WIP Number" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createPurchaseParams.controls['purchaseorderWIP'].errors,
+                                'border-green-500': isSubmitForm && !createPurchaseParams.controls['purchaseorderWIP'].errors
+                            }" class="form-input flex-grow py-1.5" formControlName="purchaseorderWIP" maxlength="30" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseorderWIP'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end">Enter WIP Number</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1 mt-1 flex items-center" *ngIf="
+                        createPurchaseParams.controls['isWIPNumber'].value === false &&
+                        createPurchaseParams.controls['purchaseorderStatus'].value != '0' &&
+                        createPurchaseParams.controls['purchaseorderStatus'].value != '1' &&
+                        createPurchaseParams.controls['purchaseorderStatus'].value != '3'
+                    ">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">WIP Number</label>
+                    <div class="ml-1 flex w-2/3">
+                        <input type="text" placeholder="Enter WIP Number" class="form-input flex-grow py-1.5"
+                            formControlName="purchaseorderWIP" maxlength="30" />
+                    </div>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Delivery Address</label>
+                    <div class="ml-1 w-2/3">
+                        <textarea rows="3" class="form-textarea w-full" formControlName="purchaseorderdeliveryAddress"
+                            maxlength="80" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createPurchaseParams.controls['purchaseorderdeliveryAddress'].errors,
+                                'border-green-500': isSubmitForm && !createPurchaseParams.controls['purchaseorderdeliveryAddress'].errors
+                            }" style="text-transform: capitalize" [readonly]="isPurchaseOrderReadOnly"
+                            [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : '#ffffff' }"></textarea>
+                        <ng-container
+                            *ngIf="isSubmitForm && createPurchaseParams.controls['purchaseorderdeliveryAddress'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end">Deliver address is mandatory</p>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Notes</label>
+                    <div class="ml-1 flex w-2/3">
+                        <textarea rows="3" class="form-textarea w-full" formControlName="purchaseorderNote"
+                            maxlength="80" style="text-transform: capitalize" [readonly]="isPurchaseOrderReadOnly"
+                            [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : '#ffffff' }"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr class="my-2 dark:border-[#191e3a]" />
+        <ng-container *ngIf="createPurchaseParams.controls['purchaseCompanyId'].value">
+            <div class="table-responsive table-container">
+                <div formArrayName="purchaseItems">
+                <div class="mb-3 flex flex-wrap gap-4 text-xs">
+                    <div class="flex items-center gap-1">
+                        🟢 <span><b>Core Stock</b> — Fast moving & profitable</span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        🔵 <span><b>Controlled Stock</b> — Needs monitoring</span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        🟡 <span><b>At-Risk Stock</b> — Slow moving / capital blocking</span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        🔴 <span><b>High Risk</b> — No movement in last year</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        🟣 <span><b>New Stock</b></span>
+                    </div>
+                </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="padding-left: 0.5rem; padding-right: 0.1rem; width: 16.5%">Item Number<span
+                                        style="color: red">*</span></th>
+                                <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 16.5%">Item Name</th>
+                                <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 14.5%">Brand<span
+                                        style="color: red">*</span></th>
+                                <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 10%">Item Type<span
+                                        style="color: red">*</span></th>
+                                <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 8.5%">Quantity<span
+                                        style="color: red">*</span></th>
+                                <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 8.5%">Unit Cost<span
+                                        style="color: red">*</span></th>
+                                <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 8%" class="text-left">Sub
+                                    Total</th>
+                                <th class="text-left" style="padding-left: 0.1rem; padding-right: 0.1rem; width: 6%">
+                                    VAT<span style="color: red">*</span></th>
+                                <th class="text-left" style="padding-left: 0.1rem; padding-right: 0.1rem; width: 8%">
+                                    Amount<span style="color: red">*</span>
+                                </th>
+                                <th style="width: 8%">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of purchaseItems.controls; let i = index" [formGroupName]="i">
+                                <!--ogcode <td style="padding-left: 0.1rem; padding-right: 0.1rem; ">
+                                    <ng-select class="custom-multiselect" style="width: 100%" [items]="itemList"
+                                        bindLabel="itemasterNumber" dropdownPosition="auto" bindValue="itemasterId"
+                                        formControlName="purchaseorderitem" [clearable]="true"
+                                        (input)="onItemChange($event, i)" (change)="onPOItemChange($event, i)"
+                                        [readonly]="isPurchaseOrderReadOnly" placeholder="Select Item Number">
+                                        <ng-template ng-option-tmp let-item1="item" let-search="searchTerm">
+                                            <div>
+                                                <span>Item No: </span><span><b>{{ item1.itemasterNumber | uppercase
+                                                        }}</b></span>
+                                            </div>
+                                            <small>Unit: <b>{{ item1.itemasterUnitId.unitName }} </b></small>
+                                        </ng-template>
+                                    </ng-select>
+                                    <ng-container
+                                        *ngIf="item.get('purchaseorderitem')?.invalid && (item.get('purchaseorderitem')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">Item Number is required</p>
+                                    </ng-container>
+                                </td> -->
+                                <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                    <ng-select #salesItemSelect id="salesItemSelect-{{ i }}" class="custom-multiselect"
+                                        style="width: 100%" [items]="itemList" bindLabel="itemasterNumber"
+                                        dropdownPosition="bottom" bindValue="itemasterId"
+                                        formControlName="purchaseorderitem" [selectOnTab]="true" [clearable]="true"
+                                        appendTo="body" (input)="onItemChange($event, i)"
+                                        (change)="onPOItemChange($event, i, true); focusNextInput(i)"
+                                        (keydown.enter)="handleEnterKey(salesItemSelect.searchTerm, i)"
+                                        [readonly]="isPurchaseOrderReadOnly" placeholder="Select Item Number">
+                                        <ng-template ng-option-tmp let-item1="item">
+                                    <div class="item-option-row">
+
+                                        <span
+                                        class="class-dot"
+                                        [style.background]="getClassInfo(item1.itemasterStockClass).color"
+                                        ngxTippy="{{ getClassInfo(item1.itemasterStockClass).label }}"
+                                        ></span>
+
+                                        <div class="item-option-text">
+                                        <div>
+                                            <span>Item No:</span>
+                                            <b>{{ item1.itemasterNumber | uppercase }}</b>
+                                        </div>
+
+                                        <small>
+                                            Unit:
+                                            <b>{{ item1.itemasterUnitId.unitName | uppercase }}</b>
+                                        </small>
+                                        |
+                                        <span>{{ item1.itemasterName | uppercase }}</span>
+                                        </div>
+
+                                    </div>
+                                    </ng-template>
+                                    <ng-template ng-label-tmp let-item="item">
+  <div class="selected-item-row">
+
+    <span
+      class="class-dot"
+      [style.background]="getClassInfo(item.itemasterStockClass).color"
+      ngxTippy="{{ getClassInfo(item.itemasterStockClass).label }}"
+    ></span>
+
+    <span>{{ item.itemasterNumber | uppercase }}</span>
+
+  </div>
+</ng-template>
+
+                                        <ng-template ng-footer-tmp>
+                                            <div class="ng-footer-option cursor-pointer px-2 py-1 text-blue-600 hover:underline"
+                                                (click)="openSearchItemModal(i)">
+                                                🔍 Search Item
+                                            </div>
+                                        </ng-template>
+                                    </ng-select>
+                                    <div style="display: flex; align-items: center; gap: 8px">
+                                        <!-- <label>{{ item.value.purchaseitemName }}</label> -->
+                                        <button type="button" ngxTippy="Copy Item" *ngIf="item.value.purchaseorderitem"
+                                            (click)="copyToClipboard(item.get('purchaseorderitemId')?.value.itemasterNumber)">
+                                            📋
+                                        </button>
+                                    </div>
+                                    <ng-container
+                                        *ngIf="item.get('purchaseorderitem')?.invalid && (item.get('purchaseorderitem')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">Item Number Is Required</p>
+                                    </ng-container>
+                                </td>
+                                <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                    <input type="text" formControlName="purchaseitemName" readonly
+                                        style="background: #f9f9f9" [ngxTippy]="item.get('purchaseitemName')?.value"
+                                        placeholder="Selected Item Name" class="form-input" />
+                                </td>
+                                <!-- <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top;display: flex;justify-content: center;align-items: center;">
+                                    <input type="text" 
+                                    class="form-control" 
+                                    readonly 
+                                    placeholder="Selected Item"
+                                    [value]="getSelectedItemName(i)" >
+                                </td> -->
+                                <!-- <td style="padding-left: 0.1rem; padding-right: 0.1rem;">
+                                    <ng-select class="custom-multiselect w-full" (change)="onBrandChange(item, i)"
+                                        formControlName="purchaseitembrand" [readonly]="isPurchaseOrderReadOnly">
+                                        <ng-option value="">Select Brand</ng-option>
+                                        <ng-option *ngFor="let brand of brandList" [value]="brand.brandId">{{
+                                            brand.brandName
+                                            }}</ng-option>
+                                    </ng-select>
+                                    <ng-container
+                                        *ngIf="item.get('purchaseitembrand')?.invalid && (item.get('purchaseitembrand')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">Brand is required</p>
+                                    </ng-container>
+                                </td> -->
+                                <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                    <ng-select #nextField class="custom-multiselect w-full" appendTo="body"
+                                        [selectOnTab]="true" dropdownPosition="bottom"
+                                        (change)="onBrandChange($event, i, item.get('purchaseorderitem')?.value)"
+                                        formControlName="purchaseitembrand" [readonly]="isPurchaseOrderReadOnly">
+                                        <ng-option value="">Select Brand</ng-option>
+                                        <ng-option *ngFor="let brand of brandList" [value]="brand.brandId">{{
+                                            brand.brandName | uppercase }}</ng-option>
+                                    </ng-select>
+                                    <ng-container
+                                        *ngIf="item.get('purchaseitembrand')?.invalid && (item.get('purchaseitembrand')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">Brand Is Required</p>
+                                    </ng-container>
+                                </td>
+                                <!-- <td style="padding-left: 0.1rem; padding-right: 0.1rem;">
+                                    <ng-container *ngFor="let attribute of attributeList; let index = index">
+                                        <ng-select class="custom-multiselect w-full"
+                                            (change)="onCustomFieldValueChange(item, attribute.attributeId, i)"
+                                            formControlName="purchaseitemValueId" [readonly]="isPurchaseOrderReadOnly">
+                                            <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+                                            <ng-option *ngFor="let option of attribute.attributeValueItems"
+                                                [value]="option.attributevalueId">
+                                                {{ option.attributevalueContent }} ({{ option.attributevalueCode }})
+                                            </ng-option>
+                                        </ng-select>
+                                        <ng-container *ngIf="
+                                    attribute.attributeIsmandatory &&
+                                    item.get('purchaseitemValueId')?.invalid &&
+                                    (item.get('purchaseitemValueId')?.touched || isSubmitForm)
+                                ">
+                                            <p class="mt-1 text-danger" style="text-align: end">{{ attribute.attributeName
+                                                }} is
+                                                required</p>
+                                        </ng-container>
+                                    </ng-container>
+                                </td> -->
+                                <td
+                                    style="padding-left: 0.1rem; width: 80px; padding-right: 0.1rem; vertical-align: top">
+                                    <ng-container *ngIf="
+                                            purchaseItems.controls[i].get('attributeList')?.value &&
+                                            purchaseItems.controls[i].get('attributeList')?.value.length == 0
+                                        ">
+                                        <ng-select class="custom-multiselect w-full" placeholder="Select Type"
+                                            dropdownPosition="bottom" appendTo="body"
+                                            formControlName="purchaseitemValueId">
+                                            <ng-option value="">Select Item Type</ng-option>
+                                        </ng-select>
+                                        <ng-container
+                                            *ngIf="item.get('purchaseitemValueId')?.invalid && (item.get('purchaseitemValueId')?.touched || isSubmitForm)">
+                                            <p class="mt-1 text-danger" style="text-align: end">Item Type Is Required
+                                            </p>
+                                        </ng-container>
+                                    </ng-container>
+                                    <ng-container *ngIf="
+                                            purchaseItems.controls[i].get('attributeList')?.value &&
+                                            purchaseItems.controls[i].get('attributeList')?.value.length > 0
+                                        ">
+                                        <ng-container
+                                            *ngFor="let attribute of purchaseItems.controls[i].get('attributeList')?.value; let index = index">
+                                            <ng-select class="custom-multiselect w-full" appendTo="body"
+                                                placeholder="{{ attribute.attributePlaceholder }}"
+                                                (change)="onCustomFieldValueChange(item, attribute.attributeId, i)"
+                                                formControlName="purchaseitemValueId" dropdownPosition="bottom"
+                                                [readonly]="isPurchaseOrderReadOnly">
+                                                <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+                                                <ng-option *ngFor="let option of attribute.attributeValueItems"
+                                                    [value]="option.attributevalueId">
+                                                    {{ option.attributevalueContent | uppercase }}
+                                                </ng-option>
+                                            </ng-select>
+                                            <ng-container *ngIf="
+                                                    attribute.attributeIsmandatory &&
+                                                    purchaseItems.controls[i].get('purchaseitemValueId')?.invalid &&
+                                                    (purchaseItems.controls[i].get('purchaseitemValueId')?.touched || isSubmitForm)
+                                                ">
+                                                <p class="mt-1 text-danger" style="text-align: end">{{
+                                                    attribute.attributeName }} is required</p>
+                                            </ng-container>
+                                        </ng-container>
+                                    </ng-container>
+                                </td>
+                                <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                    <input type="number" (keydown)="handleInput($event)" (input)="onCostChange(item, i)"
+                                        (change)="onQuantityChange(item, i)" placeholder="Enter Quantity"
+                                        class="form-input" formControlName="purchaseitemQuantity" min="1"
+                                        (wheel)="onMouseWheel($event)" (keydown)="preventInvalidQuanity($event)"
+                                        [readonly]="isPurchaseOrderReadOnly"
+                                        [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : '#FFFFFF' }"
+                                        step=".01" />
+                                    <ng-container
+                                        *ngIf="item.get('purchaseitemQuantity')?.invalid && (item.get('s')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">Quantity Is Required</p>
+                                    </ng-container>
+                                </td>
+                                <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top"
+                                    *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == 0">
+                                    <input type="text" id="next-input3-{{ i }}" (change)="onCostChange(item, i)"
+                                        placeholder="Enter Unit Cost" class="form-input"
+                                        formControlName="purchaseitemUnitcostView" [readonly]="isPurchaseOrderReadOnly"
+                                        (keydown.Tab)="addSalesRowAndFocus(item, i)"
+                                        (keydown)="preventInvalidInputUnit($event)" (input)="sanitizeInput($event)"
+                                        (paste)="blockNonNumericPaste($event)"
+                                        [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : '#FFFFFF' }" />
+                                    <ng-container
+                                        *ngIf="item.get('purchaseitemUnitcost')?.invalid && (item.get('purchaseitemUnitcost')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: justify">Unit Cost is required
+                                        </p>
+                                    </ng-container>
+                                </td>
+                                <!-- update view -->
+                                <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top" *ngIf="
+                                        createPurchaseParams.controls['purchaseorderStatus'].value != 0 &&
+                                        this.pricestandardData &&
+                                        this.pricestandardData['priceStandardName']
+                                    ">
+                                    <input type="text" (change)="onCostChange(item, i)"
+                                        (keydown)="preventInvalidInput($event)" placeholder="0.00" class="form-input"
+                                        [value]="getUnitCost(item)" step=".01" [readonly]="true"
+                                        [ngStyle]="{ background: '#F9F9F9' }" />
+                                    <ng-container
+                                        *ngIf="item.get('purchaseitemUnitcost')?.invalid && (item.get('purchaseitemUnitcost')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: justify">Unit Cost is required
+                                        </p>
+                                    </ng-container>
+                                </td>
+                                <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top"
+                                    *ngIf="this.pricestandardData && this.pricestandardData['priceStandardName']">
+                                    <input type="text" [value]="getSubTotal(item)" readonly style="background: #f9f9f9"
+                                        placeholder="0.00" class="form-input" />
+                                </td>
+                                <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top"
+                                    *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == 0">
+                                    <input type="text" (change)="onCostChange(item, i)"
+                                        (keydown)="preventInvalidInput($event)" placeholder="0.00" class="form-input"
+                                        formControlName="purchaseitemVATView" step=".01" [readonly]="true"
+                                        [ngStyle]="{ background: '#F9F9F9' }" />
+                                    <ng-container
+                                        *ngIf="item.get('amount')?.invalid && (item.get('amount')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">VAT is required</p>
+                                    </ng-container>
+                                </td>
+                                <!-- update view -->
+                                <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top" *ngIf="
+                                        createPurchaseParams.controls['purchaseorderStatus'].value != 0 &&
+                                        this.pricestandardData &&
+                                        this.pricestandardData['priceStandardName']
+                                    ">
+                                    <input type="text" (change)="onCostChange(item, i)"
+                                        (keydown)="preventInvalidInput($event)" placeholder="0.00" class="form-input"
+                                        [value]="getVatCost(item)" step=".01" [readonly]="true"
+                                        [ngStyle]="{ background: '#F9F9F9' }" />
+                                    <ng-container
+                                        *ngIf="item.get('amount')?.invalid && (item.get('amount')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">VAT is required</p>
+                                    </ng-container>
+                                </td>
+                                <!-- <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top"
+                                    *ngIf="this.pricestandardData&&this.pricestandardData['priceStandardName']">
+                                    <input type="text" [value]="getTotal(item)" placeholder="Enter Amount"
+                                        class="form-input" formControlName="amount" step=".01"
+                                        style="background: #f9f9f9" (keydown)="preventInvalidInput($event)" />
+                                    <ng-container
+                                        *ngIf="item.get('amount')?.invalid && (item.get('amount')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">Amount is required</p>
+                                    </ng-container>
+                                </td> -->
+                                <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top"
+                                    [ngxTippy]="getTotal(item)" *ngIf="
+                                        createPurchaseParams.controls['purchaseorderStatus'].value == 0 &&
+                                        this.pricestandardData &&
+                                        this.pricestandardData['priceStandardName']
+                                    ">
+                                    <input type="text" [value]="getTotal(item)" placeholder="Enter Amount"
+                                        (wheel)="onMouseWheel($event)" class="form-input" formControlName="amount"
+                                        step=".01" style="background: #f9f9f9"
+                                        (keydown)="preventInvalidInput($event)" />
+                                    <ng-container
+                                        *ngIf="item.get('amount')?.invalid && (item.get('amount')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">Amount is required</p>
+                                    </ng-container>
+                                </td>
+                                <!-- update view -->
+                                <td class="text-left"
+                                    style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top" *ngIf="
+                                        createPurchaseParams.controls['purchaseorderStatus'].value != 0 &&
+                                        this.pricestandardData &&
+                                        this.pricestandardData['priceStandardName']
+                                    ">
+                                    <input type="text" [value]="getTotal(item)" placeholder="Enter Amount" readonly
+                                        class="form-input" style="background: #f9f9f9"
+                                        (keydown)="preventInvalidInput($event)" />
+                                    <ng-container
+                                        *ngIf="item.get('amount')?.invalid && (item.get('amount')?.touched || isSubmitForm)">
+                                        <p class="mt-1 text-danger" style="text-align: end">Amount is required</p>
+                                    </ng-container>
+                                </td>
+                                <td style="display: inline-flex">
+                                    <button *ngIf="
+                                            purchaseItems.length > 1 &&
+                                            (createPurchaseParams.controls['purchaseorderStatus'].value == '0' ||
+                                                createPurchaseParams.controls['purchaseorderStatus'].value == '3')
+                                        " type="button" class="btn btn-dark h-7 w-7 rounded-full p-0"
+                                        (click)="removePurchaseRow(item, i)" ngxTippy="Delete">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5"
+                                                stroke-linecap="round" />
+                                            <path
+                                                d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor"
+                                                stroke-width="1.5" stroke-linecap="round" />
+                                            <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor"
+                                                stroke-width="1.5" stroke-linecap="round" />
+                                            <path opacity="0.5"
+                                                d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                stroke="currentColor" stroke-width="1.5" />
+                                        </svg>
+                                    </button>
+                                    &nbsp;
+                                    <button *ngIf="
+                                            (createPurchaseParams.controls['purchaseorderStatus'].value == '0' ||
+                                                createPurchaseParams.controls['purchaseorderStatus'].value == '3') &&
+                                            item.get('purchaseorderitem')?.value
+                                        " type="button" class="btn btn-secondary h-7 w-7 rounded-full p-0"
+                                        (click)="editItemDetails(item, i)" ngxTippy="Edit">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.5999C5.26166 13.1771 4.97308 13.4656 4.7249 13.7838C4.43213 14.1592 4.18114 14.5653 3.97634 14.995C3.80273 15.3593 3.67368 15.7465 3.41556 16.5208L2.32181 19.8021L2.05445 20.6042C1.92743 20.9852 2.0266 21.4053 2.31063 21.6894C2.59466 21.9734 3.01478 22.0726 3.39584 21.9456L4.19792 21.6782L7.47918 20.5844L7.47919 20.5844C8.25353 20.3263 8.6407 20.1973 9.00498 20.0237C9.43469 19.8189 9.84082 19.5679 10.2162 19.2751C10.5344 19.0269 10.8229 18.7383 11.4001 18.1612L11.4001 18.1612L19.9213 9.63993L20.8482 8.71306C22.3839 7.17735 22.3839 4.68748 20.8482 3.15178C19.3125 1.61607 16.8226 1.61607 15.2869 3.15178Z"
+                                                stroke="currentColor" stroke-width="1.5" />
+                                            <path opacity="0.5"
+                                                d="M14.36 4.07812C14.36 4.07812 14.4759 6.04774 16.2138 7.78564C17.9517 9.52354 19.9213 9.6394 19.9213 9.6394M4.19789 21.6777L2.32178 19.8015"
+                                                stroke="currentColor" stroke-width="1.5" />
+                                        </svg>
+                                    </button>
+                                    &nbsp;
+                                    <div
+                                        *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value != '1' && item.get('purchaseorderitem')?.value">
+                                        <button ngxTippy="View" type="button"
+                                            class="btn btn-primary h-7 w-7 rounded-full p-0"
+                                            (click)="togglePurchasePreviousHistoryModal(item, i)">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path opacity="0.5"
+                                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                                    fill="currentColor" />
+                                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                                    d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                                    fill="#4361ee" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </ng-container>
+        <ng-container *ngIf="createPurchaseParams.controls['purchaseCompanyId'].value">
+            <div class="mt-2 grid grid-cols-1 gap-1 md:grid-cols-1"
+                *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '0' || createPurchaseParams.controls['purchaseorderStatus'].value == '3'">
+                <div class="flex w-full justify-between">
+                    <!-- ADD NEW Button on the Left -->
+                    <button type="button" ngxTippy="Add As New Item" class="btn btn-outline-secondary btn-sm"
+                        (click)="addNewItem()" [disabled]="isAdding" style="height: 30px; width: max-content">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" />
+                            <path
+                                d="M12.75 9C12.75 8.58579 12.4142 8.25 12 8.25C11.5858 8.25 11.25 8.58579 11.25 9L11.25 11.25H9C8.58579 11.25 8.25 11.5858 8.25 12C8.25 12.4142 8.58579 12.75 9 12.75H11.25V15C11.25 15.4142 11.5858 15.75 12 15.75C12.4142 15.75 12.75 15.4142 12.75 15L12.75 12.75H15C15.4142 12.75 15.75 12.4142 15.75 12C15.75 11.5858 15.4142 11.25 15 11.25H12.75V9Z"
+                                fill="currentColor" />
+                        </svg>
+                        ADD NEW
+                    </button>
+                    <!-- ADD ROW Button on the Right -->
+                    <button type="button" ngxTippy="Shortcut Tab" class="btn btn-outline-primary btn-sm"
+                        (keydown.Tab)="addPurchaseRow()" (click)="addPurchaseRow()"
+                        style="height: 30px; width: max-content">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" />
+                            <path
+                                d="M12.75 9C12.75 8.58579 12.4142 8.25 12 8.25C11.5858 8.25 11.25 8.58579 11.25 9L11.25 11.25H9C8.58579 11.25 8.25 11.5858 8.25 12C8.25 12.4142 8.58579 12.75 9 12.75H11.25V15C11.25 15.4142 11.5858 15.75 12 15.75C12.4142 15.75 12.75 15.4142 12.75 15L12.75 12.75H15C15.4142 12.75 15.75 12.4142 15.75 12C15.75 11.5858 15.4142 11.25 15 11.25H12.75V9Z"
+                                fill="currentColor" />
+                        </svg>
+                        ADD ROW
+                    </button>
+                </div>
+            </div>
+            <hr class="my-1 dark:border-[#191e3a]" />
+        </ng-container>
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6">
+            <div class="md:col-span-4 xl:col-span-4">
+                <div class="mb-1 md:col-span-1 xl:col-span-1">
+                    <div *ngIf="showPrint && [2, 4, 5, 6, 7, 8].includes(createPurchaseParams.controls['purchaseorderStatus'].value)"
+                        class="relative w-full rounded-md border border-gray-500/20 p-4 pt-4 shadow-[rgb(31_45_61_/_10%)_0px_2px_10px_1px] dark:shadow-[0_2px_11px_0_rgb(6_8_24_/_39%)] md:w-1/2 lg:w-1/3">
+                        <div class="mb-4 flex items-center">
+                            <h5 class="text-lg font-bold text-dark dark:text-white-light ltr:ml-4 rtl:mr-4">Print
+                                Settings</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <!-- <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                                <input type="checkbox" formControlName="isItemNumberAllowed"
+                                    class="form-checkbox mr-2 text-info"
+                                    (change)="toggleCheckbox('isItemNumberAllowed', $event)" />
+                                <b>{{ "Item Number Allowed" }}</b>
+                            </div>
+                            <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                                <input type="checkbox" formControlName="isBrandAllowed"
+                                    class="form-checkbox mr-2 text-info"
+                                    (change)="toggleCheckbox('isBrandAllowed', $event)" />
+                                <b>{{ "Brand Allowed" }}</b>
+                            </div> -->
+                            <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                                <input type="checkbox" formControlName="isItemTypeAllowed"
+                                    class="form-checkbox mr-2 text-info"
+                                    (change)="toggleCheckbox('isItemTypeAllowed', $event)" />
+                                <b>{{ 'Item Type Allowed' }}</b>
+                            </div>
+                            <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                                <input type="checkbox" formControlName="isPriceAllowed"
+                                    class="form-checkbox mr-2 text-info"
+                                    (change)="toggleCheckbox('isPriceFlag', $event)" />
+                                <b>{{ 'Price Allowed' }}</b>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- <div class="flex flex-col justify-center items-center"
+                        *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value=='0'">
+                        <b class="mb-5">Upload attachments</b>
+                        <div class="grid grid-cols-6 sm:grid-cols-6 md:grid-cols-6">
+                            <div *ngFor="let fileUrl of purchaseAttachmentUrls">
+                                <img [src]="fileUrl" alt="" class="h-24 w-24 object-cover" />
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary w-32 h-10" (click)="fileInput.click()">
+                            {{ hasFiles ? 'CHANGE' : 'UPLOAD' }}
+                        </button>
+                        <input id="file-input" type="file" #fileInput style="display: none" multiple
+                            (change)="onFileChanged($event)" />
+                    </div> -->
+                </div>
+            </div>
+            <div class="space-y-1 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20 md:col-span-2 xl:col-span-2"
+                style="width: 75%; justify-self: flex-end">
+                <div class="mb-1">
+                    <div class="flex">
+                        <label for="purchaseorderTotal"
+                            style="width: 50%; align-content: center; text-align: start">Total Amount:</label> &nbsp;
+                        &nbsp;
+                        <ng-container
+                            *ngIf="poStatus == 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input"
+                                formControlName="purchaseorderTotalView" readonly style="background: #f9f9f9" />
+                        </ng-container>
+                        <ng-container
+                            *ngIf="poStatus != 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input"
+                                [value]="getStandardPriceParams(createPurchaseParams.controls['purchaseorderTotal'].value)"
+                                readonly style="background: #f9f9f9" />
+                        </ng-container>
+                    </div>
+                </div>
+                <!-- <div class="mb-1">
+                    <div class="flex">
+                        <label for="purchaseorderDiscount"
+                            style="width: 50%; align-content: center; text-align: start">Discount: </label> &nbsp;
+                        &nbsp;
+                        <ng-container
+                            *ngIf="poStatus==0&&this.pricestandardData&&this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" (change)="updateNetAmount()" class="form-input"
+                                formControlName="purchaseorderDiscountView" [readonly]="isPurchaseOrderReadOnly"
+                                (keydown)="preventInvalidInput($event)"
+                                [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : '#ffffff' }" />
+                        </ng-container>
+                        <ng-container
+                            *ngIf="poStatus!=0&&this.pricestandardData&&this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" (change)="updateNetAmount()" class="form-input"
+                                [value]="getStandardPriceParams(createPurchaseParams.controls['purchaseorderDiscount'].value)"
+                                [readonly]="isPurchaseOrderReadOnly" (keydown)="preventInvalidInput($event)"
+                                [ngStyle]="{ background: isPurchaseOrderReadOnly ? '#F9F9F9' : '#ffffff' }" />
+                        </ng-container>
+                    </div>
+                </div> -->
+                <div class="mb-1">
+                    <div class="flex">
+                        <label for="purchaseorderVAT" style="width: 50%; align-content: center; text-align: start">VAT:
+                        </label> &nbsp; &nbsp;
+                        <ng-container
+                            *ngIf="poStatus == 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" (change)="updateNetAmount()" [readonly]="true"
+                                (keydown)="preventInvalidInput($event)" class="form-input"
+                                formControlName="purchaseorderVATView" style="background: #f9f9f9" />
+                        </ng-container>
+                        <ng-container
+                            *ngIf="poStatus != 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" (change)="updateNetAmount()" [readonly]="true"
+                                (keydown)="preventInvalidInput($event)" class="form-input"
+                                [value]="getStandardPriceParams(createPurchaseParams.controls['purchaseorderVAT'].value)"
+                                style="background: #f9f9f9" />
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <label for="purchaseNetAmount" style="width: 50%; align-content: center; text-align: start">NET
+                            Amount: </label> &nbsp; &nbsp;
+                        <ng-container
+                            *ngIf="poStatus == 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input"
+                                formControlName="purchaseNetAmountView" readonly style="background: #f9f9f9" />
+                        </ng-container>
+                        <ng-container
+                            *ngIf="poStatus != 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input"
+                                [value]="getStandardPriceParams(createPurchaseParams.controls['purchaseNetAmount'].value)"
+                                readonly style="background: #f9f9f9" />
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mb-1" *ngIf="createPurchaseParams.controls['isAdvancerequired'].value">
+                    <div class="flex">
+                        <label style="width: 50%; align-content: center; text-align: start">Advance Required: </label>
+                        &nbsp; &nbsp;
+                        <ng-container
+                            *ngIf="poStatus == 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input" step=".01"
+                                formControlName="purchaseAdvanceAmountView" readonly style="background: #f9f9f9" />
+                        </ng-container>
+                        <ng-container
+                            *ngIf="poStatus != 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input" step=".01"
+                                [value]="getStandardPriceParams(createPurchaseParams.controls['purchaseAdvanceAmount'].value)"
+                                style="background: #f9f9f9" readonly style="background: #f9f9f9" />
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <label for="roundedOff"
+                            style="width: 50%; align-content: center; text-align: start">Roundoff:</label> &nbsp; &nbsp;
+                        <ng-container
+                            *ngIf="poStatus == 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input" (wheel)="onMouseWheel($event)"
+                                formControlName="purchaseorderRoundoff" min="0" max="1" step="0.01"
+                                style="background: #ffffff" (input)="onFriendlyDecimalInput($event)"
+                                (blur)="onInputBlur($event)" maxlength="10" />
+                        </ng-container>
+                        <ng-container
+                            *ngIf="poStatus != 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input" (wheel)="onMouseWheel($event)"
+                                [value]="getStandardPriceParams(createPurchaseParams.controls['purchaseorderRoundoff'].value)"
+                                min="0" max="1" step="0.01" style="background: #ffffff"
+                                (input)="onFriendlyDecimalInput($event)" (blur)="onInputBlur($event)" maxlength="4" />
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <label for="finalNetAmount" style="width: 50%; align-content: center; text-align: start"> Final
+                            Net Amount:</label> &nbsp; &nbsp;
+                        <ng-container
+                            *ngIf="poStatus == 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input"
+                                formControlName="finalNetAmountView" readonly style="background: #f9f9f9" />
+                        </ng-container>
+                        <ng-container
+                            *ngIf="poStatus != 0 && this.pricestandardData && this.pricestandardData['priceStandardName']">
+                            <input type="text" placeholder="0.00" class="form-input"
+                                [value]="getStandardPriceParams(createPurchaseParams.controls['finalNetAmountView'].value)"
+                                readonly style="background: #f9f9f9" />
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="button mt-8 flex items-center justify-end">
+            <button type="button" (click)="onDiscard(0)" class="btn btn-outline-danger btn-sm">DISCARD</button>
+            <button type="button" *ngIf="createPurchaseParams.controls['purchaseorderStatus'].value == '1'"
+                (click)="onDiscard(1)" class="btn btn-outline-primary btn-sm ml-3">
+                BACK
+            </button>
+            <div class="relative">
+                <button type="button" [disabled]="printSubmit"
+                    *ngIf="showPrint && [2, 4, 5, 6, 7, 8].includes(createPurchaseParams.controls['purchaseorderStatus'].value)"
+                    class="btn btn-outline-primary btn-sm ltr:ml-4 rtl:mr-4" (click)="toggleMenu()">
+                    <ng-container *ngIf="printSubmit">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                            fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </ng-container>
+                    &nbsp; PRINT
+                </button>
+                <div *ngIf="showMenu" class="absolute z-10 mt-2 rounded bg-white shadow ltr:right-0 rtl:left-0"
+                    style="bottom: 30px">
+                    <ul class="py-2">
+                        <li class="ml-2 mr-2 flex items-center space-x-2">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                                    fill="currentColor" />
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                                    fill="currentColor" />
+                                <g opacity="0.5">
+                                    <path
+                                        d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                                        fill="currentColor" />
+                                    <path
+                                        d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                                        fill="currentColor" />
+                                </g>
+                                <path opacity="0.5"
+                                    d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                                    fill="currentColor" />
+                            </svg>
+                            <a href="javascript:;" class="block px-4 py-2 hover:bg-gray-100" (click)="printView()">Print
+                                View</a>
+                        </li>
+                        <hr class="my-1 dark:border-[#191e3a]" />
+                        <li class="ml-2 mr-2 flex items-center space-x-2">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M17.1213 21.1213C18 20.2426 18 18.8284 18 16L18 12.6595C16.5233 12.1579 14.5419 11.7498 12 11.7498C9.45812 11.7498 7.47667 12.1579 6 12.6595V16C6 18.8284 6 20.2426 6.87868 21.1213C7.75736 22 9.17157 22 12 22C14.8284 22 16.2426 22 17.1213 21.1213Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M17.1209 2.87868C16.2422 2 14.828 2 11.9995 2C9.17112 2 7.75691 2 6.87823 2.87868C6.38586 3.37105 6.16939 4.03157 6.07422 5.01484C6.63346 4.99996 7.25161 4.99998 7.92921 5H16.0704C16.7478 4.99998 17.3658 4.99996 17.9249 5.01483C17.8297 4.03156 17.6132 3.37105 17.1209 2.87868Z"
+                                    fill="currentColor" />
+                                <path opacity="0.5"
+                                    d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37105 17.6137 4.03157 17.8302 5.01484 17.9253C4.99996 17.3662 4.99998 16.7481 5 16.0706L5 13.0424C4.93434 13.0706 4.87007 13.0988 4.8072 13.1271C4.42933 13.2967 3.98546 13.1279 3.8158 12.7501C3.64614 12.3722 3.81493 11.9283 4.1928 11.7587C5.91455 10.9856 8.4805 10.2498 12 10.2498C15.5195 10.2498 18.0854 10.9856 19.8072 11.7587C20.1851 11.9283 20.3539 12.3722 20.1842 12.7501C20.0145 13.1279 19.5707 13.2967 19.1928 13.1271C19.1299 13.0988 19.0657 13.0706 19 13.0424L19 16.0706C19 16.748 19 17.3662 18.9852 17.9253C19.9684 17.8302 20.629 17.6137 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                                    fill="currentColor" />
+                            </svg>
+                            <a href="javascript:;" class="block px-4 py-2 hover:bg-gray-100" (click)="pdfView()">PDF
+                                View</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <button type="submit" (click)="submitAction = 'draft-create'" *ngIf="purchaseId == 0" [disabled]="isValid"
+                class="btn btn-outline-success btn-sm ltr:ml-4 rtl:mr-4">
+                SAVE AS DRAFT
+            </button>
+            <button type="button" *ngIf="purchaseId != 0" (click)="navigatetoEmail()"
+                class="btn btn-outline-secondary btn-sm ltr:ml-4 rtl:mr-4">
+                SEND EMAIL
+            </button>
+            <button type="submit" (click)="submitAction = 'draft-update'"
+                *ngIf="purchaseId != 0 && createPurchaseParams.controls['purchaseorderStatus'].value == '0'"
+                [disabled]="isValid" class="btn btn-outline-success btn-sm ltr:ml-4 rtl:mr-4">
+                UPDATE AS DRAFT
+            </button>
+            <button *ngIf="purchaseId == 0 && !isAdminApproval" [disabled]="isValid" type="submit"
+                (click)="submitAction = 'create'" class="btn btn-outline-primary btn-sm ltr:ml-4 rtl:mr-4">
+                CREATE
+            </button>
+            <button
+                *ngIf="purchaseId != 0 && !isAdminApproval && createPurchaseParams.controls['purchaseorderStatus'].value == '0'"
+                [disabled]="isValid" (click)="changeStatus(8)" type="button" (click)="submitAction = 'update'"
+                class="btn btn-outline-primary btn-sm ltr:ml-4 rtl:mr-4">
+                UPDATE
+            </button>
+            <button *ngIf="
+                    isAdminApproval &&
+                    (createPurchaseParams.controls['purchaseorderStatus'].value == '0' || createPurchaseParams.controls['purchaseorderStatus'].value == '3')
+                " (click)="changeStatus(1)" type="button" class="btn btn-outline-primary btn-sm ltr:ml-4 rtl:mr-4"
+                [disabled]="isValid">
+                SEND TO ADMIN APPROVAL
+            </button>
+            <button *ngIf="
+                    purchaseId != 0 &&
+                    (createPurchaseParams.controls['purchaseorderStatus'].value == '4' || createPurchaseParams.controls['purchaseorderStatus'].value == '8')
+                " [disabled]="isSubmitForm" type="button" class="btn btn-outline-info btn-sm ltr:ml-4 rtl:mr-4"
+                (click)="converttocostsheet()">
+                CONVERT TO COST SHEET
+            </button>
+            <button *ngIf="purchaseId != 0 && createPurchaseParams.controls['purchaseorderStatus'].value == '2'"
+                type="button" (click)="changeStatus(1)" class="btn btn-outline-primary btn-sm ltr:ml-4 rtl:mr-4"
+                [disabled]="isValid">
+                UPDATE
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Previous History - Modal -->
+<modal #PreviousHistoryModal class="modal-top animate animate-slide-in-down extra-large-modal call-view"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Item History</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="mb-1">
+            <div class="flex flex-wrap gap-2">
+                <a href="javascript:;"
+                    class="flex items-center rounded p-3.5 px-4 py-2 !outline-none transition duration-300 hover:bg-info hover:text-white"
+                    [ngClass]="{ '!bg-info text-white': tab.toLowerCase() === 'purchase' }"
+                    (click)="changeTab('purchase')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M1.28869 2.76279C1.41968 2.36983 1.84442 2.15746 2.23737 2.28845L2.50229 2.37675C2.51549 2.38115 2.52864 2.38554 2.54176 2.38991C3.16813 2.59867 3.69746 2.7751 4.11369 2.96873C4.55613 3.17456 4.94002 3.42965 5.23112 3.83352C5.52221 4.2374 5.64282 4.68226 5.69817 5.16708C5.75025 5.62318 5.75023 6.18114 5.7502 6.84139L5.7502 9.49996C5.7502 10.9354 5.7518 11.9365 5.85335 12.6918C5.952 13.4256 6.13245 13.8142 6.40921 14.091C6.68598 14.3677 7.07455 14.5482 7.80832 14.6468C8.56367 14.7484 9.56479 14.75 11.0002 14.75H18.0002C18.4144 14.75 18.7502 15.0857 18.7502 15.5C18.7502 15.9142 18.4144 16.25 18.0002 16.25H10.9453C9.57774 16.25 8.47542 16.25 7.60845 16.1334C6.70834 16.0124 5.95047 15.7535 5.34855 15.1516C4.74664 14.5497 4.48774 13.7918 4.36673 12.8917C4.25017 12.0247 4.25018 10.9224 4.2502 9.55484L4.2502 6.883C4.2502 6.17 4.24907 5.69823 4.20785 5.33722C4.16883 4.99538 4.10068 4.83049 4.01426 4.71059C3.92784 4.59069 3.79296 4.47389 3.481 4.32877C3.15155 4.17551 2.70435 4.02524 2.02794 3.79978L1.76303 3.71147C1.37008 3.58049 1.15771 3.15575 1.28869 2.76279Z"
+                            fill="currentColor" />
+                        <path opacity="0.5"
+                            d="M5.74512 6C5.75008 6.25912 5.75008 6.53957 5.75007 6.8414L5.75006 9.5C5.75006 10.9354 5.75166 11.9365 5.85321 12.6919C5.86803 12.8021 5.8847 12.9046 5.90326 13H16.0221C16.9815 13 17.4612 13 17.8369 12.7523C18.2126 12.5045 18.4016 12.0636 18.7795 11.1818L19.2081 10.1818C20.0176 8.29294 20.4223 7.34853 19.9777 6.67426C19.5331 6 18.5056 6 16.4507 6H5.74512Z"
+                            fill="currentColor" />
+                        <path
+                            d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"
+                            fill="currentColor" />
+                        <path
+                            d="M18 19.5001C18 18.6716 17.3284 18.0001 16.5 18.0001C15.6716 18.0001 15 18.6716 15 19.5001C15 20.3285 15.6716 21.0001 16.5 21.0001C17.3284 21.0001 18 20.3285 18 19.5001Z"
+                            fill="currentColor" />
+                    </svg>
+                    Purchase History
+                </a>
+                <a href="javascript:;"
+                    class="flex items-center rounded p-3.5 py-2 !outline-none transition duration-300 hover:bg-info hover:text-white"
+                    [ngClass]="{ '!bg-info text-white': tab.toLowerCase() === 'sales' }" (click)="changeTab('sales')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path opacity="0.5"
+                            d="M2.08368 2.7512C2.22106 2.36044 2.64921 2.15503 3.03998 2.29242L3.34138 2.39838C3.95791 2.61511 4.48154 2.79919 4.89363 3.00139C5.33426 3.21759 5.71211 3.48393 5.99629 3.89979C6.27827 4.31243 6.39468 4.76515 6.44841 5.26153C6.47247 5.48373 6.48515 5.72967 6.49184 6H17.1301C18.815 6 20.3318 6 20.7757 6.57708C21.2197 7.15417 21.0461 8.02369 20.699 9.76275L20.1992 12.1875C19.8841 13.7164 19.7266 14.4808 19.1748 14.9304C18.6231 15.38 17.8426 15.38 16.2816 15.38H10.9787C8.18979 15.38 6.79534 15.38 5.92894 14.4662C5.06254 13.5523 4.9993 12.5816 4.9993 9.64L4.9993 7.03832C4.9993 6.29837 4.99828 5.80316 4.95712 5.42295C4.91779 5.0596 4.84809 4.87818 4.75783 4.74609C4.66977 4.61723 4.5361 4.4968 4.23288 4.34802C3.91003 4.18961 3.47128 4.03406 2.80367 3.79934L2.54246 3.7075C2.1517 3.57012 1.94629 3.14197 2.08368 2.7512Z"
+                            fill="currentColor" />
+                        <path
+                            d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"
+                            fill="currentColor" />
+                        <path
+                            d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z"
+                            fill="currentColor" />
+                        <path
+                            d="M15.5421 9.51724C15.8278 9.2173 15.8162 8.74256 15.5163 8.4569C15.2163 8.17123 14.7416 8.18281 14.4559 8.48276L12.1419 10.9125L11.5421 10.2828C11.2565 9.98281 10.7817 9.97123 10.4818 10.2569C10.1818 10.5426 10.1703 11.0173 10.4559 11.3172L11.5988 12.5172C11.7403 12.6659 11.9366 12.75 12.1419 12.75C12.3471 12.75 12.5434 12.6659 12.685 12.5172L15.5421 9.51724Z"
+                            fill="currentColor" />
+                    </svg>
+                    Sales History
+                </a>
+            </div>
+            <div class="mt-2 flex-1 pt-2 text-sm">
+                <div *ngIf="tab.toLowerCase() === 'purchase'">
+                    <h5 class="mb-2 text-lg font-semibold" style="align-items: center; display: flex">
+                        {{ partnumber | uppercase }} - {{ brandname }}
+                        <span *ngIf="purchaseHistoryList.length > 0" class="badge badge-outline-primary ml-2">Unit : {{
+                            purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemasterUnitId.unitName }}</span>
+                        <ng-container *ngIf="purchaseHistoryList.length > 0">
+                            <ng-container
+                                *ngFor="let attr of purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemAttribute">
+                                <span class="badge badge-outline-secondary ml-2">{{
+                                    attr.itemattributeParentId.attributeName }}: {{
+                                    attr.itemattributeValueId.attributevalueCode }}</span>
+                            </ng-container>
+                            &nbsp;<ng-container>
+                                Unit Cost :
+                                {{
+                                (purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemasterAverageprice
+                                ? purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemasterAverageprice
+                                : 0
+                                ) | number : '1.2-2'
+                                }}
+                            </ng-container>
+                        </ng-container>
+                    </h5>
+                    <ng-container *ngIf="isHistoryLoading">
+                        <div class="flex flex-wrap items-center justify-center" style="height: 100%">
+                            <span
+                                class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"></span>
+                        </div>
+                    </ng-container>
+                    
+                    <ng-container *ngIf="!isHistoryLoading">
+                        <div class="datatable">
+                            <ng-datatable [rows]="purchaseHistoryList" [columns]="purchaseHistorycols" [sortable]="true"
+                                [isServerMode]="true" [page]="purchasePagination.page"
+                                [pageSize]="purchasePagination.size" paginationInfo="{0} to {1} of {2}"
+                                (changeServer)="changeServer($event)" [search]="search" [totalRows]="totalRowsPO"
+                                skin="bh-table-compact bh-table-striped compact-table"
+                                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                                <ng-template slot="costsheetItems" let-row="data">
+                                    <label style="text-align: center">{{ row.Qty |
+                                        number : '1.2-2' }}</label>
+                                </ng-template>
+                                <ng-template slot="costsheetItemLandedCost" let-row="data">
+                                    <label style="text-align: right" *ngIf="row.type==0"> {{
+                                        row.costsheetItems[0].costsheetItemLandedCost |
+                                        number : '1.2-2' }}</label>
+                                    <label style="text-align: right" *ngIf="row.type==1"> -</label>
+                                </ng-template>
+                                <ng-template slot="itemMasterFob" let-row="data">
+                                    <label style="text-align: right" *ngIf="row.type==0">
+                                        {{
+                                        row.costsheetItems[0].costsheetItemUnitcost *
+                                        row.costsheetItems[0].costsheetItemQuantity | number : '1.2-2'
+                                        }}</label>
+                                    <label style="text-align: right" *ngIf="row.type==1"> -</label>
+                                </ng-template>
+                            </ng-datatable>
+                        </div>
+                        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6">
+                            <div class="md:col-span-2 xl:col-span-2"></div>
+                            <div class="md:col-span-2 xl:col-span-2"></div>
+                            <div
+                                class="mt-2 rounded-md bg-[#f4f4f4] p-2 pt-2 text-right shadow dark:bg-white-dark/20 md:col-span-2 xl:col-span-2">
+                                <div class="flex items-center justify-between">
+                                    <span>Last Purchase Cost:</span>
+                                    <b class="ml-auto" *ngIf="purchaseHistoryList.length > 0">
+                                        {{ purchaseHistoryList[0].costsheetItems[0].costsheetItemUnitcost | number :
+                                        '1.2-2' }}
+                                    </b>
+                                </div>
+                                <br />
+                                <div class="flex items-center justify-between">
+                                    <span>Last Landed Cost:</span>
+                                    <b class="ml-auto" *ngIf="purchaseHistoryList.length > 0">
+                                        {{ purchaseHistoryList[0].costsheetItems[0].costsheetItemLandedCost | number :
+                                        '1.2-2' }}
+                                    </b>
+                                </div>
+                                <br />
+                                <div class="flex items-center justify-between">
+                                    <span>Current Average Price:</span>
+                                    <b class="ml-auto">
+                                        {{ averagePrice | number : '1.2-2' }}
+                                    </b>
+                                </div>
+                                <br />
+                                <div class="flex items-center justify-between">
+                                    <span>Purchase Item Total Amount:</span>
+                                    <b class="ml-auto">
+                                        {{ purchaseTotal | number : '1.2-2' }}
+                                    </b>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+                <div *ngIf="tab.toLowerCase() === 'sales'">
+                    <ng-container *ngIf="isHistoryLoading">
+                        <div class="flex flex-wrap items-center justify-center" style="height: 100%">
+                            <span
+                                class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"></span>
+                        </div>
+                    </ng-container>
+                    <ng-container *ngIf="!isHistoryLoading">
+                        <h5 class="mb-2 text-lg font-semibold">
+                            {{ partnumber | uppercase }} - {{ brandname }}
+                            <span *ngIf="purchaseHistoryList.length > 0" class="badge badge-outline-primary ml-2">Unit :
+                                {{ purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemasterUnitId.unitName
+                                }}</span>
+                            <ng-container *ngIf="purchaseHistoryList.length > 0">
+                                <ng-container
+                                    *ngFor="let attr of purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemAttribute">
+                                    <span *ngIf="purchaseHistoryList.length > 0"
+                                        class="badge badge-outline-secondary ml-2">{{
+                                        attr.itemattributeParentId.attributeName }}: {{
+                                        attr.itemattributeValueId.attributevalueCode }}</span>
+                                </ng-container>
+                            </ng-container>
+                        </h5>
+                        <div class="datatable">
+                            <ng-datatable [rows]="salesHistoryList" [columns]="salesHistorycols" [sortable]="true"
+                                [isServerMode]="true" [page]="salesPagination.page" [pageSize]="salesPagination.size"
+                                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                                [search]="search" [totalRows]="totalRowsSO"
+                                skin="bh-table-compact bh-table-striped compact-table"
+                                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                                <ng-template slot="salesItemQuantity" let-row="data">
+                                    <label style="text-align: right"> {{ row.salesItems[0].salesitemQuantity | number :
+                                        '1.2-2' }}</label>
+                                </ng-template>
+                                <ng-template slot="salesItemUnitprice" let-row="data">
+                                    <label style="text-align: right"> {{ row.salesItems[0].salesitemUnitcost | number :
+                                        '1.2-2' }}</label>
+                                </ng-template>
+                                <ng-template slot="salesItemNetprice" let-row="data">
+                                    <label style="text-align: right">
+                                        {{ row.salesItems[0].salesitemUnitcost * row.salesItems[0].salesitemQuantity |
+                                        number : '1.2-2' }}</label>
+                                </ng-template>
+                            </ng-datatable>
+                            <div
+                                class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6">
+                                <div class="md:col-span-2 xl:col-span-2"></div>
+                                <div class="md:col-span-2 xl:col-span-2"></div>
+                                <div class="w-100 mt-1 md:col-span-2 xl:col-span-2">
+                                    <table class="table-striped" style="border-spacing: 0; border-collapse: collapse">
+                                        <thead style="background: lightgrey">
+                                            <tr>
+                                                <th style="padding: 4px; font-size: 14px">Sales Item Total Amount</th>
+                                                <th>
+                                                    <b>{{ salesTotal | number : '1.2-2' }}</b>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+    <ng-template #modalFooter>
+        <div class="flex items-center justify-end">
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                (click)="PreviousHistoryModal.close()">CLOSE</button>
+        </div>
+    </ng-template>
+</modal>
+
+<!-- Print Config Selection - Modal -->
+<modal #NewItemAddModal class="modal-top animate animate-slide-in-down call-view large-modal"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Create New Item</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="itemMasterParams" ngNativeValidate (ngSubmit)="createItemMaster()" ngNativeValidate>
+            <div class="mb-1">
+                <label>Item Number/Code<span style="color: red">*</span></label>
+                <input type="text" placeholder="Enter Item Number/Code" formControlName="itemasterNumber"
+                    class="uppercase-input form-input flex-grow py-1.5" (blur)="removeSpaces()"
+                    (paste)="onPaste($event)" maxlength="30" minlength="4" style="text-transform: uppercase" />
+            </div>
+            <ng-container *ngIf="isSubmitItemForm && itemMasterParams.controls['itemasterNumber'].errors">
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="itemMasterParams.controls['itemasterNumber'].errors['required']">
+                    Please enter item number/code
+                </p>
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="itemMasterParams.controls['itemasterNumber'].errors['pattern']">
+                    Please enter valid item number/code
+                </p>
+            </ng-container>
+            <div class="mb-1">
+                <label>Item Name<span style="color: red">*</span></label>
+                <input type="text" placeholder="Enter Item Name" formControlName="itemasterName"
+                    class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                    (keyup)="convertToCamelCase($event)" maxlength="30" minlength="4" />
+            </div>
+            <ng-container *ngIf="isSubmitItemForm && itemMasterParams.controls['itemasterName'].errors">
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="itemMasterParams.controls['itemasterName'].errors['required']">
+                    Please enter item name
+                </p>
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="itemMasterParams.controls['itemasterName'].errors['pattern']">
+                    Please enter valid item name
+                </p>
+            </ng-container>
+            <div class="mb-1">
+                <label>Brand<span style="color: red">*</span></label>
+                <ng-select class="custom-multiselect" style="width: 100%" formControlName="itemBrandId"
+                    (change)="onItemBrandChange($event)">
+                    <ng-option value="">Select Brand</ng-option>
+                    <ng-option *ngFor="let brand of itembrandList" [value]="brand.brandId">{{ brand.brandName
+                        }}</ng-option>
+                </ng-select>
+            </div>
+            <ng-container *ngIf="isSubmitItemForm && itemMasterParams.controls['itemBrandId'].errors">
+                <p class="mt-1 text-danger" style="text-align: end">Please choose brand</p>
+            </ng-container>
+            <div class="mb-1">
+                <label>Unit<span style="color: red">*</span></label>
+                <ng-select class="custom-multiselect w-full" formControlName="itemUnitId"
+                    (change)="onUnitChange($event)">
+                    <ng-option value="">Select Unit</ng-option>
+                    <ng-option *ngFor="let unit of unitList" [value]="unit.unitID">{{ unit.unitName }}</ng-option>
+                </ng-select>
+            </div>
+            <ng-container *ngIf="isSubmitItemForm && itemMasterParams.controls['itemUnitId'].errors">
+                <p class="mt-1 text-danger" style="text-align: end">Please choose unit</p>
+            </ng-container>
+            <div class="mb-1">
+                <label>Category</label>
+                <ng-select class="custom-multiselect w-full" formControlName="itemcategoryId"
+                    (change)="onCategoryChange($event)">
+                    <ng-option value="">Select Category</ng-option>
+                    <ng-option *ngFor="let cat of categoryList" [value]="cat.categoryId">{{ cat.categoryName
+                        }}</ng-option>
+                </ng-select>
+            </div>
+            <div class="mb-1">
+                <label>Sub Category</label>
+                <ng-select class="custom-multiselect w-full" placeholder="Select Sub Category"
+                    formControlName="itemSubCategoryId" (change)="onSubCategoryChange($event)">
+                    <ng-option value="">Select Sub Category</ng-option>
+                    <ng-option *ngFor="let subcat of subcategoryList" [value]="subcat.subCategoryId">{{
+                        subcat.subCategoryName }}</ng-option>
+                </ng-select>
+            </div>
+            <div class="mb-1">
+                <label>Base Price<span style="color: red">*</span></label>
+                <input type="number" placeholder="Enter Base Price" formControlName="itemasterBaseprice"
+                    (wheel)="onMouseWheel($event)" onKeyPress="if(this.value.length==20) return false;"
+                    (change)="checkForNegativeValue($event)" class="form-input flex-grow" min="0" step=".01" />
+            </div>
+            <div class="mb-1" *ngFor="let attribute of attributeList; let i = index">
+                <label>{{ attribute.attributeName }}<span *ngIf="attribute.attributeIsmandatory"><span
+                            style="color: red">*</span></span></label>
+                <ng-container *ngIf="attribute.attributeType == '1' && attribute.attributeValueItems.length > 0">
+                    <input type="text" (change)="OnChange($event, i)" placeholder="{{ attribute.attributePlaceholder }}"
+                        [(ngModel)]="attribute.attributeValueItems[0].attributevalueContent"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="60"
+                        minlength="1" />
+                </ng-container>
+                <ng-container *ngIf="attribute.attributeType == '1' && attribute.attributeValueItems.length == 0">
+                    <input type="text" (change)="OnValueChange(attribute.attributevalueContent, i)"
+                        placeholder="{{ attribute.attributePlaceholder }}" [(ngModel)]="attribute.attributevalueContent"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="60"
+                        minlength="1" />
+                </ng-container>
+                <ng-container *ngIf="attribute.attributeType == '2'">
+                    <input type="email" (change)="OnValueChange(attribute.attributevalueContent, i)"
+                        placeholder="{{ attribute.attributePlaceholder }}"
+                        formControlName="{{ attribute.attributeName }}"
+                        class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="60"
+                        minlength="4" />
+                </ng-container>
+                <ng-container *ngIf="attribute.attributeType == '13'">
+                    <ng-select class="custom-multiselect w-full" (change)="OnChange($event, i)"
+                        placeholder="{{ attribute.attributePlaceholder }}" [(ngModel)]="attribute.attributevalueId"
+                        [ngModelOptions]="{ standalone: true }">
+                        <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+                        <ng-option *ngFor="let option of attribute.attributeValueItems"
+                            [value]="option.attributevalueId">
+                            {{ option.attributevalueContent }} ({{ option.attributevalueCode }})
+                        </ng-option>
+                    </ng-select>
+                </ng-container>
+            </div>
+            <div class="mt-8 flex items-center justify-end">
+                <button type="button" class="btn btn-outline-danger" (click)="NewItemAddModal.close()">DISCARD</button>
+                <button type="submit" [disabled]="is_btn_active" class="btn btn-primary ltr:ml-4 rtl:mr-4">SAVE</button>
+            </div>
+        </form>
+    </ng-template>
+</modal>
+
+<!-- Edit Item Add - Modal -->
+<modal #EditItemAddModal class="modal-top animate animate-slide-in-down call-view large-modal"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Edit Item</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="itemMasterEditParams" ngNativeValidate (ngSubmit)="updateItemMaster()" ngNativeValidate>
+            <div class="mb-1">
+                <label>AIMEX Part Number<span style="color: red">*</span></label>
+                <input type="text" placeholder="Enter Item Number/Code" formControlName="itemasterAimexNumber"
+                    class="uppercase-input form-input flex-grow py-1.5" maxlength="30" minlength="4"
+                    style="text-transform: uppercase" />
+            </div>
+            <div class="mb-1">
+                <label>Item Number/Code<span style="color: red">*</span></label>
+                <input type="text" placeholder="Enter Item Number/Code" formControlName="itemasterNumber"
+                    class="uppercase-input form-input flex-grow py-1.5" maxlength="30" minlength="4"
+                    style="text-transform: uppercase" />
+            </div>
+            <ng-container *ngIf="isSubmitItemForm && itemMasterParams.controls['itemasterNumber'].errors">
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="itemMasterParams.controls['itemasterNumber'].errors['required']">
+                    Please enter item number/code
+                </p>
+                <p class="mt-1 text-danger" style="text-align: end"
+                    *ngIf="itemMasterParams.controls['itemasterNumber'].errors['pattern']">
+                    Please enter valid item number/code
+                </p>
+            </ng-container>
+            <div class="mb-1">
+                <label>Brand<span style="color: red">*</span></label>
+                <ng-select class="custom-multiselect" style="width: 100%" formControlName="itemBrandId"
+                    (change)="onItemEditBrandChange($event)">
+                    <ng-option value="">Select Brand</ng-option>
+                    <ng-option *ngFor="let brand of itembrandList" [value]="brand.brandId">{{ brand.brandName
+                        }}</ng-option>
+                </ng-select>
+            </div>
+            <ng-container *ngIf="isSubmitItemForm && itemMasterParams.controls['itemBrandId'].errors">
+                <p class="mt-1 text-danger" style="text-align: end">Please choose brand</p>
+            </ng-container>
+            <div class="mb-1">
+                <label>Unit<span style="color: red">*</span></label>
+                <ng-select class="custom-multiselect w-full" formControlName="itemUnitId"
+                    (change)="onUnitEditChange($event)">
+                    <ng-option value="">Select Unit</ng-option>
+                    <ng-option *ngFor="let unit of unitList" [value]="unit.unitID">{{ unit.unitName }}</ng-option>
+                </ng-select>
+            </div>
+            <ng-container *ngIf="isSubmitItemForm && itemMasterParams.controls['itemUnitId'].errors">
+                <p class="mt-1 text-danger" style="text-align: end">Please choose unit</p>
+            </ng-container>
+            <div class="mb-1" *ngFor="let attribute of ItemattributeList; let i = index">
+                <label>{{ attribute.attributeName }}<span *ngIf="attribute.attributeIsmandatory"><span
+                            style="color: red">*</span></span></label>
+                <ng-container *ngIf="attribute.attributeType == '1' && attribute.attributeValueItems.length > 0">
+                    <input type="text" (change)="OnEditTypeChange(attribute.attributeId, $event, i)"
+                        placeholder="{{ attribute.attributePlaceholder }}"
+                        [(ngModel)]="attribute.attributeValueItems[0].attributevalueContent"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="60"
+                        minlength="1" />
+                </ng-container>
+                <ng-container *ngIf="attribute.attributeType == '1' && attribute.attributeValueItems.length == 0">
+                    <input type="text" (change)="OnEditValueChange(attribute.attributevalueContent, i)"
+                        placeholder="{{ attribute.attributePlaceholder }}" [(ngModel)]="attribute.attributevalueContent"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="60"
+                        minlength="1" />
+                </ng-container>
+                <ng-container *ngIf="attribute.attributeType == '2'">
+                    <input type="email" (change)="OnEditValueChange(attribute.attributevalueContent, i)"
+                        placeholder="{{ attribute.attributePlaceholder }}"
+                        formControlName="{{ attribute.attributeName }}"
+                        class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="60"
+                        minlength="4" />
+                </ng-container>
+                <ng-container *ngIf="attribute.attributeType == '13'">
+                    <ng-select class="custom-multiselect w-full"
+                        (change)="OnEditTypeChange(attribute.attributeId, $event, i)"
+                        placeholder="{{ attribute.attributePlaceholder }}" [(ngModel)]="attribute.attributevalueId"
+                        [ngModelOptions]="{ standalone: true }">
+                        <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+                        <ng-option *ngFor="let option of attribute.attributeValueItems"
+                            [value]="option.attributevalueId">
+                            {{ option.attributevalueContent }} ({{ option.attributevalueCode }})
+                        </ng-option>
+                    </ng-select>
+                </ng-container>
+            </div>
+            <div class="mt-8 flex items-center justify-end">
+                <button type="button" class="btn btn-outline-danger" (click)="EditItemAddModal.close()">DISCARD</button>
+                <button type="submit" class="btn btn-primary ltr:ml-4 rtl:mr-4">UPDATE</button>
+            </div>
+        </form>
+    </ng-template>
+</modal>
+
+<!-- Receipt Payment Method Modal -->
+<modal #PartSearchModal class="no-footer" class="modal-top animate animate-slide-in-down xxl-modal call-view"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="border-b border-gray-300 py-2 text-xl font-medium text-gray-800">Part Search Details</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <!-- <input #superseded type="text" (input)="onSubItemChange(itempartnumber)" [(ngModel)]="itempartnumber"
+            [ngModelOptions]="{standalone: true}" class="form-input flex-1 text-xs my-3 w-60"
+            placeholder="Search Item Number/ Code..." /> -->
+        <ng-select #salesItemSelect id="salesItemSelect" class="custom-multiselect-small mb-2 w-60 flex-1"
+            [items]="itemList" bindLabel="itemasterNumber" [selectOnTab]="true" dropdownPosition="bottom"
+            bindValue="itemasterId" [(ngModel)]="itemPartNumber" [clearable]="true" appendTo="body"
+            (keydown.enter)="selectHighlightedItem(salesItemSelect)" (input)="onItemChange($event, 0)"
+            (change)="onPartNumberChange($event)" placeholder="Search Item Number">
+            <ng-template ng-option-tmp let-item1="item" let-search="searchTerm">
+                <div ngxTippy="{{ item1.itemasterNumber | uppercase }}">
+                    <span>Item No: </span><b>{{ item1.itemasterNumber | uppercase }}</b>
+                </div>
+                <small ngxTippy="{{ item1.itemasterUnitId.unitName | uppercase }}">
+                    Unit: <b>{{ item1.itemasterUnitId.unitName | uppercase }}</b>
+                </small>
+                |
+                <span class="text-xs" ngxTippy="{{ item1.itemasterName }}">
+                    <b>{{ item1.itemasterName | uppercase }}</b>
+                </span>
+            </ng-template>
+        </ng-select>
+        <div class="table-responsive table-container">
+            <table tabindex="0" (keydown)="onKeyDownModal($event)" class="w-full">
+                <thead>
+                    <tr>
+                        <th>Item Number</th>
+                        <th>Brand</th>
+                        <th>Type</th>
+                        <th>Unit</th>
+                        <th style="text-align: right">Stock In Hand</th>
+                        <th style="text-align: right">Stock In Others</th>
+                        <th style="text-align: right">Price</th>
+                        <th style="text-align: center">Type</th>
+                        <th style="text-align: center">Choose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of testtableData; let i = index" [class.bg-blue-100]="i === selectedIndex"
+                        class="cursor-pointer transition-colors duration-150 hover:bg-blue-50">
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.itemNumber }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.brand }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            <span class="badge badge-outline-secondary mr-1 rounded-full">
+                                {{ row.type }}
+                            </span>
+                        </td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.unit }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem; text-align: right">{{ row.stockInHand }}
+                        </td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem; text-align: right">{{ row.stockInOthers
+                            }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem; text-align: right">{{ row.price | number
+                            : '1.2-2' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem; text-align: center">
+                            <span class="badge whitespace-nowrap" [ngClass]="{
+                                                'bg-primary': row.subType === 'Superseded',
+                                                'bg-secondary': row.subType === 'Substitute',
+                                            }">{{ row.subType }}</span>
+                        </td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem; text-align: center">
+                            <label class="inline-flex">
+                                <input type="checkbox" class="form-checkbox rounded-full"
+                                    [checked]="selectedIndex === i" (change)="onCheckboxChange(selectedIndex)" />
+                            </label>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+</modal>

@@ -1,0 +1,502 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/branch-transfer-request-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Inventory</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Branch Transfer</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1.5">
+    <div class="mt-3 flex flex-col md:flex-row md:flex-wrap items-center">
+        <a href="javascript:;"
+            class="relative -mb-[1px] block w-full md:w-auto text-center rounded mb-2 p-3.5 py-2 !outline-none transition duration-300 hover:bg-primary hover:text-white md:ltr:mr-2 md:rtl:ml-2"
+            [ngClass]="{ 
+                    'bg-primary text-white': adminTab.toLowerCase() == 'bt_tab1', 
+                    'bg-gray-200 text-gray-700': adminTab.toLowerCase() !== 'bt_tab1'
+                }" (click)="changeTab('bt_tab1')">
+            Outgoing Transfer
+        </a>
+        <a href="javascript:;"
+            class="relative -mb-[1px] block w-full md:w-auto text-center rounded mb-2 p-3.5 py-2 !outline-none transition duration-300 hover:bg-primary hover:text-white md:ltr:mr-2 md:rtl:ml-2"
+            [ngClass]="{ 
+                    'bg-primary text-white': adminTab.toLowerCase() == 'bt_tab2', 
+                    'bg-gray-200 text-gray-700': adminTab.toLowerCase() !== 'bt_tab2'
+                }" (click)="changeTab('bt_tab2')">
+            Incoming Transfer
+        </a>
+    </div>
+    <div *ngIf="adminTab.toLowerCase() === 'bt_tab1'">
+        <div class="mb-5 flex flex-col gap-4 md:flex-row md:items-center">
+            <h5 class="text-lg font-semibold dark:text-white-light">Branch Transfer Requests</h5>
+            <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                <button type="button" class="btn btn-primary btn-sm" *ngIf="hasPermission(26, 'featureAddFlag')"
+                    (click)="initializeBranchTransfer()">INITIATE BRANCH TRANSFER</button>
+            </div>
+        </div>
+        <div class="mb-5">
+            <div class="mb-5 mt-3 flex flex-wrap border-b border-white-light dark:border-[#191e3a]">
+                <a href="javascript:;"
+                    class="-mb-[1px] flex items-center border-transparent p-5 py-3 !outline-none transition duration-300 hover:border-b hover:!border-secondary hover:text-secondary"
+                    [ngClass]="{ 'border-b !border-secondary text-secondary': subTab.toLowerCase() === 'pending' }"
+                    (click)="subTab = 'pending';changeSubTab('pending')">
+                    Pending Transfers
+                </a>
+                <a href="javascript:;"
+                    class="-mb-[1px] flex items-center border-transparent p-5 py-3 !outline-none transition duration-300 hover:border-b hover:!border-secondary hover:text-secondary"
+                    [ngClass]="{ 'border-b !border-secondary text-secondary': subTab.toLowerCase() === 'history' }"
+                    (click)="subTab = 'history';changeSubTab('history')">
+                    History
+                </a>
+            </div>
+            <div class="flex-1 text-sm">
+                <div *ngIf="subTab.toLowerCase() === 'pending'">
+                </div>
+                <div *ngIf="subTab.toLowerCase() === 'history'">
+                </div>
+            </div>
+        </div>
+        <div class="mb-1 flex flex-col md:flex-row md:items-center">
+            <div class="mb-1 flex flex-col gap-2 md:flex-row md:items-center">
+                <div class=":ml-auto flex items-center gap-2 rtl:mr-auto">
+                    <!-- <ng-select class="custom-multiselect-small w-64 flex-1" placeholder="Select Company"
+                        [(ngModel)]="filterParams.companyId" style="text-transform: capitalize" [clearable]="false"
+                        (change)="onCompanyChange($event,0)" *ngIf="userRoleLevel != 5">
+                        <ng-option value="" disabled>Select Company</ng-option>
+                        <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                            {{ company.companyName | titlecase }}
+                        </ng-option>
+                    </ng-select> -->
+                    <ng-select class="custom-multiselect-small w-64 flex-1" [(ngModel)]="filterParams.branchId"
+                        style="text-transform: capitalize" placeholder="Select branch" [clearable]="false"
+                        *ngIf="userRoleLevel != 5">
+                        <ng-option value="" disabled>Select Branch</ng-option>
+                        <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                            {{ branch.branchName }}
+                        </ng-option>
+                    </ng-select>
+                    <input type="text" class="form-input w-64" placeholder="Search by Transfer Number"
+                        [(ngModel)]="filterParams.transferNumber" (keydown.enter)="onSearchOutgoing()" />
+                    <button type="button" ngxTippy="Search" class="btn btn-outline-info btn-sm"
+                        (click)="onSearchOutgoing()" [disabled]="itemsLoad">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                                fill="currentColor" />
+                            <path
+                                d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="datatable relative mt-1 min-h-[200px]">
+            <div *ngIf="itemsLoad"
+                class="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-white bg-opacity-50">
+                <span class="h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary"></span>
+            </div>
+            <div class="table-responsive table-container">
+                <table class="table-striped">
+                    <thead>
+                        <tr>
+                            <th>Transfer Number</th>
+                            <th>Initiated Date</th>
+                            <th>Requested/Initated By</th>
+                            <th>Transfer To</th>
+                            <th *ngIf="subTab.toLowerCase() === 'pending'">Assigned Date</th>
+                            <th *ngIf="subTab.toLowerCase() === 'history'">Received Date</th>
+                            <th *ngIf="subTab.toLowerCase() === 'pending'">Assignee Name</th>
+                            <th *ngIf="subTab.toLowerCase() === 'history'">Receiver Name</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="!branchRequest">
+                            <tr *ngFor="let item of branchRequestList; let i = index">
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <span class="text-blue-600 cursor-pointer hover:underline"
+                                        (click)="viewTranferDetails(item)">
+                                        {{ item.bTransferNumber }}
+                                    </span>
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.requestedDate}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.requestedBy}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.toBranchName}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.assignedDate}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.assigneeName}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <span class="badge badge-outline-primary"
+                                        *ngIf="item.bTransferStatus == '0'">Pending</span>
+                                    <span class="badge badge-outline-success"
+                                        *ngIf="item.bTransferStatus == '1'">Approved</span>
+                                    <span class="badge badge-outline-danger"
+                                        *ngIf="item.bTransferStatus == '2'">Rejected</span>
+                                    <span class="badge badge-outline-info" *ngIf="item.bTransferStatus == '3'">In
+                                        Transist</span>
+                                    <span class="badge badge-outline-danger" *ngIf="item.bTransferStatus == '4'">
+                                        Returned</span>
+                                    <span class="badge badge-outline-success"
+                                        *ngIf="item.bTransferStatus == '5'">Completed</span>
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem;text-align: center">
+                                    <div class="text-center">
+                                        <button type="button" ngxTippy="Print"
+                                            (click)="togglepicklist(item.bTransferId)">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path
+                                                    d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                                                    fill="currentColor" />
+                                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                                    d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                                                    fill="currentColor" />
+                                                <g opacity="0.5">
+                                                    <path
+                                                        d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                                                        fill="currentColor" />
+                                                    <path
+                                                        d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                                                        fill="currentColor" />
+                                                </g>
+                                                <path opacity="0.5"
+                                                    d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                                                    fill="currentColor" />
+                                                <path
+                                                    d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                                                    fill="currentColor" />
+                                                <path
+                                                    d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                                                    fill="currentColor" />
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="ml-2" ngxTippy="View"
+                                            (click)="viewTranferDetails(item)"
+                                            *ngIf="hasPermission(26, 'featureViewFlag')">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path opacity="0.5"
+                                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                                    fill="currentColor" />
+                                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                                    d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                                    fill="currentColor" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <ng-container *ngIf="!branchRequest && branchRequestList.length === 0">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 1rem;">No data found
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <ng-container *ngIf="branchRequest">
+                            <tr>
+                                <td colspan="8" style="text-align: center">
+                                    <span
+                                        class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+                                </td>
+                            </tr>
+                        </ng-container>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 2%; display: flex; justify-content: space-between; align-items: center;">
+                <div class="flex-row align-center" style="display: flex; align-items: center;">
+                    <span>Rows per page:</span>
+                    <ng-select class="custom-multiselect-small w-24" [(ngModel)]="pageSize"
+                        (change)="onPageSizeChange()" style="margin-left: 8px;">
+                        <ng-option value="50">50</ng-option>
+                        <ng-option value="100">100</ng-option>
+                        <ng-option value="150">150</ng-option>
+                    </ng-select>
+                </div>
+                <div class="flex-row align-center" style="display: flex; align-items: center;">
+                    <button class="btn btn-sm btn-outline-secondary" (click)="changePageOutgoing(currentPage - 1)"
+                        [disabled]="currentPage === 0">
+                        &lsaquo;
+                    </button>
+                    <span class="mx-2">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="changePageOutgoing(currentPage + 1)"
+                        [disabled]="currentPage + 1 >= totalPages">
+                        &rsaquo;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="adminTab.toLowerCase() === 'bt_tab2'">
+        <div class="mb-5 flex flex-col gap-4 md:flex-row md:items-center">
+            <h5 class="text-lg font-semibold dark:text-white-light">Branch Transfer Requests</h5>
+            <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto">
+                <button type="button" class="btn btn-primary btn-sm" *ngIf="hasPermission(26, 'featureAddFlag')"
+                    (click)="createBranchTransfer()">CREATE BRANCH TRANSFER REQUEST</button>
+            </div>
+        </div>
+        <div class="mb-5">
+            <div class="mb-5 mt-3 flex flex-wrap border-b border-white-light dark:border-[#191e3a]">
+                <a href="javascript:;"
+                    class="-mb-[1px] flex items-center border-transparent p-5 py-3 !outline-none transition duration-300 hover:border-b hover:!border-secondary hover:text-secondary"
+                    [ngClass]="{ 'border-b !border-secondary text-secondary': subTab.toLowerCase() === 'incomepending' }"
+                    (click)="subTab = 'incomepending';changeSubTab('incomepending')">
+                    Pending Transfers
+                </a>
+                <a href="javascript:;"
+                    class="-mb-[1px] flex items-center border-transparent p-5 py-3 !outline-none transition duration-300 hover:border-b hover:!border-secondary hover:text-secondary"
+                    [ngClass]="{ 'border-b !border-secondary text-secondary': subTab.toLowerCase() === 'incomehistory' }"
+                    (click)="subTab = 'incomehistory';changeSubTab('incomehistory')">
+                    History
+                </a>
+            </div>
+            <div class="flex-1 text-sm">
+                <div *ngIf="subTab.toLowerCase() === 'incomepending'">
+                </div>
+                <div *ngIf="subTab.toLowerCase() === 'incomehistory'">
+                </div>
+            </div>
+        </div>
+        <div class="mb-1 flex flex-col md:flex-row md:items-center">
+            <div class="mb-1 flex flex-col gap-2 md:flex-row md:items-center">
+                <div class=":ml-auto flex items-center gap-2 rtl:mr-auto">
+                    <ng-select class="custom-multiselect-small w-64 flex-1" [(ngModel)]="filterParams.branchId"
+                        style="text-transform: capitalize" placeholder="Select branch" [clearable]="false"
+                        *ngIf="userRoleLevel != 5">
+                        <ng-option value="" disabled>Select Branch</ng-option>
+                        <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                            {{ branch.branchName }}
+                        </ng-option>
+                    </ng-select>
+                    <input type="text" class="form-input w-64" placeholder="Search by Transfer Number"
+                        [(ngModel)]="filterParams.transferNumber" (keydown.enter)="onSearchIncoming()" />
+                    <button type="button" ngxTippy="Search" class="btn btn-outline-info btn-sm"
+                        (click)="onSearchIncoming()" [disabled]="itemsLoad">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                                fill="currentColor" />
+                            <path
+                                d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="datatable relative mt-1 min-h-[200px]">
+            <div *ngIf="itemsLoad"
+                class="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-white bg-opacity-50">
+                <span class="h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary"></span>
+            </div>
+            <div class="table-responsive table-container">
+                <table class="table-striped">
+                    <thead>
+                        <tr>
+                            <th>Transfer Number2</th>
+                            <th>Initiated Date</th>
+                            <th>Requested/Initated By</th>
+                            <th>Transfer From</th>
+                            <th *ngIf="subTab.toLowerCase() === 'pending'">Assigned Date</th>
+                            <th *ngIf="subTab.toLowerCase() === 'history'">Received Date</th>
+                            <th *ngIf="subTab.toLowerCase() === 'pending'">Assignee Name</th>
+                            <th *ngIf="subTab.toLowerCase() === 'history'">Receiver Name</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="!branchRequest">
+                            <tr *ngFor="let item of branchRequestList; let i = index">
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <span class="text-blue-600 cursor-pointer hover:underline"
+                                        (click)="viewTranferDetailsForReceive(item)">
+                                        {{item.bTransferNumber}}
+                                    </span>
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.requestedDate}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.requestedBy}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.fromBranchName}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.assignedDate}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    {{item.assigneeName}}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <span class="badge badge-outline-primary"
+                                        *ngIf="item.bTransferStatus == '0'">Pending</span>
+                                    <span class="badge badge-outline-success"
+                                        *ngIf="item.bTransferStatus == '1'">Approved</span>
+                                    <span class="badge badge-outline-danger"
+                                        *ngIf="item.bTransferStatus == '2'">Rejected</span>
+                                    <span class="badge badge-outline-info" *ngIf="item.bTransferStatus == '3'">In
+                                        Transist</span>
+                                    <span class="badge badge-outline-danger" *ngIf="item.bTransferStatus == '4'">
+                                        Returned</span>
+                                    <span class="badge badge-outline-success"
+                                        *ngIf="item.bTransferStatus == '5'">Completed</span>
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem;text-align: center">
+                                    <div class="text-center">
+                                        <button type="button" class="ml-2" (click)="togglepicklist(item.bTransferId)"
+                                            ngxTippy="Print">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path
+                                                    d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                                                    fill="currentColor" />
+                                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                                    d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                                                    fill="currentColor" />
+                                                <g opacity="0.5">
+                                                    <path
+                                                        d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                                                        fill="currentColor" />
+                                                    <path
+                                                        d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                                                        fill="currentColor" />
+                                                </g>
+                                                <path opacity="0.5"
+                                                    d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                                                    fill="currentColor" />
+                                                <path
+                                                    d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                                                    fill="currentColor" />
+                                                <path
+                                                    d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                                                    fill="currentColor" />
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="ml-2" ngxTippy="View"
+                                            *ngIf="hasPermission(26, 'featureViewFlag')"
+                                            (click)="viewTranferDetailsForReceive(item)">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path opacity="0.5"
+                                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                                    fill="currentColor" />
+                                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                                    d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                                    fill="currentColor" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <ng-container *ngIf="!branchRequest && branchRequestList.length === 0">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 1rem;">No data found
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <ng-container *ngIf="branchRequest">
+                            <tr>
+                                <td colspan="8" style="text-align: center">
+                                    <span
+                                        class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+                                </td>
+                            </tr>
+                        </ng-container>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 2%; display: flex; justify-content: space-between; align-items: center;">
+                <div class="flex-row align-center" style="display: flex; align-items: center;">
+                    <span>Rows per page:</span>
+                    <ng-select class="custom-multiselect-small w-24" [(ngModel)]="pageSize"
+                        (change)="onPageSizeChange()" style="margin-left: 8px;">
+                        <ng-option value="50">50</ng-option>
+                        <ng-option value="100">100</ng-option>
+                        <ng-option value="150">150</ng-option>
+                    </ng-select>
+                </div>
+                <div class="flex-row align-center" style="display: flex; align-items: center;">
+                    <button class="btn btn-sm btn-outline-secondary" (click)="changePageIncoming(currentPage - 1)"
+                        [disabled]="currentPage === 0">
+                        &lsaquo;
+                    </button>
+                    <span class="mx-2">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="changePageIncoming(currentPage + 1)"
+                        [disabled]="currentPage + 1 >= totalPages">
+                        &rsaquo;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Branch Transfer Modal -->
+<modal #BranchTransferModal class="modal-top animate animate-slide-in-down xxl-modal call-view"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Branch Transfer Request Print</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <ng-datatable [rows]="viewBranchRequestList" [columns]="branchRequestCols" [sortable]="true" [search]="search"
+            skin="bh-table-compact bh-table-striped compact-table"
+            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+        </ng-datatable>
+    </ng-template>
+    <ng-template #modalFooter>
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="printPickList()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                    fill="currentColor" />
+                <path fill-rule="evenodd" clip-rule="evenodd"
+                    d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                    fill="currentColor" />
+                <g opacity="0.5">
+                    <path
+                        d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                        fill="currentColor" />
+                    <path
+                        d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                        fill="currentColor" />
+                </g>
+                <path opacity="0.5"
+                    d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                    fill="currentColor" />
+                <path
+                    d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                    fill="currentColor" />
+                <path
+                    d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                    fill="currentColor" />
+            </svg>
+            &nbsp; PRINT
+        </button>
+    </ng-template>
+</modal>

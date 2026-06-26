@@ -1,0 +1,83 @@
+<div class="my-2 p-2">
+     <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+          <li>
+               <a [routerLink]="['/access-module/user-dash']"
+                    class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+          </li>
+          <li
+               class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+               <a [routerLink]="['/access-module/report/daily-stock-status']"
+                    class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Reports</a>
+          </li>
+          <li
+               class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+               <a [routerLink]="['/access-module/report/fast-moving-parts-report']" class="text-primary">Fast Moving
+                    Parts</a>
+          </li>
+     </ol>
+</div>
+<div class="panel">
+     <div class="flex-1 text-sm">
+          <div class="pb-1">
+               <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+                    <h5 class="text-lg font-semibold dark:text-white-light">Fast Moving Parts</h5>
+               </div>
+               <div class="mb-1 flex flex-col gap-2 md:flex-row md:items-center">
+                    <div class="flex items-center gap-2 :ml-auto rtl:mr-auto">
+                         <!-- <ng-select class="custom-multiselect-small w-64 flex-1" placeholder="Select Company"
+                              [(ngModel)]="filteredParams.companyId" style="text-transform: capitalize"
+                              [clearable]="false" (change)="onCompanyChange($event)" *ngIf="userRoleLevel != 5">
+                              <ng-option value="" disabled>Select Company</ng-option>
+                              <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                                   {{ company.companyName | titlecase }}
+                              </ng-option>
+                         </ng-select> -->
+                         <ng-select class="custom-multiselect-small w-64 flex-1" [(ngModel)]="filteredParams.branchId"
+                              style="text-transform: capitalize;" placeholder="Select branch" [clearable]="false"
+                              *ngIf="userRoleLevel != 5">
+                              <ng-option value="" disabled>Select Branch</ng-option>
+                              <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                                   {{ branch.branchName }}
+                              </ng-option>
+                         </ng-select>
+                         <button type="button" ngxTippy="Search" class="btn btn-outline-info btn-sm"
+                              (click)="searchfastMovingPartsList(true)" [disabled]="itemsLoad">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                   xmlns="http://www.w3.org/2000/svg">
+                                   <path opacity="0.5"
+                                        d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                                        fill="currentColor" />
+                                   <path d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                                        fill="currentColor" />
+                              </svg>
+                         </button>
+                    </div>
+               </div>
+          </div>
+     </div>
+     <ng-datatable [rows]="filteredStockList" [totalRows]="totalRows" [columns]="cols" [search]="search"
+          [columnFilter]="false" [isServerMode]="true" [page]="currentDataPage" [pageSize]="currentDataPerPage"
+          paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+          skin="bh-table-compact bh-table-striped compact-table" [loading]="itemsLoad"
+          firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+          lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+          previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+          nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+          <ng-template slot="type" let-row="data">
+               <div class="mt-1">
+                    <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                         <span class="badge badge-outline-info" style="text-align: end;">{{ row.type }}</span>
+                    </div>
+               </div>
+          </ng-template>
+          <ng-template slot="totalTransaction" let-value="data">
+               <p class="text-end" style="text-align: end;">{{value.totalTransaction | number : '1.2-2' }}</p>
+          </ng-template>
+          <ng-template slot="qtySold" let-value="data">
+               <p class="text-end" style="text-align: end;">{{value.qtySold }}</p>
+          </ng-template>
+          <ng-template slot="totalStock" let-value="data">
+               <p class="text-end" style="text-align: end;">{{value.totalStock }}</p>
+          </ng-template>
+     </ng-datatable>
+</div>

@@ -1,0 +1,135 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/access']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Access Module</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <span class="text-primary">User Login Logs</span>
+        </li>
+    </ol>
+</div>
+
+<div class="panel">
+    <div class="mb-2">
+        <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+            <h5 class="text-lg font-semibold dark:text-white-light">User Login Logs</h5>
+        </div>
+
+        <!-- FILTERS (Optional) -->
+        <!-- <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+            <div class=":ml-auto flex items-center gap-5 rtl:mr-auto">
+
+                <ng-select class="custom-multiselect-small w-64 flex-1"
+                    placeholder="Select Status"
+                    [(ngModel)]="logFilters.status"
+                    (change)="filterLogs()"
+                    [clearable]="false">
+                    <ng-option value="">All Status</ng-option>
+                    <ng-option value="SUCCESS">Success</ng-option>
+                    <ng-option value="FAILED">Failed</ng-option>
+                    <ng-option value="BLOCKED">Blocked</ng-option>
+                </ng-select>
+
+                <input [(ngModel)]="logFilters.username"
+                    type="text"
+                    class="form-input w-auto flex-1 text-xs"
+                    placeholder="Search Username"
+                    (input)="filterLogs()"/>
+
+            </div>
+        </div> -->
+
+        <!-- DATATABLE -->
+        <div class="datatable mt-1">
+            <ng-datatable
+                [rows]="logList"
+                [totalRows]="totalRows"
+                [columns]="cols"
+                [columnFilter]="false"
+                [isServerMode]="true"
+                [loading]="loadFlag"
+                [page]="logFilters.page"
+                [pageSize]="logFilters.size"
+                paginationInfo="{0} to {1} of {2}"
+                (changeServer)="changeServer($event)"
+                skin="bh-table-compact bh-table-striped compact-table"
+            >
+                <!-- Username -->
+                <ng-template slot="loginUsername" let-row="data">
+                    <p class="text-sm">{{ row.loginUsername }}</p>
+                </ng-template>
+                <!-- UserEmail -->
+                <ng-template slot="loginEmail" let-row="data">
+                    <p class="text-sm">{{ row.loginEmail }}</p>
+                </ng-template>
+
+                <!-- IP -->
+                <ng-template slot="loginClientIp" let-row="data">
+                    <p class="text-sm">{{ row.loginClientIp }}</p>
+                </ng-template>
+
+                <!-- Status -->
+                <ng-template slot="loginStatus" let-row="data">
+                    <span
+                        class="badge"
+                        [ngClass]="{
+                            'badge-outline-success': row.loginStatus === 'SUCCESS',
+                            'badge-outline-danger': row.loginStatus === 'FAILED',
+                            'badge-outline-warning': row.loginStatus === 'BLOCKED',
+                            'badge-outline-secondary': row.loginStatus === 'OTP_SENT'
+                        }"
+                    >
+                        {{ row.loginStatus }}
+                    </span>
+                </ng-template>
+
+                <!-- Failure Reason -->
+                <ng-template slot="loginFailureReason" let-row="data">
+                    <p class="text-sm">{{ row.loginFailureReason || '-' }}</p>
+                </ng-template>
+
+                <!-- Location -->
+                <ng-template slot="loginuserLocation" let-row="data">
+                    <p class="text-sm">{{ row.loginuserLocation || 'Unknown' }}</p>
+                </ng-template>
+
+                <!-- Map Location SVG -->
+                <ng-template slot="loginuserLatLong" let-row="data">
+                    <div class="cursor-pointer" (click)="openMap(row.loginuserLatLong)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                opacity="0.5"
+                                d="M19.7165 20.3624C21.143 19.5846 22 18.5873 22 17.5C22 16.3475 
+                     21.0372 15.2961 19.4537 14.5C17.6226 13.5794 14.9617 13 12 13
+                     C9.03833 13 6.37738 13.5794 4.54631 14.5C2.96285 15.2961 2 16.3475 
+                     2 17.5C2 18.6525 2.96285 19.7039 4.54631 20.5C6.37738 21.4206 
+                     9.03833 22 12 22C15.1066 22 17.8823 21.3625 19.7165 20.3624Z"
+                                fill="#1C274C"
+                            />
+                            <path
+                                fill-rule="evenodd"
+                                clip-rule="evenodd"
+                                d="M5 8.51464C5 4.9167 8.13401 2 12 2C15.866 2 19 4.9167 
+                     19 8.51464C19 12.0844 16.7658 16.2499 13.2801 17.7396
+                     C12.4675 18.0868 11.5325 18.0868 10.7199 17.7396
+                     C7.23416 16.2499 5 12.0844 5 8.51464ZM12 11
+                     C13.1046 11 14 10.1046 14 9C14 7.89543 13.1046 7 
+                     12 7C10.8954 7 10 7.89543 10 9C10 10.1046 10.8954 
+                     11 12 11Z"
+                                fill="#1C274C"
+                            />
+                        </svg>
+                    </div>
+                </ng-template>
+
+                <!-- Time -->
+                <ng-template slot="loginLoginTime" let-row="data">
+                    <p class="text-sm">{{ row.loginLoginTime | date : 'dd-MM-yyyy hh.mm a' }}</p>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+</div>

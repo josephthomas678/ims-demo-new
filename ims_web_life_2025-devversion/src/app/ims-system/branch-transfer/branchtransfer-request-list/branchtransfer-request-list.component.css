@@ -1,0 +1,45 @@
+.bh-datatable .bh-table-responsive table.bh-table-compact tbody tr td,
+.bh-datatable .bh-table-responsive table.bh-table-compact thead tr th {
+    padding: 0rem 0rem !important;
+}
+
+.badge {
+    margin-top: 0rem !important;
+    margin-bottom: 0rem !important;
+}
+
+.form-input, .form-textarea, .form-select, .form-multiselect {
+    line-height: 0.001rem !important;
+}
+
+.table-container {
+    max-height: 75vh;
+    overflow-y: auto;
+    position: relative;
+    font-size: 13px !important;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+thead,
+tfoot {
+    position: sticky;
+    z-index: 2;
+}
+
+thead {
+    top: 0;
+    background-color: lightgrey;
+}
+
+tfoot {
+    bottom: 0;
+    background-color: #e9e9e9;
+}
+
+::ng-deep table.table-striped tr.red-bg td {
+    background-color: #ec9a9a33 !important;
+}

@@ -1,0 +1,26 @@
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+    }
+
+    th,
+    td {
+        border: 1px solid #888;
+        padding: 4px;
+    }
+
+    th {
+        background-color: #3b5998;
+        color: white;
+    }
+
+    .sub-header {
+        background-color: #f2b400;
+        color: #fff;
+    }
+
+    .total-row {
+        background-color: #ffffcc;
+        font-weight: bold;
+    }

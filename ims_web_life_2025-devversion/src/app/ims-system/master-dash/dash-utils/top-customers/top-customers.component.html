@@ -1,0 +1,37 @@
+<div class="panel h-full w-full" *ngIf="dashDataSet1 != null">
+    <div class="mb-5 flex items-center justify-between">
+        <h5 class="text-lg font-semibold" *ngIf="selectedBranchDetails == null">Top Customers- {{
+            companyStock.stockCompany.companyName }}</h5>
+        <h5 class="text-lg font-semibold" *ngIf="selectedBranchDetails != null">
+            Top Customers- {{ companyStock.stockCompany.companyName }} - {{ selectedBranchDetails.branchName }}
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr class="border-b-0">
+                    <th class="ltr:rounded-l-md rtl:rounded-r-md">Customer</th>
+                    <th class="text-right">Revenue</th>
+                    <th class="text-right">GP</th>
+                    <th class="text-right">GP %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="group text-white-dark hover:text-black dark:hover:text-white-light/90"
+                    *ngFor="let customer of dashDataSet1">
+                    <td class="min-w-[150px] text-black dark:text-white"
+                        style="padding-top: 0.3rem; padding-bottom: 0.3rem;">
+                        <p class="whitespace-nowrap">{{ customer[1] | titlecase}}</p>
+                    </td>
+                    <td class="text-right" style="padding-top: 0.3rem; padding-bottom: 0.3rem;">AED {{ customer[2] |
+                        number : '1.2-2' }}</td>
+                    <td class="text-right" style="padding-top: 0.3rem; padding-bottom: 0.3rem;">AED {{ customer[3] |
+                        number : '1.2-2' }}</td>
+                    <td class="text-right" style="padding-top: 0.3rem; padding-bottom: 0.3rem;">
+                        <b> {{ (customer[3] / customer[2]) * 100 | number : '1.2-2' }} %</b>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

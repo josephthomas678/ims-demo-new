@@ -1,0 +1,74 @@
+<div class="panel p-2">
+    <div class="flex items-center justify-center">
+        <!-- <div class="relative ml-2 inline-flex align-middle"> -->
+        <!-- <button type="button" [class.btn-success]="selectedPeriod === 'day'"
+                [class.btn-dark]="selectedPeriod !== 'day'" class="btn btn-sm"
+                (click)="selectedPeriod = 'day'; getCompanyBranchStockReport()">
+                Today
+            </button> -->
+        <!-- <button type="button" [class.btn-success]="selectedPeriod === 'month'"
+                [class.btn-dark]="selectedPeriod !== 'month'" class="btn btn-sm rounded-none"
+                (click)="selectedPeriod = 'month'; getCompanyBranchStockReport()">
+                Month
+            </button> -->
+        <!-- <button [class.btn-success]="selectedPeriod === 'year'" [class.btn-dark]="selectedPeriod !== 'year'"
+                type="button" class="btn btn-sm ltr:rounded-l-none rtl:rounded-r-none"
+                (click)="selectedPeriod = 'year'; getCompanyBranchStockReport()">
+                Year
+            </button> -->
+        <!-- </div> -->
+        <div class="relative ml-2 inline-flex align-middle">
+            <div class="flex w-full flex-wrap justify-around gap-7">
+                <div class="dropdown inline-flex">
+                    <button type="button" class="btn btn-primary ltr:rounded-r-none rtl:rounded-l-none btn-sm">
+                        {{ periodLabels[selectedPeriod] }}
+                    </button>
+                    <div hlMenu class="!flex">
+                        <button type="button" hlMenuButton
+                            class="btn dropdown-toggle btn-primary  btn-sm h-full border-l-[#4468fd] before:inline-block before:border-[5px] before:border-b-0 before:border-l-transparent before:border-r-transparent before:border-t-inherit before:border-t-white-light ltr:rounded-l-none rtl:rounded-r-none">
+                            <span class="sr-only">Toggle dropdown</span>
+                        </button>
+                        <ul *hlMenuItems @toggleAnimation class="top-full whitespace-nowrap ltr:right-0 rtl:left-0">
+                            <li><a href="javascript:;" *hlMenuItem (click)="setPeriod('day')">Day</a></li>
+                            <li><a href="javascript:;" *hlMenuItem (click)="setPeriod('week')">Week</a></li>
+                            <li><a href="javascript:;" *hlMenuItem (click)="setPeriod('month')">Month</a></li>
+                            <li><a href="javascript:;" *hlMenuItem (click)="setPeriod('monthToDate')">Month To Date</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-top-tiles [companyStock]="companyStock" [selectedPeriod]="selectedPeriod" [loadFlags]="loadFlags"
+    *ngIf="companyStock != null"></app-top-tiles>
+<div class="mt-2" *ngIf="!isLoading && dashDataSet2 != null">
+    <div class="mb-2 grid grid-cols-2 gap-6">
+        <app-cashpayment-card [dashDataSet2]="dashDataSet2" [selectedBranchDetails]="selectedBranchDetails"
+            [selectedCompany]="selectedCompanyId" [source]="0" [loadFlags]="loadFlags">
+        </app-cashpayment-card>
+        <app-salesdraft-card [dashDataSet2]="dashDataSet2" [selectedBranchDetails]="selectedBranchDetails"
+            [selectedCompany]="selectedCompanyId" [source]="0" [loadFlags]="loadFlags"></app-salesdraft-card>
+    </div>
+</div>
+<div *ngIf="totalCashPendingFlag"
+    class="glow-animate mb-2 mt-2 flex items-center justify-center rounded p-3.5 text-white"
+    style="background: linear-gradient(135deg, rgb(223, 83, 28) 0%, rgb(241, 206, 87) 100%)">
+    <span class="ltr:pr-2 rtl:pl-2">
+        <strong class="ltr:mr-1 rtl:ml-1">Warning!</strong>
+        Cash receipt payment pending for the branch exceeds the allowed limit. Invoicing will be disabled soon.
+    </span>
+</div>
+<ng-container *ngIf="companyStock != null">
+    <app-branch-incentive [companyList]="companyList"></app-branch-incentive>
+</ng-container>
+<!-- <div class="mb-6 mt-2 grid gap-6 xl:grid-cols-2" *ngIf="!isLoading && companyStock != null">
+    <app-sales-graph [companyStock]="companyStock" [store]="store" [selectedPeriod]="selectedPeriod"
+        *ngIf="dashDataSet1 != null" [salesData]="dashDataSet1.monthlySales"
+        [selectedBranchDetails]="selectedBranchDetails"></app-sales-graph>
+    <app-salesman-card [companyStock]="companyStock" [store]="store" [selectedBranchDetails]="selectedBranchDetails"
+        [dashDataSet1]="dashDataSet1"></app-salesman-card>
+    <app-top-customers [companyStock]="companyStock" [dashDataSet1]="dashDataSet1"
+        [selectedBranchDetails]="selectedBranchDetails" *ngIf="dashDataSet1 != null"></app-top-customers>
+</div> -->

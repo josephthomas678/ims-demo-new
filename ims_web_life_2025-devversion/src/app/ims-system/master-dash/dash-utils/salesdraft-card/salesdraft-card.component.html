@@ -1,0 +1,77 @@
+<div class="panel h-full border border-warning" style="cursor: pointer" (click)="viewPendingInvoices()">
+    <div class="flex items-center justify-between">
+        <a href="javascript:;" class="flex font-semibold">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-warning text-white ltr:mr-4 rtl:ml-4">
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    *ngIf="!loadFlags.pendingCollection"
+                    [ngClass]="dashDataSet2.totalDraftOrdersCount > 0 ? 'shake-icon' : ''"
+                >
+                    <path d="M10 7L2 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <path d="M8 12H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <path d="M10 17H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <circle cx="17" cy="12" r="5" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M17 10V11.8462L18 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div>
+                <h6>Sales Order In Draft</h6>
+                <p class="mt-1 text-xs text-white-dark">In draft for more than 1 day</p>
+            </div>
+        </a>
+        <div hlMenu class="dropdown text-xl font-semibold" *ngIf="!loadFlags.pendingCollection">{{ dashDataSet2.totalDraftOrdersCount }}</div>
+        <div  class=" text-xl" *ngIf="loadFlags.pendingCollection">
+            <span class="inline-block h-8 w-8 animate-spin rounded-full border-2 border-white border-l-primary align-middle"></span>
+        </div>
+    </div>
+</div>
+<modal
+    #draftItems
+    class="modal-top animate animate-slide-in-down extra-large-modal call-view"
+    [closeOnOutsideClick]="false"
+    style="max-inline-size: 190vw; background-color: rgb(240, 241, 247)"
+>
+    <ng-template #modalHeader>
+        <div class="flex !font-medium">
+            <div class="ml-2 mr-2 h-6 w-6 overflow-hidden" style="cursor: pointer">
+                <img src="/assets/images/wallet.png" alt="image" class="h-full w-full object-cover" />
+            </div>
+            Sale Orders In Draft
+        </div>
+        <hr />
+    </ng-template>
+    <ng-template #modalBody>
+        <div *ngIf="itemsLoad">
+            <div class="skeleton-loader" *ngFor="let item of [1, 2, 3, 4]"></div>
+        </div>
+        <div class="table-responsive table-container table-wrapper" *ngIf="!itemsLoad">
+            <table class="table-striped">
+                <thead>
+                    <tr>
+                        <th>Order No.</th>
+                        <th>Customer Name</th>
+                        <th>Created By</th>
+                        <th>Pending days</th>
+                        <th>Created On</th>
+                        <th style="text-align: right !important;">Order Total</th>
+                    </tr>
+                </thead>
+                <tbody class="scrollable-tbody">
+                    <tr *ngFor="let transactions of draftSales">
+                        <td class="text-primary">{{ transactions.salesorderNumber }}</td>
+                        <td *ngIf="transactions.salesorderCustomer?.customerType!=2">{{ transactions.salesorderCustomer.customerCompanyName | titlecase }}</td>
+                        <td *ngIf="transactions.salesorderCustomer?.customerType==2">{{ transactions.salesorderCustomer.customerContactName | titlecase }}</td>
+                        <td>{{ transactions.salescreatedBy.userName | titlecase }}</td>
+                        <td>{{ transactions.salesorderCreatedOn | date : 'dd-MM-yyyy' }}</td>
+                        <td>{{ transactions.salesorderCreatedOn | dateDifference }} day(s) ago</td>
+                        <td style="text-align: right !important;">{{ transactions.salesorderTotal | number : '1.2-2' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+</modal>

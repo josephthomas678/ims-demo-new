@@ -1,0 +1,446 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/admin-approvals/admin-approvals-list/0']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Admin Approval</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/admin-approvals/sales-return-approval']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Sales Order Return Approval</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <div class="mb-1 flex items-center justify-between">
+        <h5 class="text-lg font-semibold dark:text-white-light">Sales Order Return Approval</h5>
+    </div>
+    <form [formGroup]="salesReturnApprovalForm" ngNativeValidate>
+        <div class="mt-2 grid grid-cols-1 justify-between gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+            <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                <div class="flex items-center justify-between">
+                    <div class="text-md"><b>Bill To</b></div>
+                    <button type="button" ngxTippy="Edit" class="ml-4">
+                    </button>
+                </div>
+                <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Customer</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                            <b>{{salesReturnApprovalForm.value.customerName |titlecase }}</b> </label>
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Contact Number</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                                salesReturnApprovalForm.value.contactNumber
+                                }}</b></label>
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Email</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                                salesReturnApprovalForm.value.customerContactEmail }}</b></label>
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Shipping Address</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                                salesReturnApprovalForm.value.customerAddress |titlecase}}</b></label>
+                    </div>
+                </div>
+            </div>
+            <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                <div class="flex items-center justify-between">
+                    <div class="text-md">
+                        <b>Billing Details</b>
+                    </div>
+                    <button type="button" ngxTippy="Edit" class="ml-4">
+                        <!-- <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M6 8.10747C6 4.73441 8.68629 2 12 2C15.3137 2 18 4.73441 18 8.10747C18 11.4541 16.085 15.3593 13.0972 16.7558C12.4007 17.0814 11.5993 17.0814 10.9028 16.7558C7.91499 15.3593 6 11.4541 6 8.10747ZM12 10C13.1046 10 14 9.10457 14 8C14 6.89543 13.1046 6 12 6C10.8954 6 10 6.89543 10 8C10 9.10457 10.8954 10 12 10Z"
+                                fill="currentColor" />
+                            <path opacity="0.5" fill-rule="evenodd" clip-rule="evenodd"
+                                d="M3.62731 14.5343C3.88455 14.8589 3.82989 15.3306 3.50523 15.5879C2.93157 16.0424 2.75 16.443 2.75 16.75C2.75 16.993 2.86028 17.2881 3.19064 17.6296C3.52438 17.9747 4.04582 18.3252 4.75556 18.6471C6.00981 19.2159 7.74351 19.6466 9.75 19.8343V19.375C9.75 19.0807 9.9221 18.8137 10.1901 18.6921C10.4581 18.5705 10.7724 18.6168 10.9939 18.8106L12.4939 20.1231C12.6566 20.2655 12.75 20.4713 12.75 20.6875C12.75 20.9038 12.6566 21.1095 12.4939 21.252L10.9939 22.5645C10.7724 22.7582 10.4581 22.8046 10.1901 22.683C9.9221 22.5614 9.75 22.2943 9.75 22V21.3404C7.56512 21.1487 5.60927 20.6814 4.13599 20.0132C3.32214 19.644 2.62069 19.198 2.11244 18.6725C1.60081 18.1435 1.25 17.494 1.25 16.75C1.25 15.7998 1.81667 15.012 2.5737 14.4122C2.89836 14.1549 3.37008 14.2096 3.62731 14.5343ZM20.3727 14.5343C20.6299 14.2096 21.1016 14.1549 21.4263 14.4122C22.1833 15.012 22.75 15.7998 22.75 16.75C22.75 18.1281 21.5819 19.1606 20.2034 19.8514C18.7617 20.5738 16.791 21.0851 14.5756 21.3097C14.1635 21.3514 13.7956 21.0512 13.7538 20.6391C13.7121 20.227 14.0123 19.8591 14.4244 19.8173C16.522 19.6047 18.3014 19.1267 19.5314 18.5103C20.8246 17.8623 21.25 17.2067 21.25 16.75C21.25 16.443 21.0684 16.0424 20.4948 15.5879C20.1701 15.3306 20.1155 14.8589 20.3727 14.5343Z"
+                                fill="currentColor" />
+                        </svg> -->
+                    </button>
+                </div>
+                <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                    <div class="mt-1 flex items-center" *ngIf="salesReturnApprovalForm.value.customerType === 1">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">TRN Number</label>
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                                salesReturnApprovalForm.value.customerTaxNumber || ' ' }}</b>
+                        </label>
+                    </div>
+                    <!-- <div class="mt-1 flex items-center" *ngIf="selectedCustomer?.customerType === 2">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Type</label>
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>{{ "Non-Credit" }}</b>
+                        </label>
+                    </div> -->
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Type</label>
+                        :
+                        <label class="mb-0 inline-flex ltr:ml-1 rtl:mr-1">
+                            <input type="radio" name="salesorderType" class="peer form-radio" [value]="0"
+                                formControlName="salesorderType" />
+                            <span class="peer-checked:text-primary">Cash</span>
+                        </label>
+                        <label class="mb-0 inline-flex ltr:ml-2 rtl:mr-2">
+                            <input type="radio" name="salesorderType" class="peer form-radio" [value]="1"
+                                formControlName="salesorderType" />
+                            <span class="peer-checked:text-primary">Credit</span>
+                        </label>
+                    </div>
+                    <ng-container
+                        *ngIf="salesReturnApprovalForm.get('salesorderType')?.value=='1' && salesReturnApprovalForm.get('customerIscredit')?.value  == true">
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Limit</label>
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>
+                                    {{customerCreditLimit}}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Utilization</label>
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>
+                                    {{customerUtilizedCredit}}/{{customerCreditLimit}}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Available</label>
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>{{customerAvailableCredit}}</b>
+                            </label>
+                        </div>
+                    </ng-container>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Requested By</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                            <b>{{salesReturnApprovalForm.value.salescreatedByuser }}</b></label>
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Requested On</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                                salesReturnApprovalForm.get('salescreatedOn')?.value | date: 'dd-MMM-yyyy hh:mm a' |
+                                uppercase }}</b></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+        <div class="datatable" *ngIf="salesItems.length > 0">
+            <ng-datatable [rows]="salesItems" [columns]="salescols" [sortable]="true" [search]="search"
+                [pagination]="false">
+                <!-- <ng-template slot="quantity" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" placeholder="0.00" [(ngModel)]="row.quantity" [value]="row.quantity"
+                            name="quantity_{{index}}" class="form-input text-xs" [ngModelOptions]="{standalone: true}"
+                            step=".01" style="background: #F9F9F9;" readonly />
+                    </div>
+                </ng-template> -->
+                <!-- <ng-template slot="unitCost" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" placeholder="0.00" [(ngModel)]="row.unitCost" [value]="row.unitCost"
+                            name="unitCost_{{index}}" class="form-input text-xs" [ngModelOptions]="{standalone: true}"
+                            step=".01" style="background: #F9F9F9;" readonly />
+                    </div>
+                </ng-template> -->
+                <!-- <ng-template slot="subTotal" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" placeholder="0.00" class="form-input text-xs" [value]="row.subTotal"
+                            readonly style=" background: #F9F9F9; " />
+                    </div>
+                </ng-template>
+                <ng-template slot="TotalVat" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" placeholder="0.00" class="form-input text-xs" [(ngModel)]="row.TotalVat"
+                            [value]="row.TotalVat" name="TotalVat_{{index}}" [ngModelOptions]="{standalone: true}"
+                            readonly style=" background: #F9F9F9; " step=".01" />
+                    </div>
+                </ng-template>
+                <ng-template slot="NetAmount" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" placeholder="0.00" class="form-input text-xs" [(ngModel)]="row.NetAmount"
+                            [value]="row.NetAmount" readonly style=" background: #F9F9F9; "
+                            [ngModelOptions]="{standalone: true}" step=".01" />
+                    </div>
+                </ng-template>
+                <ng-template slot="salesItemReturnedQuantity" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" readonly style=" background: #F9F9F9; "
+                            [(ngModel)]="row.salesItemReturnedQuantity" [ngModelOptions]="{standalone: true}"
+                            [value]="row.salesItemReturnedQuantity" placeholder="0.00" class="form-input text-xs"
+                            step=".01" />
+                    </div>
+                </ng-template>
+                <ng-template slot="salesReturnItemQuantity" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" readonly style=" background: #F9F9F9; "
+                            [(ngModel)]="row.salesReturnItemQuantity" [ngModelOptions]="{standalone: true}"
+                            [value]="row.salesReturnItemQuantity" placeholder="0.00" class="form-input text-xs"
+                            step=".01" />
+                    </div>
+                </ng-template>
+                <ng-template slot="itemreturnAmount" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" readonly style=" background: #F9F9F9; " [(ngModel)]="row.itemreturnAmount"
+                            [ngModelOptions]="{standalone: true}" [value]="row.itemreturnAmount" placeholder="0.00"
+                            class="form-input text-xs" step=".01" />
+                    </div>
+                </ng-template>
+                <ng-template slot="itemreturnVat" let-row="data" let-index="index">
+                    <div class="text-start">
+                        <input type="number" readonly style=" background: #F9F9F9; " [(ngModel)]="row.itemreturnVat"
+                            [ngModelOptions]="{standalone: true}" [value]="row.itemreturnVat" placeholder="0.00"
+                            class="form-input text-xs" step=".01" />
+                    </div>
+                </ng-template> -->
+                <ng-template slot="action" let-row="data">
+                    <button ngxTippy="View" type="button" (click)="togglePurchasePreviousHistoryModal(row)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                </ng-template>
+            </ng-datatable>
+        </div>
+        <hr class="my-4 dark:border-[#191e3a]" />
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6">
+            <div class="md:col-span-2 xl:col-span-2">
+            </div>
+            <div class="md:col-span-2 xl:col-span-2">
+                <div class="pb-2">
+                </div>
+            </div>
+            <div class="md:col-span-2 xl:col-span-2 space-y-1 rounded-md bg-[#f4f4f4] p-2 pb-4 shadow dark:bg-white-dark/20"
+                style=" width:65%; justify-self: flex-end; text-align: end;">
+                <div class="flex items-center">
+                    <div class="flex-1">Total Amount:</div>
+                    <div class="w-[37%]">{{ salesReturnApprovalForm.get('salesReturnTotal')?.value || '0.00' }}</div>
+                </div>
+                <div class="flex items-center">
+                    <div class="flex-1">VAT ({{this.vat}}%):</div>
+                    <div class="w-[37%]">{{ salesReturnApprovalForm.get('salesReturnVAT')?.value || '0.00' }}</div>
+                </div>
+                <div class="flex items-center">
+                    <div class="flex-1"><b>NET Amount:</b></div>
+                    <div class="w-[37%]"><b>{{ salesReturnApprovalForm.get('salesReturnNetTotal')?.value || '0.00'
+                            }}</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end items-center mt-8">
+            <button type="button" (click)="onDiscard()" class="btn btn-outline-info btn-sm">DISCARD</button>
+            <button type="button"
+                *ngIf="this.salesReturnApprovalForm.value.salesReturnStatus=='1' || this.salesReturnApprovalForm.value.salesReturnStatus=='5'"
+                class="btn btn-danger btn-sm ltr:ml-4 rtl:mr-4" (click)="ApprovalReject()">REJECT</button>
+            <button type="submit"
+                *ngIf="this.salesReturnApprovalForm.value.salesReturnStatus=='1' || this.salesReturnApprovalForm.value.salesReturnStatus=='5'"
+                (click)="saveSalesOrderReturnApproval(1,null)"
+                class="btn btn-success  btn-sm ltr:ml-4 rtl:mr-4">APPROVE</button>
+        </div>
+    </form>
+</div>
+
+<!-- Previous History - Modal -->
+<modal #PreviousHistoryModal class="modal-top animate animate-slide-in-down extra-large-modal call-view"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">
+            Item History
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="mb-1">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2">
+                <a href="javascript:;"
+                    class="flex items-center rounded px-4 py-2 !outline-none transition duration-300 hover:bg-info hover:text-white"
+                    [ngClass]="{ '!bg-info text-white': tab.toLowerCase() === 'purchase'}"
+                    (click)="this.tab='purchase'">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M1.28869 2.76279C1.41968 2.36983 1.84442 2.15746 2.23737 2.28845L2.50229 2.37675C2.51549 2.38115 2.52864 2.38554 2.54176 2.38991C3.16813 2.59867 3.69746 2.7751 4.11369 2.96873C4.55613 3.17456 4.94002 3.42965 5.23112 3.83352C5.52221 4.2374 5.64282 4.68226 5.69817 5.16708C5.75025 5.62318 5.75023 6.18114 5.7502 6.84139L5.7502 9.49996C5.7502 10.9354 5.7518 11.9365 5.85335 12.6918C5.952 13.4256 6.13245 13.8142 6.40921 14.091C6.68598 14.3677 7.07455 14.5482 7.80832 14.6468C8.56367 14.7484 9.56479 14.75 11.0002 14.75H18.0002C18.4144 14.75 18.7502 15.0857 18.7502 15.5C18.7502 15.9142 18.4144 16.25 18.0002 16.25H10.9453C9.57774 16.25 8.47542 16.25 7.60845 16.1334C6.70834 16.0124 5.95047 15.7535 5.34855 15.1516C4.74664 14.5497 4.48774 13.7918 4.36673 12.8917C4.25017 12.0247 4.25018 10.9224 4.2502 9.55484L4.2502 6.883C4.2502 6.17 4.24907 5.69823 4.20785 5.33722C4.16883 4.99538 4.10068 4.83049 4.01426 4.71059C3.92784 4.59069 3.79296 4.47389 3.481 4.32877C3.15155 4.17551 2.70435 4.02524 2.02794 3.79978L1.76303 3.71147C1.37008 3.58049 1.15771 3.15575 1.28869 2.76279Z"
+                            fill="currentColor" />
+                        <path opacity="0.5"
+                            d="M5.74512 6C5.75008 6.25912 5.75008 6.53957 5.75007 6.8414L5.75006 9.5C5.75006 10.9354 5.75166 11.9365 5.85321 12.6919C5.86803 12.8021 5.8847 12.9046 5.90326 13H16.0221C16.9815 13 17.4612 13 17.8369 12.7523C18.2126 12.5045 18.4016 12.0636 18.7795 11.1818L19.2081 10.1818C20.0176 8.29294 20.4223 7.34853 19.9777 6.67426C19.5331 6 18.5056 6 16.4507 6H5.74512Z"
+                            fill="currentColor" />
+                        <path
+                            d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"
+                            fill="currentColor" />
+                        <path
+                            d="M18 19.5001C18 18.6716 17.3284 18.0001 16.5 18.0001C15.6716 18.0001 15 18.6716 15 19.5001C15 20.3285 15.6716 21.0001 16.5 21.0001C17.3284 21.0001 18 20.3285 18 19.5001Z"
+                            fill="currentColor" />
+                    </svg> &nbsp;
+                    Purchase History
+                </a>
+                <a href="javascript:;"
+                    class="flex items-center rounded px-4 py-2 !outline-none transition duration-300 hover:bg-info hover:text-white"
+                    [ngClass]="{ '!bg-info text-white': tab.toLowerCase() === 'sales' }" (click)="this.tab='sales'">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path opacity="0.5"
+                            d="M2.08368 2.7512C2.22106 2.36044 2.64921 2.15503 3.03998 2.29242L3.34138 2.39838C3.95791 2.61511 4.48154 2.79919 4.89363 3.00139C5.33426 3.21759 5.71211 3.48393 5.99629 3.89979C6.27827 4.31243 6.39468 4.76515 6.44841 5.26153C6.47247 5.48373 6.48515 5.72967 6.49184 6H17.1301C18.815 6 20.3318 6 20.7757 6.57708C21.2197 7.15417 21.0461 8.02369 20.699 9.76275L20.1992 12.1875C19.8841 13.7164 19.7266 14.4808 19.1748 14.9304C18.6231 15.38 17.8426 15.38 16.2816 15.38H10.9787C8.18979 15.38 6.79534 15.38 5.92894 14.4662C5.06254 13.5523 4.9993 12.5816 4.9993 9.64L4.9993 7.03832C4.9993 6.29837 4.99828 5.80316 4.95712 5.42295C4.91779 5.0596 4.84809 4.87818 4.75783 4.74609C4.66977 4.61723 4.5361 4.4968 4.23288 4.34802C3.91003 4.18961 3.47128 4.03406 2.80367 3.79934L2.54246 3.7075C2.1517 3.57012 1.94629 3.14197 2.08368 2.7512Z"
+                            fill="currentColor" />
+                        <path
+                            d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"
+                            fill="currentColor" />
+                        <path
+                            d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z"
+                            fill="currentColor" />
+                        <path
+                            d="M15.5421 9.51724C15.8278 9.2173 15.8162 8.74256 15.5163 8.4569C15.2163 8.17123 14.7416 8.18281 14.4559 8.48276L12.1419 10.9125L11.5421 10.2828C11.2565 9.98281 10.7817 9.97123 10.4818 10.2569C10.1818 10.5426 10.1703 11.0173 10.4559 11.3172L11.5988 12.5172C11.7403 12.6659 11.9366 12.75 12.1419 12.75C12.3471 12.75 12.5434 12.6659 12.685 12.5172L15.5421 9.51724Z"
+                            fill="currentColor" />
+                    </svg> &nbsp;
+                    Sales History
+                </a>
+            </div>
+            <div class="flex-1 pt-2 text-sm">
+                <div *ngIf="tab.toLowerCase() === 'purchase'">
+                    <h5 class="mb-2 text-lg font-semibold flex flex-wrap items-center">
+                        {{ partnumber | uppercase }} - {{ partName | uppercase }}
+                        {{ brandname | uppercase }} - {{ typename | uppercase }}</h5>
+                    <ng-container>
+                        <div class="datatable">
+                            <ng-datatable [rows]="purchaseHistoryList" [columns]="purchaseHistorycols" [sortable]="true"
+                                [isServerMode]="true" [page]="filteredParams.page" [pageSize]="filteredParams.size"
+                                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                                [search]="search" [totalRows]="totalRowsPO"
+                                skin="bh-table-compact bh-table-striped compact-table"
+                                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                                <ng-template slot="costsheetItems" let-row="data">
+                                    <label style="text-align: right">{{
+                                        row.costsheetItems[0].costsheetItemQuantity |
+                                        number : '1.2-2' }}</label>
+                                </ng-template>
+                                <ng-template slot="costsheetItemLandedCost" let-row="data">
+                                    <label style="text-align: right"> {{
+                                        row.costsheetItems[0].costsheetItemLandedCost |
+                                        number : '1.2-2' }}</label>
+                                </ng-template>
+                                <ng-template slot="itemMasterFob" let-row="data">
+                                    <label style="text-align: right">
+                                        {{
+                                        row.costsheetItems[0].costsheetItemUnitcost *
+                                        row.costsheetItems[0].costsheetItemQuantity | number : '1.2-2'
+                                        }}</label>
+                                </ng-template>
+                                <ng-template slot="salesquotationStatus" let-row="data">
+                                    <div class="mt-1">
+                                        <div class="flex flex-wrap gap-3">
+                                            <span class="badge"
+                                                [ngClass]="{'badge-outline-info': row.salesquotationStatus === 'CREATED', 'badge-outline-secondary': row.salesquotationStatus === 'INVOICED'}">
+                                                {{ row.salesquotationStatus }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </ng-datatable>
+                        </div>
+                        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6">
+                            <div class="md:col-span-2 xl:col-span-2">
+                            </div>
+                            <div class="md:col-span-2 xl:col-span-2">
+                            </div>
+                            <div class="mt-1 md:col-span-2 xl:col-span-2 w-100">
+                                <table class="table-striped" style="border-spacing: 0; border-collapse: collapse;">
+                                    <thead style="background: lightgrey;">
+                                        <tr>
+                                            <th style="padding: 4px; font-size: 14px;"></th>
+                                            <th style="padding: 4px; font-size: 14px;">Present Value</th>
+                                            <th style="padding: 4px; font-size: 14px;">New Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 4px; font-size: 14px;">Total Stock</td>
+                                            <td style="padding: 2px;">
+                                                <input type="text" placeholder="0.00" class="form-input w-24"
+                                                    [(ngModel)]="presentStock"
+                                                    style="background: lightgrey;height: 24px;padding: 2px;font-size: 13px;text-align: center;" />
+                                            </td>
+                                            <td style="padding: 2px;">
+                                                <input type="text" placeholder="0.00" class="form-input w-24"
+                                                    [(ngModel)]="newStock"
+                                                    style="background: #efffc6;height: 24px;padding: 2px;font-size: 13px;text-align: center;" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px; font-size: 14px;">Average Cost</td>
+                                            <td style="padding: 2px;">
+                                                <input type="text" placeholder="0.00" class="form-input w-24"
+                                                    [(ngModel)]="presentAvgcost"
+                                                    style="background: lightgrey;height: 24px;padding: 2px;font-size: 13px;text-align: center;" />
+                                            </td>
+                                            <td style="padding: 2px;">
+                                                <input type="text" [(ngModel)]="newAvgcost" placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    style="background: #efffc6;height: 24px;padding: 2px;font-size: 13px;text-align: center;" />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px; font-size: 14px;">RSP</td>
+                                            <td style="padding: 2px;">
+                                                <input type="text" [(ngModel)]="presentRSP" placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    style="background: lightgrey;height: 24px;padding: 2px;font-size: 13px;text-align: center;" />
+                                            </td>
+                                            <td style="padding: 2px;">
+                                                <input type="text" [(ngModel)]="newRSP" placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    style="background: #efffc6;;height: 24px;padding: 2px;font-size: 13px;text-align: center;" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+                <div *ngIf="tab.toLowerCase() === 'sales'">
+                    <ng-container>
+                        <h5 class="mb-2 text-lg font-semibold flex flex-wrap items-center">
+                            {{ partnumber | uppercase }} - {{ partName | uppercase }}
+                            {{ brandname | uppercase }} - {{ typename | uppercase }}</h5>
+                        <div class="datatable">
+                            <ng-datatable [rows]="salesHistoryList" [columns]="salesHistorycols" [sortable]="true"
+                                [isServerMode]="true" [page]="filteredParams.page" [pageSize]="filteredParams.size"
+                                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                                [search]="search" [totalRows]="totalRowsSO"
+                                skin="bh-table-compact bh-table-striped compact-table"
+                                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                                <ng-template slot="salesquotationStatus" let-row="data">
+                                    <div class="mt-1">
+                                        <div class="flex flex-wrap gap-3">
+                                            <span class="badge"
+                                                [ngClass]="{'badge-outline-info': row.salesquotationStatus === 'CREATED', 'badge-outline-secondary': row.salesquotationStatus === 'INVOICED'}">
+                                                {{ row.salesquotationStatus }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </ng-datatable>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+        <div class="mt-8 flex items-center justify-end">
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                (click)="PreviousHistoryModal.close()">CLOSE</button>
+        </div>
+    </ng-template>
+</modal>

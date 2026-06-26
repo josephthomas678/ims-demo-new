@@ -1,0 +1,166 @@
+.table-container {
+    max-height: 500px;      /* adjust as needed */
+    overflow-y: auto;
+    position: relative;
+}
+.table-container table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #ffffff;   /* important to avoid transparency */
+}
+
+/* First header row */
+.table-container table thead tr:first-child th {
+    top: 0;
+    z-index: 11;
+}
+
+/* Second header row */
+.table-container table thead tr:nth-child(2) th {
+    top: 48px; /* height of first header row */
+    z-index: 10;
+}
+
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th, td {
+    padding: 6px 8px;
+    vertical-align: middle;
+    word-wrap: break-word;
+}
+
+.table-container {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: calc(100vh - 220px); /* adjust based on header/footer height */
+    padding-bottom: 20px; /* prevents footer overlap */
+}
+body {
+    padding-bottom: 60px; /* same as footer height */
+}
+
+.part-number-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;   /* keeps table stable */
+}
+
+.class-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.part-number-text {
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  font-weight: 500;
+  color: #1a73e8;
+}
+
+
+
+.part-info {
+  max-width: 350px;
+  white-space: normal;
+  word-break: break-word;
+}
+.class-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+
+
+.class-card {
+  background: white;
+  border-radius: 10px;
+  padding: 14px 18px;
+  width: 100%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: 0.2s;
+  border-left: 5px solid transparent;
+}
+
+.class-card:hover {
+  transform: translateY(-2px);
+}
+
+.class-card.active {
+  border-left-color: #1a73e8;
+  background: #f4f8ff;
+}
+
+.class-card .title {
+  font-size: 13px;
+  color: #666;
+}
+
+.class-card .count {
+  font-size: 22px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.class-card .value {
+  font-size: 12px;
+  color: #888;
+}
+
+.class-card {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px;
+  background: #fff;
+}
+
+/* hover effect */
+.class-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+/* selected card */
+.class-card.active {
+  border: 2px solid #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  background: #f8fbff;
+}
+
+/* optional stronger colors per class */
+.class-card.green.active   { border-color: #16a34a; }
+.class-card.yellow.active  { border-color: #ca8a04; }
+.class-card.orange.active  { border-color: #ea580c; }
+.class-card.red.active     { border-color: #dc2626; }
+.class-card.green  { border-left:5px solid #2ecc71; }
+.class-card.yellow { border-left:5px solid #f1c40f; }
+.class-card.orange { border-left:5px solid #e67e22; }
+.class-card.red    { border-left:5px solid #e74c3c; }
+
+.class-card .qty {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.class-card .value {
+  font-weight: 600;
+}

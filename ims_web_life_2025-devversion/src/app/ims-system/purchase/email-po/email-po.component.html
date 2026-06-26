@@ -1,0 +1,165 @@
+<form [formGroup]="emailForm">
+    <div class="panel">
+        <div class="grid grid-cols-1 md:grid-cols-6 xl:grid-cols-6 gap-1 mb-2">
+            <div class="md:col-span-3 xl:col-span-3 ml-1">
+                <div class="flex items-center">
+                    <label class="w-40 mb-0">To Email:<span style="color: red">*</span></label>
+                    <ng-select [items]="vendorContactList" class="custom-multiselect w-full ml-3"
+                        [closeOnSelect]="false" [multiple]="true" bindLabel="supplierContactName"
+                        bindValue="supplierContactEmail" placeholder="Please select contact person"
+                        formControlName="emailVendorContacts" [hideSelected]="true">
+                        <ng-template ng-option-tmp let-item="item">
+                            {{ item.supplierContactName | titlecase }} ({{ item.supplierContactEmail }})
+                        </ng-template>
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && emailForm.controls['emailVendorContacts'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="isSubmitForm && emailForm.controls['emailVendorContacts'].errors['required']">
+                        Choose vendor email
+                    </p>
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="isSubmitForm && emailForm.controls['emailVendorContacts'].errors['email']">
+                        Please enter valid email id
+                    </p>
+                </ng-container>
+                <hr class="my-2 dark:border-[#191e3a]" />
+                <div class="flex items-center mt-2">
+                    <label class="w-40 mb-0">Email Template:<span style="color: red">*</span></label>
+                    <ng-select [items]="templateList" class="custom-multiselect w-full ml-3" [closeOnSelect]="false"
+                        [multiple]="false" bindLabel="emailTempTitle" bindValue="emailTempTitle"
+                        placeholder="Please select email template" formControlName="emailTemplate"
+                        (change)="onTemplateChange($event)">
+                    </ng-select>
+                </div>
+                <ng-container *ngIf="isSubmitForm && emailForm.controls['emailTemplate'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Choose email template</p>
+                </ng-container>
+                <div class="flex items-center mt-2">
+                    <label class="w-40 mb-0">From Name:<span style="color: red">*</span></label>
+                    <input type="text" placeholder="" class="form-input ml-3" formControlName="emailFromName" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && emailForm.controls['emailFromName'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Name is required</p>
+                </ng-container>
+                <div class="flex items-center mt-2">
+                    <label class="w-40 mb-0">From Email:<span style="color: red">*</span></label>
+                    <input type="email" placeholder="" class="form-input ml-3" formControlName="emailFrommail" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && emailForm.controls['emailFrommail'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="isSubmitForm && emailForm.controls['emailFrommail'].errors['required']">
+                        Email is required
+                    </p>
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="isSubmitForm && emailForm.controls['emailFrommail'].errors['email']">
+                        Please enter valid email id
+                    </p>
+                </ng-container>
+                <div class="flex items-center mt-2">
+                    <label class="w-40 mb-0">CC:</label>
+                    <input type="email" placeholder="" class="form-input ml-3" formControlName="emailCC" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && emailForm.controls['emailCC'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="isSubmitForm && emailForm.controls['emailCC'].errors['email']">
+                        Please enter valid email id
+                    </p>
+                </ng-container>
+                <!-- <div class="flex items-center mt-2">
+                    <label class="w-40 mb-0">BCC:</label>
+                    <input type="email" placeholder="" class="form-input ml-3" formControlName="emailBCC" />
+                </div> -->
+                <div class="flex items-center mt-2">
+                    <label class="w-40 mb-0">Subject:<span style="color: red">*</span></label>
+                    <input type="email" placeholder="" class="form-input ml-3" formControlName="emailSubject"
+                        style="text-transform: capitalize;" />
+                </div>
+                <ng-container *ngIf="isSubmitForm && emailForm.controls['emailSubject'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Subject is required</p>
+                </ng-container>
+                <div class="flex items-center mt-2 ml-2">
+                    <label class="w-40 mb-0">Body:<span style="color: red">*</span></label>
+                    <quill-editor #quillEditorObj [modules]="editorOptions" placeholder="" class="w-full"
+                        formControlName="emailBody"></quill-editor>
+                </div>
+                <ng-container *ngIf="isSubmitForm && emailForm.controls['emailBody'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Body is required</p>
+                </ng-container>
+                <div class="flex flex-col mt-2" style=" width: 79%; margin-left: 21%; ">
+                    <label class="w-40 mb-0"></label>
+                    <div class="ml-2 space-y-2 font-semibold">
+                        <div class="rounded border border-[#d3d3d3] dark:border-[#1b2e4b]">
+                            <button type="button"
+                                class="flex w-full items-center p-4 text-white-dark dark:bg-[#1b2e4b]">
+                                Preview
+                                <div class="ltr:ml-auto rtl:mr-auto">
+                                </div>
+                            </button>
+                            <div class="accordion-content">
+                                <div
+                                    class="space-y-2 border-t border-[#d3d3d3] p-4 text-[13px] text-black dark:border-[#1b2e4b]">
+                                    <div [innerHTML]="emailForm.get('emailBody')?.value"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="md:col-span-3 xl:col-span-3 ml-4">
+                <div
+                    class="relative w-full rounded-md border border-gray-500/20 p-4 pt-4 shadow-[rgb(31_45_61_/_10%)_0px_2px_10px_1px] dark:shadow-[0_2px_11px_0_rgb(6_8_24_/_39%)]">
+                    <div class="mb-4 flex items-center">
+                        <h5 class="text-lg font-bold text-dark dark:text-white-light ltr:ml-4 rtl:mr-4">Print
+                            Settings</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                            <input type="checkbox" formControlName="isItemNameAllowed"
+                                class="form-checkbox mr-2 text-info"
+                                (change)="toggleCheckbox('isItemNameAllowed', $event)" />
+                            <b>{{ "Item Name Allowed" }}</b>
+                        </div>
+                        <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                            <input type="checkbox" formControlName="isBrandAllowed" class="form-checkbox mr-2 text-info"
+                                (change)="toggleCheckbox('isBrandAllowed', $event)" />
+                            <b>{{ "Brand Allowed" }}</b>
+                        </div>
+                        <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                            <input type="checkbox" formControlName="isItemTypeAllowed"
+                                class="form-checkbox mr-2 text-info"
+                                (change)="toggleCheckbox('isItemTypeAllowed', $event)" />
+                            <b>{{ "Type Allowed" }}</b>
+                        </div>
+                        <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                            <input type="checkbox" formControlName="isPriceAllowed" class="form-checkbox mr-2 text-info"
+                                (change)="toggleCheckbox('isPriceFlag', $event)" />
+                            <b>{{ "Price Allowed" }}</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="md:col-span-3 xl:col-span-3 flex justify-end items-center mt-2">
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="discardEmail()">DISCARD</button>
+            <button type="submit" class="btn btn-outline-primary btn-sm ml-4" (click)="sendEmail()"
+                [disabled]="isSendMail">
+                <ng-container *ngIf="isSendMail">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </ng-container>
+                &nbsp; SEND MAIL
+            </button>
+        </div>
+    </div>
+</form>

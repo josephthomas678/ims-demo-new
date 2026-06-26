@@ -1,0 +1,534 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/purchase-data']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Purchase</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/purchase-data']" class="text-primary">Purchase Summary</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1">
+    <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Purchase Summary</h5>
+        <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto">
+            <div class="flex items-center gap-3">
+                <span class="text-sm" style="padding-bottom: 2%; font-weight: bold">Vendor View</span>
+                <label class="relative h-6 w-12">
+                    <input
+                        type="checkbox"
+                        [checked]="!vendorView"
+                        class="custom_switch peer absolute z-10 h-full w-full cursor-pointer opacity-0"
+                        id="custom_switch_checkbox2"
+                        (change)="onViewToggle($event)"
+                    />
+                    <span
+                        for="custom_switch_checkbox2"
+                        class="outline_checkbox bg-icon block h-full rounded-full border-2 border-[#ebedf2] before:absolute before:bottom-1 before:left-1 before:h-4 before:w-4 before:rounded-full before:bg-[#ebedf2] before:bg-[url('../images/close.svg')] before:bg-center before:bg-no-repeat before:transition-all before:duration-300 peer-checked:border-primary peer-checked:before:left-7 peer-checked:before:bg-primary peer-checked:before:bg-[url('../images/checked.svg')] dark:border-white-dark dark:before:bg-white-dark"
+                    >
+                    </span>
+                </label>
+                <span class="text-sm" style="padding-bottom: 2%; font-weight: bold">User View</span>
+            </div>
+        </div>
+    </div>
+    <div class="mb-1 flex flex-col md:flex-row md:items-center">
+        <div class="flex w-full items-center gap-2 ltr:ml-auto rtl:mr-auto">
+            <div class="flex-1">
+                <ng-select
+                    class="custom-multiselect-small w-full"
+                    placeholder="Select Branch"
+                    [(ngModel)]="filteredPOSummaryListParams.branchId"
+                    [clearable]="false"
+                    *ngIf="userRoleLevel != 5"
+                >
+                    <ng-option value="" disabled>Select Branch</ng-option>
+                    <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                        {{ branch.branchName | titlecase }}
+                    </ng-option>
+                </ng-select>
+            </div>
+            <form [formGroup]="POSummaryCalendarform" class="flex-1">
+                <ng2-flatpickr
+                    [config]="POSummaryCalendar"
+                    (change)="DateFilter($event)"
+                    formControlName="date3"
+                    addClass="form-input w-full small-date"
+                ></ng2-flatpickr>
+            </form>
+            <div class="flex-1">
+                <ng-select
+                    class="custom-multiselect-small w-full"
+                    placeholder="SELECT USER"
+                    [(ngModel)]="filteredPOSummaryListParams.salesManId"
+                    style="text-transform: capitalize"
+                    [clearable]="true"
+                >
+                    <ng-option value="" disabled>Select User</ng-option>
+                    <ng-template [ngIf]="salesmanList.length === 0">
+                        <ng-option disabled><strong class="text-xs text-dark">No user is added</strong></ng-option>
+                    </ng-template>
+                    <ng-option *ngFor="let salesman of salesmanList" [value]="salesman.userId">
+                        {{ salesman.userName | titlecase }}
+                    </ng-option>
+                </ng-select>
+            </div>
+            <div class="flex-1">
+                <ng-select class="custom-multiselect-small w-full" [(ngModel)]="filteredPOSummaryListParams.purchaseType" [clearable]="true">
+                    <ng-option [value]="1">Purchase & Return Invoices</ng-option>
+                    <ng-option [value]="2">Purchase Invoices</ng-option>
+                    <ng-option [value]="3">Purchase Return Invoices</ng-option>
+                </ng-select>
+            </div>
+            <div class="flex-1">
+                <ng-select
+                    class="custom-multiselect-small w-full"
+                    placeholder="SELECT APPROVAL STATUS"
+                    [(ngModel)]="filteredPOSummaryListParams.transactionType"
+                    [clearable]="false"
+                >
+                    <ng-option [value]="2">All Transaction Type</ng-option>
+                    <ng-option [value]="1">Credit Transaction</ng-option>
+                    <ng-option [value]="0">Cash Transaction</ng-option>
+                </ng-select>
+            </div>
+            <div class="flex-1">
+                <ng-select
+                    class="custom-multiselect-small w-full"
+                    [(ngModel)]="filteredPOSummaryListParams.supplierId"
+                    (change)="onVendorChange($event)"
+                    placeholder="Select Vendor"
+                >
+                    <ng-option *ngIf="!supplierList || supplierList.length === 0" value="" disabled>Select Vendor</ng-option>
+                    <ng-option *ngFor="let supplier of supplierList" [value]="supplier.supplierId">
+                        <strong>{{ supplier.supplierCompanyName | titlecase }}</strong> -
+                        <span class="text-gray-500">{{ supplier.supplierCountryCode }}{{ supplier.supplierContactNumber }}</span>
+                    </ng-option>
+                </ng-select>
+            </div>
+            <button type="button" ngxTippy="Search" class="btn btn-outline-info btn-sm" (click)="searchPOSummaryList(true)" [disabled]="isLoading">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        opacity="0.5"
+                        d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                        fill="currentColor"
+                    />
+                    <path
+                        d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                        fill="currentColor"
+                    />
+                </svg>
+            </button>
+        </div>
+    </div>
+    <hr class="my-2" />
+    <div *ngIf="isLoading" class="fixed inset-0 z-50 flex items-center justify-center bg-white bg-opacity-50">
+        <span class="h-12 w-12 animate-spin rounded-full border-4 border-success border-l-transparent"> </span>
+    </div>
+    <div *ngIf="!isLoading">
+        <div class="mb-5 flex flex-wrap items-center justify-center gap-1">
+            <div
+                class="w-full max-w-[22rem] rounded border border-[#e0e6ed] bg-white shadow-[4px_6px_10px_-3px_#bfc9d4] dark:border-[#1b2e4b] dark:bg-[#191e3a] dark:shadow-none">
+                <div class="px-4 py-4">
+                    <div class="flex items-center font-semibold">
+                        <div
+                            class="flex h-9 w-9 items-center justify-center rounded-lg bg-success-light text-success dark:bg-success dark:text-success-light ltr:mr-2 rtl:ml-2.5">
+                            <icon-shopping-cart />
+                        </div>
+                        <div>
+                            <div class="text-[#515365] dark:text-white-dark">Total Purchase Amount</div>
+                            <span class="text-lg font-semibold dark:text-white-light">{{ purchaseTotalNetamt | number :
+                                '1.2-2' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="w-full max-w-[22rem] rounded border border-[#e0e6ed] bg-white shadow-[4px_6px_10px_-3px_#bfc9d4] dark:border-[#1b2e4b] dark:bg-[#191e3a] dark:shadow-none">
+                <div class="px-4 py-4">
+                    <div class="flex items-center font-semibold">
+                        <div
+                            class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-light text-primary dark:bg-primary dark:text-primary-light ltr:mr-2 rtl:ml-2.5">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M14 20.5V4.25C14 3.52169 13.9984 3.05091 13.9518 2.70403C13.908 2.37872 13.8374 2.27676 13.7803 2.21967C13.7232 2.16258 13.6213 2.09197 13.296 2.04823C12.9491 2.00159 12.4783 2 11.75 2C11.0217 2 10.5509 2.00159 10.204 2.04823C9.87872 2.09197 9.77676 2.16258 9.71967 2.21967C9.66258 2.27676 9.59197 2.37872 9.54823 2.70403C9.50159 3.05091 9.5 3.52169 9.5 4.25V20.5H14Z"
+                                    fill="currentColor" />
+                                <path opacity="0.7"
+                                    d="M8 8.75C8 8.33579 7.66421 8 7.25 8H4.25C3.83579 8 3.5 8.33579 3.5 8.75V20.5H8V8.75Z"
+                                    fill="currentColor" />
+                                <path opacity="0.7"
+                                    d="M20 13.75C20 13.3358 19.6642 13 19.25 13H16.25C15.8358 13 15.5 13.3358 15.5 13.75V20.5H20V13.75Z"
+                                    fill="currentColor" />
+                                <path opacity="0.5"
+                                    d="M1.75 20.5C1.33579 20.5 1 20.8358 1 21.25C1 21.6642 1.33579 22 1.75 22H21.75C22.1642 22 22.5 21.6642 22.5 21.25C22.5 20.8358 22.1642 20.5 21.75 20.5H21.5H20H15.5H14H9.5H8H3.5H2H1.75Z"
+                                    fill="currentColor" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[#515365] dark:text-white-dark">Total Purchase</div>
+                            <span class="text-lg font-semibold dark:text-white-light">{{ purchaseTotalamt | number : '1.2-2'
+                                }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="w-full max-w-[22rem] rounded border border-[#e0e6ed] bg-white shadow-[4px_6px_10px_-3px_#bfc9d4] dark:border-[#1b2e4b] dark:bg-[#191e3a] dark:shadow-none">
+                <div class="px-4 py-4">
+                    <div class="flex items-center font-semibold">
+                        <div
+                            class="flex h-9 w-9 items-center justify-center rounded-lg bg-warning-light text-warning dark:bg-warning dark:text-warning-light ltr:mr-2 rtl:ml-2.5">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path opacity="0.5"
+                                    d="M9.59236 3.20031C9.34886 3.40782 9.2271 3.51158 9.09706 3.59874C8.79896 3.79854 8.46417 3.93721 8.1121 4.00672C7.95851 4.03705 7.79903 4.04977 7.48008 4.07522L7.48007 4.07523C6.67869 4.13918 6.278 4.17115 5.94371 4.28923C5.17051 4.56233 4.56233 5.17051 4.28923 5.94371C4.17115 6.278 4.13918 6.67869 4.07523 7.48007L4.07522 7.48008C4.04977 7.79903 4.03705 7.95851 4.00672 8.1121C3.93721 8.46417 3.79854 8.79896 3.59874 9.09706C3.51158 9.2271 3.40781 9.34887 3.20028 9.59239L3.20027 9.5924C2.67883 10.2043 2.4181 10.5102 2.26522 10.8301C1.91159 11.57 1.91159 12.43 2.26522 13.1699C2.41811 13.4898 2.67883 13.7957 3.20027 14.4076L3.20031 14.4076C3.4078 14.6511 3.51159 14.7729 3.59874 14.9029C3.79854 15.201 3.93721 15.5358 4.00672 15.8879C4.03705 16.0415 4.04977 16.201 4.07522 16.5199L4.07523 16.5199C4.13918 17.3213 4.17115 17.722 4.28923 18.0563C4.56233 18.8295 5.17051 19.4377 5.94371 19.7108C6.27799 19.8288 6.67867 19.8608 7.48 19.9248L7.48008 19.9248C7.79903 19.9502 7.95851 19.963 8.1121 19.9933C8.46417 20.0628 8.79896 20.2015 9.09706 20.4013C9.22711 20.4884 9.34887 20.5922 9.5924 20.7997C10.2043 21.3212 10.5102 21.5819 10.8301 21.7348C11.57 22.0884 12.43 22.0884 13.1699 21.7348C13.4898 21.5819 13.7957 21.3212 14.4076 20.7997C14.6511 20.5922 14.7729 20.4884 14.9029 20.4013C15.201 20.2015 15.5358 20.0628 15.8879 19.9933C16.0415 19.963 16.201 19.9502 16.5199 19.9248L16.52 19.9248C17.3213 19.8608 17.722 19.8288 18.0563 19.7108C18.8295 19.4377 19.4377 18.8295 19.7108 18.0563C19.8288 17.722 19.8608 17.3213 19.9248 16.52L19.9248 16.5199C19.9502 16.201 19.963 16.0415 19.9933 15.8879C20.0628 15.5358 20.2015 15.201 20.4013 14.9029C20.4884 14.7729 20.5922 14.6511 20.7997 14.4076C21.3212 13.7957 21.5819 13.4898 21.7348 13.1699C22.0884 12.43 22.0884 11.57 21.7348 10.8301C21.5819 10.5102 21.3212 10.2043 20.7997 9.5924C20.5922 9.34887 20.4884 9.22711 20.4013 9.09706C20.2015 8.79896 20.0628 8.46417 19.9933 8.1121C19.963 7.95851 19.9502 7.79903 19.9248 7.48008L19.9248 7.48C19.8608 6.67867 19.8288 6.27799 19.7108 5.94371C19.4377 5.17051 18.8295 4.56233 18.0563 4.28923C17.722 4.17115 17.3213 4.13918 16.5199 4.07523L16.5199 4.07522C16.201 4.04977 16.0415 4.03705 15.8879 4.00672C15.5358 3.93721 15.201 3.79854 14.9029 3.59874C14.7729 3.51158 14.6511 3.40781 14.4076 3.20027C13.7957 2.67883 13.4898 2.41811 13.1699 2.26522C12.43 1.91159 11.57 1.91159 10.8301 2.26522C10.5102 2.4181 10.2043 2.67883 9.5924 3.20027L9.59236 3.20031Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M15.8309 8.17001C16.1487 8.48785 16.1487 9.00315 15.8309 9.32099L9.32001 15.8319C9.00218 16.1497 8.48687 16.1497 8.16904 15.8319C7.85121 15.514 7.85121 14.9987 8.16904 14.6809L14.6799 8.17001C14.9978 7.85218 15.5131 7.85218 15.8309 8.17001Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M15.798 14.7138C15.798 15.3131 15.3121 15.799 14.7128 15.799C14.1135 15.799 13.6277 15.3131 13.6277 14.7138C13.6277 14.1145 14.1135 13.6287 14.7128 13.6287C15.3121 13.6287 15.798 14.1145 15.798 14.7138Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M9.2871 10.3732C9.88641 10.3732 10.3722 9.88738 10.3722 9.28807C10.3722 8.68876 9.88641 8.20293 9.2871 8.20293C8.68779 8.20293 8.20195 8.68876 8.20195 9.28807C8.20195 9.88738 8.68779 10.3732 9.2871 10.3732Z"
+                                    fill="currentColor" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[#515365] dark:text-white-dark">Total Return</div>
+                            <span class="text-lg font-semibold dark:text-white-light"><span
+                                    *ngIf="filteredPOSummaryListParams.purchaseType==3">-</span>{{ purchaseTotalReturn | number : '1.2-2' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mb-2 grid gap-6 xl:grid-cols-3 mt-2">
+            <div class="panel h-full xl:col-span-2">
+                <div class="mb-5 flex items-center justify-between dark:text-white-light" *ngIf="isUserView">
+                    <h5 class="text-lg font-semibold">Summary Chart</h5>
+                </div>
+                <div class="mb-5 flex items-center justify-between dark:text-white-light" *ngIf="!isUserView">
+                    <h5 class="text-lg font-semibold">Summary Chart (Top 10 Vendors)</h5>
+                </div>
+                <div class="relative overflow-hidden">
+                    <apx-chart [series]="uniqueVisitor.series" [chart]="uniqueVisitor.chart"
+                        [dataLabels]="uniqueVisitor.dataLabels" [stroke]="uniqueVisitor.stroke"
+                        [colors]="uniqueVisitor.colors" [plotOptions]="uniqueVisitor.plotOptions"
+                        [legend]="uniqueVisitor.legend" [grid]="uniqueVisitor.grid" [xaxis]="uniqueVisitor.xaxis"
+                        [yaxis]="uniqueVisitor.yaxis" [fill]="uniqueVisitor.fill" [tooltip]="uniqueVisitor.tooltip"
+                        class="rounded-lg bg-white dark:bg-black">
+                        <div
+                            class="grid min-h-[360px] place-content-center bg-white-light/30 dark:bg-dark dark:bg-opacity-[0.08]">
+                            <span
+                                class="inline-flex h-5 w-5 animate-spin rounded-full border-2 border-black !border-l-transparent dark:border-white"></span>
+                        </div>
+                    </apx-chart>
+                </div>
+            </div>
+            <div class="panel h-full">
+                <div class="mb-5 flex items-center">
+                    <h5 class="text-lg font-semibold dark:text-white-light">Total Purchase Summary Chart</h5>
+                </div>
+                <div class="relative overflow-hidden">
+                    <apx-chart [series]="pieChart.series" [chart]="pieChart.chart" [labels]="pieChart.labels"
+                        [colors]="pieChart.colors" [responsive]="pieChart.responsive" [stroke]="pieChart.stroke"
+                        [legend]="pieChart.legend" class="rounded-lg bg-white dark:bg-black"></apx-chart>
+                </div>
+            </div>
+        </div>
+        <div class="datatable mb-2 mt-2">
+            <!-- Component.html -->
+            <ng-datatable
+                [rows]="POSummaryList"
+                [columns]="cols"
+                [sortable]="true"
+                [columnFilter]="false"
+                [pageSize]="20"
+                skin="bh-table-compact bh-table-striped compact-table"
+                [loading]="isLoading"
+            >
+                <!-- Customer -->
+                <ng-template slot="supplierName" let-value="data">
+                    <p style="font-size: small">{{ value.supplierName | uppercase }}</p>
+                </ng-template>
+
+                <!-- <ng-template slot="purchaseorderTransactionType" let-value="data">
+                    <span class="badge rounded-full bg-success" style="font-size: xx-small;"
+                                *ngIf="value.transactionType == 1"> Cash </span>
+                            <span class="badge rounded-full bg-primary" style="font-size: xx-small;"
+                                *ngIf="value.transactionType == 0"> Credit </span>
+                </ng-template> -->
+                <ng-template slot="purchaseorderTransactionType" let-value="data">
+                    <div class="flex justify-center">
+                    <span class="badge rounded-full bg-success px-2 text-white" style="font-size: xx-small" *ngIf="value.transactionType === 1"> Cash </span>
+                    <span class="badge rounded-full bg-primary px-2 text-white" style="font-size: xx-small" *ngIf="value.transactionType === 0"> Credit </span>
+                    </div>
+                </ng-template>
+
+                <!-- Total Amount -->
+                <ng-template slot="totalAmount" let-value="data">
+                    <p style="font-size: small" class="text-end">{{ value.totalAmount | number : '1.2-2' }}</p>
+                </ng-template>
+
+                <!-- Total Discount -->
+                <ng-template slot="totalDiscount" let-value="data">
+                    <p style="font-size: small" class="text-end">{{ value.totalDiscount | number : '1.2-2' }}</p>
+                </ng-template>
+
+                <!-- NET Amount -->
+                <ng-template slot="netAmount" let-value="data">
+                    <p style="font-size: small" class="text-end">{{ value.netAmount | number : '1.2-2' }}</p>
+                </ng-template>
+
+                <!-- VAT -->
+                <ng-template slot="totalVat" let-value="data">
+                    <p style="font-size: small" class="text-end">{{ value.totalVat | number : '1.2-2' }}</p>
+                </ng-template>
+
+                <!-- NET-VAT -->
+                <ng-template slot="netTotalAmount" let-value="data">
+                    <p style="font-size: small" class="text-end">{{ value.netTotalAmount | number : '1.2-2' }}</p>
+                </ng-template>
+
+                <!-- Action -->
+                <ng-template slot="action" let-value="data">
+                    <div class="text-center">
+                        <button type="button" class="ml-2" ngxTippy="View Details" (click)="navigateToCostSheetList(value.supplierName,value.supplierId)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path
+                                    opacity="0.5"
+                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                    fill="currentColor"
+                                ></path>
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                    fill="currentColor"
+                                ></path>
+                            </svg>
+                        </button>
+                    </div>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+</div>
+
+<modal #costsheetDetailsModal class="modal-top animate animate-slide-in-down extra-large-modal call-view no-footer" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="flex flex-col gap-5 md:flex-row md:items-center">
+            <h5 class="font-semibold text-primary">{{ supplierName | uppercase }}</h5>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="datatable">
+            <ng-datatable
+                [rows]="filteredDetailsList"
+                [columns]="DetailsListcols"
+                [sortable]="true"
+                [search]="search"
+                [loading]="detailsLoad"
+                [rowClass]="getRowClass"
+                skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            >
+                <ng-template slot="purchaseorderTransactionType" let-row="data">
+                    <div class="mt-1">
+                        <div class="flex flex-wrap gap-3">
+                            <span class="badge rounded-full bg-primary" *ngIf="row.purchaseorderTransactionType">Cash</span>
+                            <span class="badge rounded-full bg-secondary" *ngIf="!row.purchaseorderTransactionType">Credit</span>
+                        </div>
+                    </div>
+                </ng-template>
+                <ng-template slot="costsheetStatus" let-row="data">
+                    <div class="mt-1">
+                        <div class="flex flex-wrap gap-3" *ngIf="row.type==0">
+                            <span class="badge badge-outline-primary" *ngIf="row.costsheetStatus == '0'">Draft</span>
+                            <span class="badge badge-outline-warning" *ngIf="row.costsheetStatus == '1'">Waiting For Admin Approval</span>
+                            <span class="badge badge-outline-info" *ngIf="row.costsheetStatus == '2'">Finalized</span>
+                            <span class="badge badge-outline-danger" *ngIf="row.costsheetStatus == '3'">Rejected</span>
+                            <span class="badge badge-outline-warning" *ngIf="row.costsheetStatus == '4'">Re-reviewing</span>
+                            <span class="badge badge-outline-success" *ngIf="row.costsheetStatus == '5'">Settled</span>
+                            <span class="badge badge-outline-warning" *ngIf="row.costsheetStatus == '6'">Partially Settled</span>
+                        </div>
+                        <div class="flex flex-wrap gap-3" *ngIf="row.type==1">
+                        <span class="badge badge-outline-warning" *ngIf="row.costsheetStatus=='1'">Pending
+                            Approval</span>
+                        <span class="badge badge-outline-info" *ngIf="row.costsheetStatus=='2'">Partially
+                            Returned</span>
+                        <span class="badge badge-outline-success" *ngIf="row.costsheetStatus=='3'">Fully
+                            Returned</span>
+                        <span class="badge badge-outline-danger" *ngIf="row.costsheetStatus=='4'">Rejected</span>
+                        <span class="badge badge-outline-warning"
+                            *ngIf="row.costsheetStatus=='5'">Re-Reviewing</span>
+                        </div>
+                    </div>
+                </ng-template>
+                <ng-template slot="costsheetAction" let-value="data">
+                    <div class="text-center">
+                        <button type="button" ngxTippy="View Details" (click)="navigateToCostSheet(value.costsheetId)">
+                            <svg _ngcontent-mux-c122="" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    _ngcontent-mux-c122=""
+                                    opacity="0.5"
+                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489
+                                 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251
+                                 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853
+                                  20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196
+                                   6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                    fill="currentColor"
+                                ></path>
+                                <path
+                                    _ngcontent-mux-c122=""
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M8.25 12C8.25 9.92893
+                                      9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893
+                                       15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893
+                                        15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574
+                                         10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25
+                                         12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                    fill="currentColor"
+                                ></path>
+                            </svg>
+                        </button>
+                    </div>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </ng-template>
+</modal>
+
+<modal #csEachDetailsModal class="modal-top animate animate-slide-in-down xxl-modal call-view no-footer" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="flex flex-col gap-5 md:flex-row md:items-center">
+            <h5 class="font-semibold text-primary">Cost Sheet Details - {{ this.costSheetDetails.costsheetNumber | uppercase }}</h5>
+        </div>
+        <div class="flex flex-col gap-5 md:flex-row">
+            <li class="flex items-center gap-2" style="font-size: smaller">
+                <h2>Created By:</h2>
+                | <span style="color: blue">{{ this.costSheetDetails.cscreatedBy ? this.costSheetDetails.cscreatedBy.userName : '-' }}</span>
+            </li>
+            <li class="flex items-center gap-2" style="font-size: smaller">
+                <h2>Created On:</h2>
+                | <span style="color: blue">{{ this.costSheetDetails.costsheetCreatedOn | date : 'dd/MM/yyyy' }}</span>
+            </li>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="table-responsive table-container mt-2">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 14%">Item Number</th>
+                        <th style="width: 13%">Brand</th>
+                        <th style="width: 13%">Type</th>
+                        <th class="text-right" style="width: 8%">Purchased Qty.</th>
+                        <th class="text-right" style="width: 12%">Unit Cost</th>
+                        <th class="text-right">Sub Total</th>
+                        <th class="text-right" style="width: 12%">VAT</th>
+                        <th class="text-right">Total Amount</th>
+                        <th class="text-right">Landing Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <ng-container *ngIf="!detailsLoad">
+                        <tr *ngFor="let items of costsheetItems">
+                            <td style="font-size: small">
+                                {{ items.itemnameView }} <small>({{ items.unitName | uppercase }})</small>
+                            </td>
+                            <td>{{ items.brandName | uppercase }}</td>
+                            <td>{{ items.attributevalueContent | uppercase }}</td>
+                            <td class="text-right">{{ items.costsheetItemQuantity }}</td>
+                            <td class="text-right">{{ items.costsheetItemUnitcost }}</td>
+                            <td class="text-right">{{ items.costsheetItemUnitcost }}</td>
+                            <td class="text-right">{{ items.costsheetItemVAT }}</td>
+                            <td class="text-right">{{ items.amount }}</td>
+                            <td class="text-right">{{ items.costsheetItemLandedCost }}</td>
+                        </tr>
+                    </ng-container>
+                    <ng-container *ngIf="detailsLoad">
+                        <tr>
+                            <td colspan="9" style="text-align: center">
+                                <span
+                                    class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"
+                                ></span>
+                            </td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+            </table>
+            <hr />
+            <div class="mt-2 grid grid-cols-12 gap-4">
+                <!-- Print Settings -->
+                <div class="col-span-4"></div>
+                <!-- Expense Details -->
+                <div class="col-span-5">
+                    <div>
+                        <div class="mb-2 flex items-center">
+                            <b>Expense Details</b>
+                        </div>
+                        <div>
+                            <table class="whitespace-nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>SI NO</th>
+                                        <th>Expense Type</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngIf="!expenseList?.length">
+                                        <td colspan="4" class="text-center">NO DATA FOUND</td>
+                                    </tr>
+                                    <tr *ngFor="let expense of expenseList">
+                                        <td>{{ expense.index }}</td>
+                                        <td>{{ expense.expenseTypeName }}</td>
+                                        <td>{{ expense.csexpenseCost | number : '1.2-2' }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- Summary -->
+                <div class="col-span-3">
+                    <div class="mb-2 flex items-center">
+                        <b>Summary</b>
+                    </div>
+                    <div class="space-y-1 rounded-md bg-[#f0f8ff] p-2 shadow">
+                        <div class="flex items-center">
+                            <div class="flex-1">Total Amount:</div>
+                            <div>{{ detailitmestotalParams.TotalAmount || '0.00' }}</div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="flex-1">Discount:</div>
+                            <div>{{ detailitmestotalParams.TotalDiscount || '0.00' }}</div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="flex-1">VAT:</div>
+                            <div>{{ detailitmestotalParams.TotalVat || '0.00' }}</div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="flex-1">Total Expense:</div>
+                            <div>{{ detailitmestotalParams.TotalExpenses || '0.00' }}</div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="flex-1">NET Amount:</div>
+                            <div>{{ detailitmestotalParams.NetAmount || '0.00' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</modal>

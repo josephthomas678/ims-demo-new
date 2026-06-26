@@ -1,0 +1,64 @@
+.pobadge {
+    position: absolute;
+    top: -15px;
+    right: -10px;
+    background-color: #ff0000;
+    color: white;
+    border-radius: 50%;
+    padding: 0.2em 0.4em;
+    font-size: 0.65rem;
+    min-width: 23px;
+    height: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cobadge {
+    position: absolute;
+    top: -15px;
+    right: -10px;
+    background-color: #ff0000;
+    color: white;
+    border-radius: 50%;
+    padding: 0.2em 0.4em;
+    font-size: 0.65rem;
+    min-width: 23px;
+    height: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sobadge {
+    position: absolute;
+    top: -15px;
+    right: -10px;
+    background-color: #ff0000;
+    color: white;
+    border-radius: 50%;
+    padding: 0.2em 0.4em;
+    font-size: 0.65rem;
+    min-width: 23px;
+    height: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bh-datatable .bh-table-responsive table.bh-table-compact tbody tr td,
+.bh-datatable .bh-table-responsive table.bh-table-compact thead tr th {
+    padding: 0rem 0rem !important;
+}
+
+.badge {
+    margin-top: 0rem !important;
+    margin-bottom: 0rem !important;
+}
+
+.form-input,
+.form-textarea,
+.form-select,
+.form-multiselect {
+    line-height: 0.001rem !important;
+}

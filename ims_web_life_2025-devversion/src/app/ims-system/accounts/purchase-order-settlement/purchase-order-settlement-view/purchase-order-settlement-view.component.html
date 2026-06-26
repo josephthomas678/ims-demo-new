@@ -1,0 +1,375 @@
+<div class="breadcrumbs p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/accounts/purchase-settlement']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Account</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/accounts/purchase-settlement']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Purchase-Settlement</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/accounts/purchase-settlement-view']"
+                class="text-primary">Purchase-Settlement View</a>
+        </li>
+    </ol>
+</div>
+
+<form [formGroup]="viewPurchaseSettlementParams" ngNativeValidate>
+    <div class="mt-2 grid grid-cols-1 justify-between gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+        <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+            <div class="flex items-center justify-between">
+                <div class="text-md"><b>Vendor Info</b></div>
+                <button type="button" ngxTippy="Edit" class="ml-4">
+                </button>
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Vendor Name</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            posettlementDetails?.purchasesettlementSupplier?.supplierName || '' }} ({{
+                            posettlementDetails?.purchasesettlementSupplier?.supplierCountryCode || '' }}{{
+                            posettlementDetails?.purchasesettlementSupplier?.supplierContactNumber || '' }})</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Email</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            posettlementDetails?.purchasesettlementSupplier?.supplierEmail || 'Not Registered'
+                            }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2 text-primary">Date Range</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2 text-primary">: <b>{{
+                            posettlementDetails?.purchasesettlementStartDate | date:'dd-MM-yyyy' }} - {{
+                            posettlementDetails?.purchasesettlementEndDate | date:'dd-MM-yyyy' }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Settled Date</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            posettlementDetails?.purchasesettlementUpdatedOn | date:'dd-MM-yyyy' }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Narration</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            posettlementDetails?.purchasesettlementNote}}</b></label>
+                </div>
+            </div>
+        </div>
+        <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+            <div class="flex items-center justify-between">
+                <div class="text-md">
+                    <b>Payment Details</b>
+                </div>
+                <button type="button" ngxTippy="View Details" class="ml-4" (click)="onPaymentHistory();">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path opacity="0.5"
+                            d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                            fill="currentColor" />
+                        <path
+                            d="M12 17.75C12.4142 17.75 12.75 17.4142 12.75 17V11C12.75 10.5858 12.4142 10.25 12 10.25C11.5858 10.25 11.25 10.5858 11.25 11V17C11.25 17.4142 11.5858 17.75 12 17.75Z"
+                            fill="currentColor" />
+                        <path
+                            d="M12 7C12.5523 7 13 7.44771 13 8C13 8.55229 12.5523 9 12 9C11.4477 9 11 8.55229 11 8C11 7.44771 11.4477 7 12 7Z"
+                            fill="currentColor" />
+                    </svg>
+                </button>
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                <!-- <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Payment Type</label>
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            posettlementDetails?.purchasesettlementType?.paymentMethodName || '' }}</b>
+                    </label>
+                </div> -->
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Net Payable For Selected Period</label>
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            posettlementDetails?.purchasesettlementPayable | number:'1.2-2' }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Total Amount</label>
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2" style="color: red;">: <b>{{
+                            (posettlementDetails.purchasesettlementDiscountAmount?posettlementDetails.purchasesettlementPaidAmount+posettlementDetails.purchasesettlementDiscountAmount:posettlementDetails.purchasesettlementPaidAmount)
+                            | number:'1.2-2'
+                            }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Discount Amount</label>
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            (posettlementDetails?.purchasesettlementDiscountAmount | number:'1.2-2') || '0.00'
+                            }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Paid Amount</label>
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            posettlementDetails?.purchasesettlementPaidAmount | number:'1.2-2' }}</b></label>
+                </div>
+                <!-- <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Balance Amount</label>
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>
+                            {{
+                            (posettlementDetails?.purchasesettlementPayable || 0) -
+                            (posettlementDetails?.purchasesettlementPaidAmount || 0)
+                            | number:'1.2-2'
+                            }}</b></label>
+                </div> -->
+            </div>
+        </div>
+    </div>
+    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+    <label class="ml-4"><b>Settled Invoices</b></label>
+    <div class="table-responsive table-container mt-1">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice No</th>
+                    <th>Vendor Invoice No</th>
+                    <th>Invoice Type</th>
+                    <th>Bill Date</th>
+                    <th>Ref. Doc</th>
+                    <th>Cost Sheet Amount</th>
+                    <th>Settled Amount</th>
+                    <th>Balance Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of posettlementDetails?.purchasesettlementItems">
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                        *ngIf="item.purchasesettlementItemType === 0">{{
+                        item.purchasesettlementItemcostsheetId?.costsheetInvoiceNumber | uppercase }}</td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                        *ngIf="item.purchasesettlementItemType === 1">{{ item.referenceDoc | uppercase }}</td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                        item.purchasesettlementItemcostsheetId?.costsheetSupplierInvoiceNumber | uppercase }}</td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                        <div class="mt-1" *ngIf="item.purchasesettlementItemType === 0">
+                            <div class="flex flex-wrap gap-3">
+                                <span class="badge badge-outline-success">Vendor Invoice</span>
+                            </div>
+                        </div>
+                        <div class="mt-1" *ngIf="item.purchasesettlementItemType === 1">
+                            <div class="flex flex-wrap gap-3">
+                                <span class="badge badge-outline-danger">Return Invoice</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                        item.purchasesettlementItemcostsheetId?.costsheetSupplierInvoiceDate | date:'dd-MM-yyyy' }}
+                    </td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                        *ngIf="item.purchasesettlementItemType === 0">{{
+                        item.purchasesettlementItemcostsheetId?.costsheetPurchaseOrder?.purchaseorderNumber }}</td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                        *ngIf="item.purchasesettlementItemType === 1">{{
+                        item.purchasesettlementItemcostsheetId?.costsheetInvoiceNumber }}</td>
+                    <!-- <td>{{ item.purchasesettlementItemcostsheetId?.costsheetTotal |
+                        number:'1.2-2' }}</td> -->
+                    <!-- <td>{{ item.purchasesettlementItemcostsheetId?.costsheetVAT |
+                        number:'1.2-2'}}</td> -->
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                        *ngIf="item.purchasesettlementItemType === 0">
+                        {{
+                        (item.purchasesettlementItemcostsheetId?.costsheetVAT || 0) +
+                        (item.purchasesettlementItemcostsheetId?.costsheetTotal || 0)
+                        | number:'1.2-2'
+                        }}
+                    </td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                        *ngIf="item.purchasesettlementItemType === 1">{{ item.purchasesettlementItemPaidAmount |
+                        number:'1.2-2' }}</td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ item.purchasesettlementItemPaidAmount |
+                        number:'1.2-2' }}</td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                        *ngIf="item.purchasesettlementItemType === 0">{{ item.purchasesettlementItemBalanceAmount |
+                        number:'1.2-2'}}</td>
+                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                        *ngIf="item.purchasesettlementItemType === 1">{{ '0.00' }}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr style=" color: blue; ">
+                    <td colspan="6" class="text-center">TOTAL</td>
+                    <!-- <td class="p-4 totalgoods">{{ totalGoods | number:'1.2-2' }}</td> -->
+                    <!-- <td class="p-4 totalvat">{{ totalVAT | number:'1.2-2' }}</td> -->
+                    <!-- <td class="p-4 totalamount">{{ totalAmount | number:'1.2-2' }}</td> -->
+                    <td class="p-4 totalpaid">{{ totalPaid | number:'1.2-2' }}</td>
+                    <td class="p-4 totalbalance">{{ totalBalance | number:'1.2-2' }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <div class="button flex items-center justify-end p-4">
+        <button type="button" class="btn btn-outline-success btn-sm ltr:ml-4 rtl:mr-4" (click)="exportToExcel()">
+            <icon-code-file class="h-3 w-3 ltr:mr-2 rtl:ml-2"></icon-code-file>
+            &nbsp; EXCEL
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm ltr:ml-4 rtl:mr-4" (click)="print()"
+            [disabled]="isPrint">
+            <ng-container *ngIf="isPrint">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                </svg>
+            </ng-container>
+            <ng-container *ngIf="!isPrint">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                        fill="currentColor" />
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                        fill="currentColor" />
+                    <g opacity="0.5">
+                        <path
+                            d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                            fill="currentColor" />
+                        <path
+                            d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                            fill="currentColor" />
+                    </g>
+                    <path opacity="0.5"
+                        d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                        fill="currentColor" />
+                    <path
+                        d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                        fill="currentColor" />
+                    <path
+                        d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                        fill="currentColor" />
+                </svg>
+            </ng-container>
+            &nbsp; PRINT
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm ltr:ml-4 rtl:mr-4" (click)="printreceipt()"
+            [disabled]="isReceipt">
+            <ng-container *ngIf="isReceipt">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                </svg>
+            </ng-container>
+            <ng-container *ngIf="!isReceipt">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                        fill="currentColor" />
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                        fill="currentColor" />
+                    <g opacity="0.5">
+                        <path
+                            d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                            fill="currentColor" />
+                        <path
+                            d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                            fill="currentColor" />
+                    </g>
+                    <path opacity="0.5"
+                        d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                        fill="currentColor" />
+                    <path
+                        d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                        fill="currentColor" />
+                    <path
+                        d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                        fill="currentColor" />
+                </svg>
+            </ng-container>
+            &nbsp; PRINT RECEIPT
+        </button>
+        <button type="button" (click)="onSubmit()" class="btn btn-outline-dark btn-sm ltr:ml-4 rtl:mr-4">
+            CLOSE
+        </button>
+    </div>
+</form>
+<!-- Payment History Modal -->
+<modal #PaymentHistoryModal class="no-footer" class="modal-top animate animate-slide-in-down xxl-modal call-view"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="font-medium text-xl text-gray-800 border-b border-gray-300 py-2">
+            Payment Details - <span style="color: blue">{{ posettlementDetails?.purchasesettlementPaidAmount ||
+                '0.00' }}</span>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="table-responsive table-container">
+            <!-- <table class="mt-4">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Payment Method</th>
+                        <th>Received By</th>
+                        <th>Bank Name</th>
+                        <th>Cheque No</th>
+                        <th>Card No</th>
+                        <th>Holder Name</th>
+                        <th>Transaction No</th>
+                        <th>Reference No</th>
+                        <th>Cheque Date</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of tableData; index as i">
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ i + 1 }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentType?.paymentMethodName |
+                            uppercase}}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentReceivedBy ?
+                            row.paymentReceivedBy?.userName : '-' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentBankName || '-' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentChequeNumber ?
+                            (row.paymentChequeNumber | uppercase) : '-' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentCardNumber ?
+                            row.paymentCardNumber :
+                            '-' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentCardName ?
+                            (row.paymentCardName |
+                            titlecase) : '-' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentTransactionNumber || '-'
+                            }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.referenceNumber || '-' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentExpiryDate ?
+                            (row.paymentExpiryDate | date: 'dd-MM-yyyy') : '-' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.paymentAmount != null ?
+                            (row.paymentAmount | number: '1.2-2') : '-' }}</td>
+                    </tr>
+                </tbody>
+            </table> -->
+            <ng-datatable [rows]="paymentDetails" [columns]="filteredColumns" [sortable]="true" [pagination]="false"
+                [showPageSize]="false" skin="bh-table-compact  compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+            </ng-datatable>
+        </div>
+        <div class="mt-6 flex items-center justify-end space-x-3">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="closeModal();">CLOSE</button>
+        </div>
+    </ng-template>
+</modal>

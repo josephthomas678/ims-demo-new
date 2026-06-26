@@ -1,0 +1,1743 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Settings</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="" class="text-primary">Incentive Settings</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1">
+    <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Incentive Methodology Create</h5>
+    </div>
+
+    <div *ngIf="isLoading" class="flex flex-wrap items-center justify-center" style="height: 100%">
+        <span
+            class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"
+        ></span>
+    </div>
+    <div *ngIf="!isLoading">
+        <form [formGroup]="incentiveDetails" class="text-sm" (keydown)="onKeyDown($event)" (ngSubmit)="isEdit?updateIncentiveMethod():saveIncentiveMethod()" ngNativeValidate>
+            <div class="mt-2 grid grid-cols-1 justify-between gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+                <div class="mb-1 mt-1 items-center">
+                    <label for="number" class="mb-0 ltr:mr-2 rtl:ml-2">Company <span style="color: red">*</span></label>
+                    <ng-select
+                        class="custom-multiselect-small w-full"
+                        [selectOnTab]="true"
+                        style="text-transform: capitalize"
+                        (change)="onCompanyChange($event)"
+                        formControlName="incentiveCompanyId"
+                    >
+                        <ng-option value="">Select Company</ng-option>
+                        <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                            {{ company.companyName | titlecase }}
+                        </ng-option>
+                    </ng-select>
+                    <ng-container *ngIf="isSubmitForm && incentiveDetails.controls['incentiveCompanyId'].errors">
+                        <p class="mt-1 text-right text-danger">Choose a Company</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1 mt-1 items-center">
+                    <label class="mb-0 ltr:mr-1 rtl:ml-2">Branch <span style="color: red">*</span></label>
+                    <ng-select
+                        #branchSelect
+                        [selectOnTab]="true"
+                        class="custom-multiselect-small"
+                        (change)="onBranchChange($event)"
+                        formControlName="incentiveBranchId"
+                    >
+                        <ng-option value="">Select Branch</ng-option>
+                        <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                            {{ branch.branchName | titlecase }}
+                        </ng-option>
+                    </ng-select>
+                    <ng-container *ngIf="isSubmitForm && incentiveDetails.controls['incentiveBranchId'].errors">
+                        <p class="mt-1 text-right text-danger">Choose a Branch</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1 mt-1 items-center">
+                    <label class="mb-0 ltr:mr-1 rtl:ml-2">Incentive Name <span style="color: red">*</span></label>
+                    <input
+                        type="text"
+                        placeholder="Incentive Name"
+                        class="form-input text-xs"
+                        style="text-transform: capitalize"
+                        formControlName="incentiveName"
+                        maxlength="40"
+                    />
+                    <ng-container *ngIf="isSubmitForm && incentiveDetails.controls['incentiveName'].errors">
+                        <p class="mt-1 text-right text-danger">Name is mandatory</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1 mt-1 items-center">
+                    <label class="mb-0 ltr:mr-1 rtl:ml-2">Incentive Department <span style="color: red">*</span></label>
+                    <ng-select #branchSelect [selectOnTab]="true" class="custom-multiselect-small" formControlName="incentiveDepartment">
+                        <ng-option value="">Select Department</ng-option>
+                        <ng-option value="1">Sales</ng-option>
+                        <ng-option value="2">Purchase</ng-option>
+                        <ng-option value="3">Drivers</ng-option>
+                        <ng-option value="4">Accounts</ng-option>
+                    </ng-select>
+                    <ng-container *ngIf="isSubmitForm && incentiveDetails.controls['incentiveDepartment'].errors">
+                        <p class="mt-1 text-right text-danger">Choose a Department</p>
+                    </ng-container>
+                </div>
+            </div>
+            <div class="mt-2 grid grid-cols-1 justify-between gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-5">
+                <div class="mb-1 mt-1 items-center"></div>
+                <div class="mb-1 mt-1 items-center"></div>
+                <div class="mb-1 mt-1 items-center">
+                    <label class="mb-0 ltr:mr-1 rtl:ml-2">Incentive Year <span style="color: red">*</span></label>
+                    <ng-select
+                        #branchSelect
+                        [selectOnTab]="true"
+                        class="custom-multiselect-small"
+                        formControlName="incentiveCurrentYear"
+                        (change)="incentiveYearChange();"
+                    >
+                        <ng-option value="">Select Year</ng-option>
+                        <ng-option value="2024">2024</ng-option>
+                        <ng-option value="2025">2025</ng-option>
+                        <ng-option value="2026">2026</ng-option>
+                        <ng-option value="2027">2027</ng-option>
+                        <ng-option value="2028">2028</ng-option>
+                        <ng-option value="2029">2029</ng-option>
+                        <ng-option value="2030">2030</ng-option>
+                        <ng-option value="2031">2031</ng-option>
+                        <ng-option value="2032">2032</ng-option>
+                        <ng-option value="2033">2033</ng-option>
+                        <ng-option value="2034">2034</ng-option>
+                        <ng-option value="2035">2035</ng-option>
+                    </ng-select>
+                </div>
+            </div>
+            <div class="mt-2">
+                <div class="table-responsive table-container" *ngIf="yearlyIncentive!=null">
+                    <table class="table-striped" style="border: 1px solid">
+                        <thead style="border: 1px solid">
+                            <tr>
+                                <th class="py-1" rowspan="2">Month</th>
+                                <th class="py-1" rowspan="2">Revenue Target</th>
+                                <th class="py-1" rowspan="2">GP Target</th>
+                                <th class="py-1" rowspan="2">
+                                    <label class="flex"
+                                        >Weightage Criteria
+                                        <svg
+                                            ngxTippy="Weightage Criteria is used to calculate eligible incentive for each employee based on provided weightage's"
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            class="ml-2"
+                                        >
+                                            <path
+                                                opacity="0.5"
+                                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                                fill="#1C274C"
+                                            ></path>
+                                            <path
+                                                d="M12 7.75C11.3787 7.75 10.875 8.25368 10.875 8.875C10.875 9.28921 10.5392 9.625 10.125 9.625C9.71079 9.625 9.375 9.28921 9.375 8.875C9.375 7.42525 10.5503 6.25 12 6.25C13.4497 6.25 14.625 7.42525 14.625 8.875C14.625 9.58584 14.3415 10.232 13.883 10.704C13.7907 10.7989 13.7027 10.8869 13.6187 10.9708C13.4029 11.1864 13.2138 11.3753 13.0479 11.5885C12.8289 11.8699 12.75 12.0768 12.75 12.25V13C12.75 13.4142 12.4142 13.75 12 13.75C11.5858 13.75 11.25 13.4142 11.25 13V12.25C11.25 11.5948 11.555 11.0644 11.8642 10.6672C12.0929 10.3733 12.3804 10.0863 12.6138 9.85346C12.6842 9.78321 12.7496 9.71789 12.807 9.65877C13.0046 9.45543 13.125 9.18004 13.125 8.875C13.125 8.25368 12.6213 7.75 12 7.75Z"
+                                                fill="#1C274C"
+                                            ></path>
+                                            <path
+                                                d="M12 17C12.5523 17 13 16.5523 13 16C13 15.4477 12.5523 15 12 15C11.4477 15 11 15.4477 11 16C11 16.5523 11.4477 17 12 17Z"
+                                                fill="#1C274C"
+                                            ></path>
+                                        </svg>
+                                    </label>
+                                </th>
+                                <th colspan="3" class="py-1 text-center">Amount Distribution</th>
+                            </tr>
+                            <tr>
+                                <th class="py-1 text-center">Achieved %</th>
+                                <th class="py-1 text-center">Rev Amount</th>
+                                <th class="py-1 text-center">GP Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Jan</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[0].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[0].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[0].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[0].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[0].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[0].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[0].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[0].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Feb</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[1].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[1].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[1].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[1].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[1].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[1].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[1].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[1].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Mar</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[2].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[2].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[2].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[2].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[2].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[2].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[2].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[2].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Apr</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[3].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[3].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[3].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[3].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[3].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[3].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[3].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[3].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">May</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[4].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[4].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[4].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[4].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[4].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[4].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[4].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[4].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Jun</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[5].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[5].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[5].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[5].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[5].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[5].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[5].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[5].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Jul</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[6].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[6].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[6].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[6].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[6].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[6].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[6].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[6].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Aug</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[7].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[7].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[7].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[7].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[7].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[7].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[7].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[7].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Sep</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[8].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[8].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[8].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[8].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[8].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[8].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[8].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[8].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Oct</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[9].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[9].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[9].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[9].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[9].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[9].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[9].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[9].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Nov</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[10].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[10].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[10].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[10].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[10].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[10].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[10].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[10].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-1" style="width: 8%">Dec</td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Revenue Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Revenue Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[11].incentiveRevnueTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 15%" class="py-1">
+                                    <div class="mb-1 mt-1 items-center">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Target<span style="color: red">*</span></label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="GP Target"
+                                            [(ngModel)]="yearlyIncentive.incentiveYearMonths[11].incentiveGPTarget"
+                                            [ngModelOptions]="{ standalone: true }"
+                                        />
+                                    </div>
+                                </td>
+                                <td style="width: 25%" class="py-1">
+                                    <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Rev Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[11].incentiveMonthWeightage.incWeightRevFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">GP Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[11].incentiveMonthWeightage.incWeightGPFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Salary Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Salary Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[11].incentiveMonthWeightage.incWeightSalaryFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">Exp Factor(%)<span style="color: red">*</span></label>
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Experience Factor"
+                                                [(ngModel)]="yearlyIncentive.incentiveYearMonths[11].incentiveMonthWeightage.incWeightExpFactor"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" class="py-1" colspan="3">
+                                    <div
+                                        class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-3"
+                                        *ngFor="let distribution of yearlyIncentive.incentiveYearMonths[11].incentiveMonthDistribution"
+                                    >
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Achieved %"
+                                                [(ngModel)]="distribution.incDistributionAchived"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="Revenue Amount"
+                                                [(ngModel)]="distribution.incDistributionRevAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                        <div class="mb-1 mt-1 items-center">
+                                            <input
+                                                type="text"
+                                                class="w-50 form-input py-1 text-xs"
+                                                placeholder="GP Amount"
+                                                [(ngModel)]="distribution.incDistributionGPAmount"
+                                                [ngModelOptions]="{ standalone: true }"
+                                            />
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-warning"
+                                        (click)="addDistributionRow(yearlyIncentive.incentiveYearMonths[11].incentiveMonthDistribution)"
+                                        style="line-height: 0.5rem; float: right"
+                                    >
+                                        Add More
+                                    </button>
+                                    <!-- <div style="display: flex" class="justify-center text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" (click)="openAmountDistribution()">
+                                            VIEW DISTRIBUTION
+                                        </button>
+                                    </div> -->
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot></tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="mb-8 mt-8 flex items-center justify-end">
+                <button type="submit" class="btn btn-success btn-sm ltr:ml-4 rtl:mr-4">{{isEdit?'UPDATE INCENTIVE':'SAVE INCENTIVE'}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+<modal #incentiveAmount class="modal-top animate animate-slide-in-down extra-large-modal call-view" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Incentive Amount Distribution</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <ng-container>
+            <div class="table-responsive table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Achieved %</th>
+                            <th>Revenue Amount</th>
+                            <th>GP Amount</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="Achieved %" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="Revenue Amount" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="GP Amount" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-center">
+                                    <button type="button" ngxTippy="Delete">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="h-4.5 w-4.5" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path
+                                                d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                                stroke-linecap="round"
+                                            />
+                                            <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path
+                                                opacity="0.5"
+                                                d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                            />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="Achieved %" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="Revenue Amount" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="GP Amount" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-center">
+                                    <button type="button" ngxTippy="Delete">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="h-4.5 w-4.5" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path
+                                                d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                                stroke-linecap="round"
+                                            />
+                                            <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path
+                                                opacity="0.5"
+                                                d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                            />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="Achieved %" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="Revenue Amount" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="mb-1 mt-1 items-center">
+                                    <input type="text" class="form-input w-full text-xs" placeholder="GP Amount" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-center">
+                                    <button type="button" ngxTippy="Delete">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="h-4.5 w-4.5" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path
+                                                d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                                stroke-linecap="round"
+                                            />
+                                            <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            <path
+                                                opacity="0.5"
+                                                d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                            />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4">
+                                <button type="button" class="btn btn-sm btn-outline-info">ADD ROW</button>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </ng-container>
+    </ng-template>
+    <ng-template #modalFooter>
+        <button type="button" class="btn btn-primary ltr:ml-4 rtl:mr-4">Save Distribution</button>
+    </ng-template>
+</modal>

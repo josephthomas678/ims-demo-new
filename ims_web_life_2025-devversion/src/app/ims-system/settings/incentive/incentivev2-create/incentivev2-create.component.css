@@ -1,0 +1,23 @@
+.table-container table {
+  border: 1px solid #e5e7eb;
+}
+
+.table-container thead {
+  border: 1px solid #e5e7eb;
+}
+
+.form-input {
+  width: 100%;
+}
+
+.custom-multiselect-small {
+  width: 100%;
+}
+
+.table-striped tbody tr:nth-child(odd) {
+  background-color: #f9fafb;
+}
+
+.h-full {
+  height: 100%;
+}

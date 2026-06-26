@@ -1,0 +1,1063 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/sales-quotation-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Sales</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/sales-quotation-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Sales Quotation</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a *ngIf="salesquotationId==0" [routerLink]="['/access-module/sales-list/sales-quotation-create']"
+                class="text-primary">Sales
+                Quotation Create</a>
+            <a *ngIf="salesquotationId!=0" [routerLink]="['/access-module/sales-list/sales-quotation-create']"
+                class="text-primary">Sales
+                Quotation Update</a>
+        </li>
+    </ol>
+</div>
+<div *ngIf="isLoading" class="flex flex-wrap items-center justify-center" style="height: 100%">
+    <span
+        class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"></span>
+</div>
+<div *ngIf="!isLoading">
+    <div class="flex flex-col gap-2 xl:flex-row">
+        <div class="panel flex-1 ltr:xl:mr-0 rtl:xl:ml-0">
+            <div class="mb-1 flex items-center justify-between">
+                <h5 *ngIf="salesquotationId==0" class="text-lg font-semibold dark:text-white-light">Create Sales
+                    Quotation</h5>
+                <h5 *ngIf="salesquotationId!=0" class="text-lg font-semibold dark:text-white-light">Update Sales
+                    Quotation</h5>
+            </div>
+            <form [formGroup]="SalesQuotationForm" class="text-sm" ngNativeValidate (keydown)="onKeyDown($event)"
+                (ngSubmit)="createSalesQuotation(0)">
+                <div class="mt-2 grid grid-cols-1 justify-between gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+                    <!-- <div class="mb-1 mt-1 items-center" *ngIf="userRoleLevel != 5">
+                        <label for="number" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Company<span
+                                style="color: red;">*</span></label>
+                        <ng-select class="custom-multiselect w-full" formControlName="salesquotationCompanyId"
+                            (change)="onCompanyChange($event)" style="text-transform: capitalize;">
+                            <ng-option value="">Select Company</ng-option>
+                            <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                                {{ company.companyName | titlecase }}
+                            </ng-option>
+                        </ng-select>
+                        <ng-container
+                            *ngIf="isSubmitForm && SalesQuotationForm.controls['salesquotationCompanyId'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end;">Choose a company</p>
+                        </ng-container>
+                    </div> -->
+                    <div class="mb-1 mt-1 items-center" *ngIf="userRoleLevel != 5">
+                        <label class="mb-0 ltr:mr-1 rtl:ml-2">Branch<span style="color: red;">*</span></label>
+                        <ng-select #branchSelect [selectOnTab]="true" class="custom-multiselect-small"
+                            formControlName="salesquotationBranchId" (change)="onBranchChange($event)">
+                            <ng-option value="" disabled>Select Branch</ng-option>
+                            <ng-template [ngIf]="branchList.length === 0">
+                                <ng-option disabled><strong class="text-xs text-dark">No branch is
+                                        added</strong></ng-option>
+                            </ng-template>
+                            <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                                {{ branch.branchName | titlecase }}
+                            </ng-option>
+                        </ng-select>
+                        <ng-container
+                            *ngIf="isSubmitForm && SalesQuotationForm.controls['salesquotationBranchId'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end;">Choose a branch</p>
+                        </ng-container>
+                    </div>
+                    <div class="mb-1 mt-1 items-center">
+                        <label for="salesCustomerName" class="mb-0 ltr:mr-2 rtl:ml-2">Customer Name<span
+                                style="color: red;">*</span></label>
+                        <ng-select class="custom-multiselect-small w-full ml-1" [selectOnTab]="true"
+                            formControlName="salesquotationCustomerId" (change)="onCustomerChange($event)"
+                            placeholder="Select Customer">
+                            <ng-option value="" disabled>Select Customer</ng-option>
+                            <ng-option *ngIf="!customerList || customerList.length === 0" [disabled]="true">
+                                <strong class="text-xs text-dark">No customers added</strong>
+                            </ng-option>
+                            <ng-option *ngFor="let customer of customerList" [value]="customer.customerId">
+                                <strong class="text-xs">{{ customer.customerName | titlecase }}</strong> -
+                                <span class="text-xs text-gray-500">
+                                    {{ customer.customerCountryCode }} <span>{{ customer.customerContactNumber }}</span>
+                                </span>
+                            </ng-option>
+                        </ng-select>
+                        <ng-container
+                            *ngIf="isSubmitForm && SalesQuotationForm.controls['salesquotationCustomerId'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end">
+                                Choose a customer</p>
+                        </ng-container>
+                    </div>
+                    <div class="mb-1 mt-1 items-center">
+                        <label class="mb-0 ltr:mr-2 rtl:ml-2">Quotation Date<span style="color: red;">*</span></label>
+                        <input type="date" formControlName="salesquotationDate" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && SalesQuotationForm.controls['salesquotationDate'].errors,
+                            'border-green-500': isSubmitForm && !SalesQuotationForm.controls['salesquotationDate'].errors
+                        }" class="form-input flex-grow py-1.5" />
+                        <ng-container *ngIf="isSubmitForm && SalesQuotationForm.controls['salesquotationDate'].errors">
+                            <p class="mt-1 text-danger" style="text-align: end">
+                                Select a quotation date</p>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="mt-2 grid grid-cols-1 justify-between gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                    <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                        <div class="flex items-center justify-between">
+                            <div class="text-md"><b>Bill To</b></div>
+                        </div>
+                        <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]"
+                            style="margin-top: 2px;margin-bottom: 2px;">
+                        <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Customer</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                                        customername | titlecase }}</b> </label>
+                            </div>
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Contact Number</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{ contactNumber
+                                        }}</b></label>
+                            </div>
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Email</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{ emailId }}</b></label>
+                            </div>
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Address</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{ shippingAddress
+                                        }}</b></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                        <div class="flex items-center justify-between">
+                            <div class="text-md">
+                                <b>Billing Details</b>
+                            </div>
+                        </div>
+                        <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]"
+                            style="margin-top: 2px;margin-bottom: 2px;" />
+                        <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                            <div class="mt-1 flex items-center" *ngIf="selectedCustomer?.customerType === 1">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">TRN Number</label>
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                                        selectedCustomer?.customerTaxNumber || ' ' }}</b>
+                                </label>
+                            </div>
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Type</label>
+                                :
+                                <label class="mb-0 inline-flex ltr:ml-1 rtl:mr-1">
+                                    <input type="radio" name="salesquotationType" class="peer form-radio" [value]="0"
+                                        formControlName="salesquotationType" />
+                                    <span class="peer-checked:text-primary">Cash</span>
+                                </label>
+                                <label class="mb-0 inline-flex ltr:ml-2 rtl:mr-2">
+                                    <input type="radio" name="salesquotationType" class="peer form-radio" [value]="1"
+                                        formControlName="salesquotationType" />
+                                    <span class="peer-checked:text-primary">Credit</span>
+                                </label>
+                            </div>
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">REG/VIN Number</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                                    <input #vinInput type="text" formControlName="salesquotationRegorvinNumber"
+                                        placeholder="Enter REG/VIN Number" class="form-input text-xs"
+                                        style="text-transform: uppercase" maxlength="40" /></label>
+                            </div>
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">LPO Number</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                                    <input #lpoInput type="text" placeholder="Enter LPO Number"
+                                        formControlName="salesquotationLPONumber" class="form-input text-xs"
+                                        style="text-transform: capitalize" maxlength="40" /></label>
+                            </div>
+                            <!-- <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Odometer</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                                    <input #vinInput type="number" formControlName="salesquotationOdometer"
+                                        (wheel)="onMouseWheel($event)" placeholder="Enter Odometer"
+                                        class="form-input text-xs" min="0"/></label>
+                            </div>
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Make/Model/Year</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                                    <input #lpoInput type="text" placeholder="Enter Make/Model/Year"
+                                        formControlName="salesquotationMakemodelyear" class="form-input text-xs"
+                                        style="text-transform: capitalize" maxlength="40" /></label>
+                            </div> -->
+                            <ng-container *ngIf="SalesQuotationForm.get('salesquotationType')?.value == '1'">
+                                <div class="mt-1 flex items-center" *ngIf="selectedCustomer?.customerIscredit === true">
+                                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Limit</label>
+                                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b> {{ customerCreditLimit
+                                            }}</b>
+                                    </label>
+                                </div>
+                                <div class="mt-1 flex items-center" *ngIf="selectedCustomer?.customerIscredit === true">
+                                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Utilizations</label>
+                                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b> {{
+                                            customerUtilizedCredit }}/{{ customerCreditLimit }}</b>
+                                    </label>
+                                </div>
+                                <div class="mt-1 flex items-center" *ngIf="selectedCustomer?.customerIscredit === true">
+                                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Available</label>
+                                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">:
+                                        <b>{{ customerAvailableCredit }}</b>
+                                    </label>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3" formArrayName="salesquotationItems"
+                    *ngIf="SalesQuotationForm.controls['salesquotationBranchId'].value">
+                    <label><b>List Of Particulars</b></label>
+                    <div *ngFor="let item of salesquotationItems.controls; let i = index" [formGroupName]="i"
+                        class="mt-2 grid grid-cols-1 md:grid-cols-12 gap-1">
+                        <div class="mb-1 col-span-1 md:col-span-2"
+                            *ngIf="(salesquotationId==0|| (salesquotationId!=0&&item.value.salesquotationitem!=0))">
+                            <label for="purchasePartNumber">Part Number</label>
+                            <ng-select #salesItemSelect id="salesItemSelect-{{i}}" class="custom-multiselect w-full"
+                                [items]="itemList" bindLabel="itemasterNumber" [selectOnTab]="true"
+                                dropdownPosition="bottom" bindValue="itemasterId" formControlName="salesquotationitem"
+                                [clearable]="true" appendTo="body" (input)="onItemChange($event, i)" [addTag]="true"
+                                (change)="onPOItemChange($event, i,true);" placeholder="SELECT ITEM NUMBER">
+                                <ng-template ng-option-tmp let-item1="item" let-search="searchTerm">
+                                    <div ngxTippy="{{ item1.itemasterNumber | uppercase}}">
+                                        <span>Item No: </span><span><b>{{ item1.itemasterNumber |
+                                                uppercase}}</b></span>
+                                    </div>
+                                    <small ngxTippy="{{item1.itemasterUnitId.unitName | uppercase }}">Unit:
+                                        <b>{{ item1.itemasterUnitId.unitName | uppercase }} </b>
+                                    </small>|
+                                    <span class="text-xs" ngxTippy="{{item1.itemasterName}}"><b>{{item1.itemasterName
+                                            }}</b></span>
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                        <div class="mb-1 col-span-1 md:col-span-2"
+                            *ngIf="salesquotationId!=0&&item.value.salesquotationitem==0">
+                            <label for="purchasePartNumber">Part Number</label>
+                            <input type="text" formControlName="salesquotationitempartNumber"
+                                placeholder="Enter Part Number" class="form-input"
+                                style="text-transform: capitalize;" />
+                        </div>
+                        <div class="mb-1 col-span-1 md:col-span-2">
+                            <label for="purchasePartName">Part Name<span style="color: red;">*</span></label>
+                            <input type="text" formControlName="salesquotationitempartName"
+                                placeholder="Enter Part Name" class="form-input" style="text-transform: capitalize;" />
+                            <ng-container
+                                *ngIf="item.get('salesquotationitempartName')?.invalid && (item.get('salesquotationitempartName')?.touched || isSubmitForm)">
+                                <p class="mt-1 text-danger" style="text-align: end">Part Name Is Required</p>
+                            </ng-container>
+                        </div>
+                        <div class="mb-1 col-span-1 md:col-span-2">
+                            <label for="itembrandId">Brand</label>
+                            <ng-select class="custom-multiselect w-full" [selectOnTab]="true"
+                                (change)="onBrandChange($event, i,item.get('salesquotationitem')?.value)"
+                                formControlName="itembrandId">
+                                <ng-option value="">Select Brand</ng-option>
+                                <ng-option *ngFor="let brand of brandList" [value]="brand.brandId">
+                                    {{brand.brandName}}
+                                </ng-option>
+                            </ng-select>
+                            <ng-container
+                                *ngIf="item.get('itembrandId')?.invalid && (item.get('itembrandId')?.touched || isSubmitForm)">
+                                <p class="mt-1 text-danger">Brand is required</p>
+                            </ng-container>
+                        </div>
+                        <div class="mb-1 col-span-1 md:col-span-1"
+                            *ngFor="let attribute of attributeList; let index = index">
+                            <label for="attributevalueId">{{ attribute.attributeName }}<span
+                                    *ngIf="attribute.attributeIsmandatory"></span></label>
+                            <ng-select class="custom-multiselect w-full" [selectOnTab]="true"
+                                (change)="onCustomFieldValueChange(item, attribute.attributeId, i)"
+                                formControlName="attributevalueId" [readonly]="isSalesQuotationReadOnly">
+                                <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+                                <ng-option *ngFor="let option of attribute.attributeValueItems"
+                                    [value]="option.attributevalueId">
+                                    {{ option.attributevalueContent }} ({{option.attributevalueCode}})
+                                </ng-option>
+                            </ng-select>
+                            <ng-container
+                                *ngIf="attribute.attributeIsmandatory && item.get('salesquotationitem')?.invalid && (item.get('salesquotationitem')?.touched || isSubmitForm)">
+                                <p class="mt-1 text-danger" style="text-align: end">{{ attribute.attributeName }} is
+                                    required</p>
+                            </ng-container>
+                        </div>
+                        <div class="mb-1 col-span-1 md:col-span-1">
+                            <label for="itembrandId">Availability</label>
+                            <ng-select class="custom-multiselect w-full" (change)="onAvailabilityChange($event, i)"
+                                [selectOnTab]="true" formControlName="itemavailId">
+                                <ng-option value="">Select Availability</ng-option>
+                                <ng-option *ngFor="let eachData of allSalesAvailabilityList"
+                                    [value]="eachData.salesAvailabilityId">
+                                    {{eachData.displayLabel}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="mb-1 col-span-1 md:col-span-1">
+                            <label for="salesquotationitemQuantity">Quantity</label>
+                            <input type="number" (input)="onValueChange(item,i);" (wheel)="onMouseWheel($event)"
+                                placeholder="Enter Quantity" class="form-input"
+                                formControlName="salesquotationitemQuantity" />
+                            <ng-container
+                                *ngIf="item.get('salesquotationitemQuantity')?.invalid && (item.get('salesquotationitemQuantity')?.touched || isSubmitForm)">
+                                <p class="mt-1 text-danger" style="text-align: end">Quantity is required</p>
+                            </ng-container>
+                        </div>
+                        <div class="mb-1 col-span-1 md:col-span-1">
+                            <label for="salesquotationitemUnitcost">Unit Price</label>
+                            <input type="number" (input)="onValueChange(item,i);" placeholder="Enter Unit Price"
+                                class="form-input" formControlName="salesquotationitemUnitcost" step="0.01" min="0"
+                                onKeyPress="if(this.value.length === 10) return false;" (wheel)="onMouseWheel($event)"
+                                (keydown)="preventInvalidInput($event)" />
+                            <ng-container
+                                *ngIf="item.get('salesquotationitemUnitcost')?.invalid && (item.get('salesquotationitemUnitcost')?.touched || isSubmitForm)">
+                                <p class="mt-1 text-danger" style="text-align: end">Unit Price is required</p>
+                            </ng-container>
+                        </div>
+                        <div class="mb-1 col-span-1 md:col-span-1">
+                            <label for="amount">Amount</label>
+                            <input type="number" placeholder="Enter Amount" class="form-input" formControlName="amount"
+                                step=".01" readonly style=" background: #F9F9F9; " />
+                            <ng-container
+                                *ngIf="item.get('amount')?.invalid && (item.get('amount')?.touched || isSubmitForm)">
+                                <p class="mt-1 text-danger">Amount is required</p>
+                            </ng-container>
+                        </div>
+                        <div class="ml-2 mb-1 col-span-1 md:col-span-1 mt-1" *ngIf="salesquotationItems.length > 1">
+                            <label for="purchaseAction" class="ml-2">Action</label>
+                            <div class="flex">
+                                <button type="button" class="btn btn-dark w-7 h-7 p-0 rounded-full"
+                                    (click)="removeSalesRow(item,i)">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" />
+                                        <path
+                                            d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                        <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" />
+                                        <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" />
+                                        <path opacity="0.5"
+                                            d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                            stroke="currentColor" stroke-width="1.5" />
+                                    </svg>
+                                </button> &nbsp;
+                                <!-- <button *ngIf="item.get('salesquotationitem')?.value" type="button"
+                                    class="btn btn-primary w-7 h-7 p-0 rounded-full">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path opacity="0.5"
+                                            d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                            fill="currentColor" />
+                                        <path fill-rule="evenodd" clip-rule="evenodd"
+                                            d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                            fill="#4361ee" />
+                                    </svg>
+                                </button> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-2 sm:mb-0" *ngIf="SalesQuotationForm.controls['salesquotationBranchId'].value">
+                    <div class="flex justify-end w-full"
+                        *ngIf="SalesQuotationForm.controls['salesquotationStatus'].value=='0'">
+                        <button type="button" class="btn btn-outline-primary btn-sm" (keydown.Tab)="addSalesRow()"
+                            (click)="addSalesRow()" style=" height: 30px; ">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path opacity="0.5"
+                                    d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" />
+                                <path
+                                    d="M12.75 9C12.75 8.58579 12.4142 8.25 12 8.25C11.5858 8.25 11.25 8.58579 11.25 9L11.25 11.25H9C8.58579 11.25 8.25 11.5858 8.25 12C8.25 12.4142 8.58579 12.75 9 12.75H11.25V15C11.25 15.4142 11.5858 15.75 12 15.75C12.4142 15.75 12.75 15.4142 12.75 15L12.75 12.75H15C15.4142 12.75 15.75 12.4142 15.75 12C15.75 11.5858 15.4142 11.25 15 11.25H12.75V9Z"
+                                    fill="currentColor" />
+                            </svg>
+                            ADD PARTICULAR
+                        </button>
+                    </div>
+                </div>
+                <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                <div class="mt-2 flex flex-col justify-between px-1 sm:flex-row">
+                    <div *ngIf="salesquotationId!=0"
+                        class="relative w-full md:w-1/2 lg:w-1/3 rounded-md border border-gray-500/20 p-4 pt-4 shadow-[rgb(31_45_61_/10%)_0px_2px_10px_1px] dark:shadow-[0_2px_11px_0_rgb(6_8_24/_39%)]">
+                        <div class="mb-4 flex items-center">
+                            <h5 class="text-lg font-bold text-dark dark:text-white-light ltr:ml-4 rtl:mr-4">Print
+                                Settings</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                                <input type="checkbox" formControlName="isItemNumberAllowed"
+                                    class="form-checkbox mr-2 text-info"
+                                    (change)="toggleCheckbox('isItemNumberAllowed', $event)" />
+                                <b>{{ "Part No Allowed" }}</b>
+                            </div>
+                            <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                                <input type="checkbox" formControlName="isRemoveSpecialCharaAllowed"
+                                    class="form-checkbox mr-2 text-info"
+                                    (change)="toggleCheckbox('isRemoveSpecialCharaAllowed', $event)" />
+                                <b>{{ "Remove Special Character" }}</b>
+                            </div>
+                            <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                                <input type="checkbox" formControlName="isItemTypeAllowed"
+                                    class="form-checkbox mr-2 text-info"
+                                    (change)="toggleCheckbox('isItemTypeAllowed', $event)" />
+                                <b>{{ "Item Type Allowed" }}</b>
+                            </div>
+                            <div class="mb-4 align-middle ltr:ml-4 rtl:mr-4">
+                                <input type="checkbox" formControlName="isBrandAllowed"
+                                    class="form-checkbox mr-2 text-info"
+                                    (change)="toggleCheckbox('isbrandFlag', $event)" />
+                                <b>{{ "Brand Allowed" }}</b>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sm:w-1/3">
+                        <textarea formControlName="salesquotationNote" name="notes" class="form-textarea min-h-[130px]"
+                            placeholder="Notes...."></textarea>
+                    </div>
+                    <div
+                        class="md:col-span-2 xl:col-span-2 space-y-1 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20 sm:w-1/4">
+                        <div class="flex items-center justify-between">
+                            <div>Total Amount</div>
+                            <input type="text" placeholder="0.00" class="form-input"
+                                formControlName="salesquotationTotal" readonly
+                                style=" background: #F9F9F9; width: 70% " />
+                        </div>
+                        <div class="mt-1 flex items-center justify-between">
+                            <div>VAT ({{ this.vat *
+                                100 | number : '1.2-2' }}%)</div>
+                            <input type="number" placeholder="0.00" class="form-input" (wheel)="onMouseWheel($event)"
+                                formControlName="salesquotationVAT" step=".01" (input)="updateNetAmount();"
+                                style="width: 70%" />
+                        </div>
+                        <!-- <div class="mt-1 flex items-center justify-between">
+                            <div>Discount</div>
+                            <input type="number" placeholder="0.00" class="form-input" style="width: 70%"
+                                formControlName="salesquotationDiscount" (input)="updateNetAmount();"
+                                onKeyPress="if(this.value.length==7) return false;" (wheel)="onMouseWheel($event)"
+                                (keydown)="preventInvalidInput($event)" min="0" step=".01" />
+                        </div> -->
+                        <div class="mt-1 flex items-center justify-between">
+                            <div>Net Amount</div>
+                            <input type="text" placeholder="0.00" class="form-input"
+                                formControlName="salesquotationAmount" readonly
+                                style=" background: #F9F9F9; width: 70%" />
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 flex items-center justify-end">
+                    <button type="button" class="btn btn-outline-danger btn-sm ltr:ml-4 rtl:mr-4">DISCARD</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm ltr:ml-4 rtl:mr-4"
+                        *ngIf="salesquotationId!=0" (click)="navigatetoEmail()">
+                        SEND MAIL
+                    </button>
+                    <button [disabled]="isPrint" *ngIf="salesquotationId!=0" class="ml-4 btn btn-outline-info btn-sm"
+                        (click)="printView()">
+                        <ng-container *ngIf="isPrint">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </ng-container>
+                        &nbsp; PRINT
+                    </button>
+                    <button *ngIf="salesquotationId!=0" [disabled]="isDownload" type="button"
+                        class=" ml-4 btn btn-outline-success btn-sm gap-2" (click)="downloadView()">
+                        <ng-container *ngIf="isDownload">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </ng-container>
+                        DOWNLOAD
+                    </button>
+                    <button
+                        *ngIf="salesquotationId != 0 && SalesQuotationForm.controls['salesquotationStatus'].value=='0'"
+                        type="button" class="btn btn-outline-info btn-sm ltr:ml-4 rtl:mr-4"
+                        (click)="isAdvanceModalopen()" [disabled]="is_btn_active">
+                        <ng-container *ngIf="is_btn_active==true">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2">
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </ng-container>
+                        CONVERT TO SALES ORDER
+                    </button>
+                    <button
+                        *ngIf="salesquotationId == 0 && SalesQuotationForm.controls['salesquotationStatus'].value=='0'"
+                        type="submit" class="btn btn-outline-success btn-sm ltr:ml-4 rtl:mr-4"
+                        [disabled]="is_btn_active">
+                        <ng-container *ngIf="is_btn_active==true">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2">
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </ng-container>
+                        SAVE AS DRAFT
+                    </button>
+                    <button
+                        *ngIf="salesquotationId != 0 && SalesQuotationForm.controls['salesquotationStatus'].value=='0'"
+                        type="submit" class="btn btn-outline-success btn-sm ltr:ml-4 rtl:mr-4"
+                        [disabled]="is_btn_active">
+                        <ng-container *ngIf="is_btn_active==true">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2">
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </ng-container>
+                        UPDATE AS DRAFT
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- New Item Add - Modal -->
+<modal #NewItemDetailsModal class="no-footer" [closeOnOutsideClick]="false"
+    class="modal-top animate animate-slide-in-down extra-large-modal call-view">
+    <ng-template #modalHeader>
+        <div class="flex flex-col gap-5 md:flex-row md:items-center">
+            <h5 class="font-semibold text-primary">Item details</h5>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="mb-5">
+            <table class="table-hover">
+                <thead style="background: lightgrey">
+                    <tr class="!bg-transparent dark:!bg-transparent">
+                        <th>#</th>
+                        <th>Item Number</th>
+                        <th>Item Name</th>
+                        <th>Brand</th>
+                        <th *ngFor="let attribute of attributeList; let index = index">{{ attribute.attributeName }}
+                        </th>
+                        <th>Unit</th>
+                        <th>Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of unmappedspareList; let i = index">
+                        <td>{{item.salesquotationitempartNumber}}</td>
+                        <td>{{item.salesquotationitemBrandId.brandName}}</td>
+                        <td>{{item.salesquotationitemattributeValueId.attributevalueContent}}</td>
+                        <td></td>
+                        <td>{{item.salesquotationitemUnitcost}}</td>
+                    </tr>
+                </tbody>
+                <ng-template #noData>
+                    <tr>
+                        <td colspan="8" style="text-align: center;">No data found</td>
+                    </tr>
+                </ng-template>
+            </table>
+        </div>
+        <div class="mt-8 flex items-center justify-end">
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                (click)="NewItemDetailsModal.close()">CLOSE</button>
+        </div>
+    </ng-template>
+</modal>
+
+<!-- Purchase Previous History - Modal -->
+<!-- <modal #SalesPreviousHistoryModal class="modal-top animate animate-slide-in-down extra-large-modal call-view"
+    [closeOnOutsideClick]="false" style="max-width: 190vw">
+    <ng-template #modalHeader>
+        <div class="!font-medium">
+            Previous History
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="mb-4">
+            <div class="flex items-center justify-center">
+                <h6 class="mt-2 mb-2 text-[#515365] dark:text-white-dark">
+                    No Previous Sales History Data Found
+                </h6>
+            </div>
+        </div>
+    </ng-template>
+    <ng-template #modalFooter>
+        <div class="mt-8 flex items-center justify-end">
+            <button type="button" class="btn btn-outline-info btn-sm"
+                (click)="SalesPreviousHistoryModal.close()">CLOSE</button>
+        </div>
+    </ng-template>
+</modal> -->
+
+<modal #ConvertToSalesOrderModal class="modal-top animate animate-slide-in-down call-view extra-large-modal-forSpare"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">UNMAPPED ITEM LIST</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form ngNativeValidate [formGroup]="UnmappedForm" (ngSubmit)="proceed()"
+            class="flex flex-wrap gap-1 items-center">
+            <ng-container formArrayName="unmappedItems">
+                <ng-container *ngFor="let item of unmappedItems.controls; let j = index" [formGroupName]="j">
+                    <div class="main_content flex flex-wrap gap-4 w-full">
+                        <!-- Item Number -->
+                        <div class="flex flex-col">
+                            <label>Item Number<span class="text-red-500">*</span></label>
+                            <input type="text" formControlName="salesquotationitempartNumber"
+                                class="form-input py-1.5 uppercase-input w-60" maxlength="30"
+                                style="text-transform: uppercase;" />
+                        </div>
+                        <!-- Item Name -->
+                        <div class="flex flex-col">
+                            <label>Item Name<span class="text-red-500">*</span></label>
+                            <input type="text" formControlName="salesquotationitempartName"
+                                class="form-input py-1.5 uppercase-input w-60" maxlength="30"
+                                style="text-transform: uppercase;" />
+                        </div>
+                        <!-- Brand Selection -->
+                        <div class="flex flex-col" style=" width: 15%;">
+                            <label>Brand<span class="text-red-500">*</span></label>
+                            <ng-select class="custom-multiselect w-full" dropdownPosition="bottom" appendTo="body"
+                                (change)="onItemBrandChange($event,j)" formControlName="salesquotationitemBrandId">
+                                <ng-option *ngFor="let brand of brandList" [value]="brand.brandId">
+                                    {{brand.brandName}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <!-- Attribute Selection -->
+                        <div class="flex flex-col" style=" width: 15%;"
+                            *ngFor="let attribute of attributeList; let idx = index">
+                            <label>{{ attribute.attributePlaceholder }}<span class="text-red-500">*</span></label>
+                            <ng-select class="custom-multiselect w-full" dropdownPosition="bottom" appendTo="body"
+                                (change)="onItemTypeChange(attribute,$event,j)"
+                                formControlName="salesquotationitemattributeValueId"
+                                [disabled]="isSalesQuotationReadOnly">
+                                <ng-option *ngFor="let option of attribute.attributeValueItems"
+                                    [value]="option.attributevalueId">
+                                    {{ option.attributevalueContent }} ({{option.attributevalueCode}})
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <!-- Unit Selection -->
+                        <div class="flex flex-col w-40">
+                            <label>Unit<span class="text-red-500">*</span></label>
+                            <ng-select class="custom-multiselect w-full" dropdownPosition="bottom" appendTo="body"
+                                (change)="onItemUnitChange($event,j)" formControlName="salesquotationitemUnit">
+                                <ng-option *ngFor="let unit of unitList" [value]="unit.unitID">
+                                    {{unit.unitName}}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                        <!-- Search Button -->
+                        <button type="button" style=" max-width: fit-content; margin-top: auto; "
+                            class="btn btn-outline-info btn-sm" (click)="searchSpares(item.value,j)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path opacity="0.5"
+                                    d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                                    fill="currentColor" />
+                            </svg>
+                        </button>
+                    </div>
+                    <!-- Item Master Details *ngFor="let eachItem of item.value.ogItemMaster"-->
+                    <hr class="my-4 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="sub_main_content grid grid-cols-3 gap-4 w-full" *ngIf="item.value.ogItemMaster">
+                        <div class="card border p-2 rounded-lg shadow-md flex items-center gap-2">
+                            <input type="radio" name="selectedItem_{{j}}" (click)="setItemMapping(item.value)"
+                                class="mt-2" />
+                            <div class="flex flex-col">
+                                <div class="flex items-center">
+                                    <label class="font-semibold w-32 text-sm">Item Number:</label>
+                                    <p class="text-gray-600 text-xs">
+                                        {{item.value.ogItemMaster.itemMaster.itemasterNumber}}</p>
+                                </div>
+                                <div class="flex items-center">
+                                    <label class="font-semibold w-32 text-sm">Brand:</label>
+                                    <p class="text-gray-600 text-xs">
+                                        {{item.value.ogItemMaster.itemMaster.itemasterBrandId.brandName}}</p>
+                                </div>
+                                <div class="flex items-center">
+                                    <label class="font-semibold w-32 text-sm">Type:</label>
+                                    <p class="text-gray-600 text-xs">
+                                        {{item.value.ogItemMaster.itemMaster.itemAttribute[0]?.itemattributeValueId.attributevalueContent}}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+            </ng-container>
+            <!-- <ng-container *ngFor="let item of unmappedspareList; let j = index">
+                <div class="main_content flex flex-wrap gap-4 w-full">
+                    <div class="flex flex-col">
+                        <label>Item Number<span class="text-red-500">*</span></label>
+                        <input type="text" [(ngModel)]="item.salesquotationitempartNumber" value="{{item.salesquotationitempartNumber}}"
+                            class="form-input py-1.5 uppercase-input w-60" maxlength="30"
+                            style="text-transform: uppercase;" />
+                    </div>
+                    <div class="flex flex-col">
+                        <label>Item Number<span class="text-red-500">*</span></label>
+                        <input type="text" [(ngModel)]="item.salesquotationitempartName" value="{{item.salesquotationitempartName}}"
+                            class="form-input py-1.5 uppercase-input w-60" maxlength="30"
+                            style="text-transform: uppercase;" />
+                    </div>
+                    <div class="flex flex-col" style=" width: 15%;">
+                        <label>Brand<span class="text-red-500">*</span></label>
+                        <ng-select class="custom-multiselect w-full"
+                        [(ngModel)]="item.salesquotationitemBrandId.brandId">
+                        <ng-option value="">Select Brand</ng-option>
+                        <ng-option *ngFor="let brand of brandList" [value]="brand.brandId">
+                            {{brand.brandName}}
+                        </ng-option>
+                    </ng-select>
+                    </div>
+                    <div class="flex flex-col" style=" width: 15%;" *ngFor="let attribute of attributeList; let index = index">
+                        <label>Type<span class="text-red-500">*</span></label>
+                        <ng-select class="custom-multiselect w-full"
+                         [readonly]="isSalesQuotationReadOnly">
+                        <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+                        <ng-option *ngFor="let option of attribute.attributeValueItems"
+                            [value]="option.attributevalueId">
+                            {{ option.attributevalueContent }} ({{option.attributevalueCode}})
+                        </ng-option>
+                    </ng-select>
+                    </div>
+                    <div class="flex flex-col w-40">
+                        <label>Unit<span class="text-red-500">*</span></label>
+                        <ng-select class="custom-multiselect w-full">
+                        <ng-option value="">Select Unit</ng-option>
+                        <ng-option *ngFor="let unit of unitList" [value]="unit.unitID">
+                            {{unit.unitName}}
+                        </ng-option>
+                    </ng-select>
+                    </div>
+                    <button style="max-width: fit-content;max-height: fit-content;margin-top: auto;" type="button" class="btn btn-outline-info btn-sm flex-1"
+                    (click)="searchSpares(item.salesquotationitempartNumber)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path opacity="0.5"
+                            d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                            fill="currentColor" />
+                        <path
+                            d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                            fill="currentColor" />
+                    </svg>
+                </button>
+                </div>
+                <hr class="my-4 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                <div class="sub_main_content grid grid-cols-3 gap-4 w-full" *ngFor="let eachItem of item.ogItemMaster">
+                    <div class="card border p-2 rounded-lg shadow-md flex items-center gap-2">
+                        <input type="radio" name="selectedItem" class="mt-2" />
+                        <div class="flex flex-col">
+                            <div class="flex items-center">
+                                <label class="font-semibold w-32 text-sm">Item Number:</label>
+                                <p class="text-gray-600 text-xs">{{eachItem.itemMaster.itemasterNumber}}</p>
+                            </div>
+                            <div class="flex items-center">
+                                <label class="font-semibold w-32 text-sm">Brand:</label>
+                                <p class="text-gray-600 text-xs">{{eachItem.itemMaster.itemasterBrandId.brandName}}</p>
+                            </div>
+                            <div class="flex items-center">
+                                <label class="font-semibold w-32 text-sm">Type:</label>
+                                <p class="text-gray-600 text-xs">
+                                    {{eachItem.itemMaster.itemAttribute[0].itemattributeValueId.attributevalueContent}}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-container> -->
+            <div class="ml-auto flex gap-4 mt-8">
+                <button class="btn btn-outline-info btn-sm" (click)="printView()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                            fill="currentColor" />
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                            fill="currentColor" />
+                        <g opacity="0.5">
+                            <path
+                                d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                                fill="currentColor" />
+                            <path
+                                d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                                fill="currentColor" />
+                        </g>
+                        <path opacity="0.5"
+                            d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                            fill="currentColor" />
+                        <path
+                            d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                            fill="currentColor" />
+                        <path
+                            d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                            fill="currentColor" />
+                    </svg>
+                    &nbsp; PRINT
+                </button>
+                <button type="button" class="btn btn-outline-danger"
+                    (click)="ConvertToSalesOrderModal.close()">DISCARD</button>
+                <button type="submit" class="btn btn-primary">PROCEED</button>
+            </div>
+        </form>
+    </ng-template>
+</modal>
+
+<modal #ReceiptPaymentMethodModal class="no-footer" class="modal-top animate animate-slide-in-down xxl-modal call-view" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="border-b border-gray-300 py-2 text-xl font-medium text-gray-800">
+            Advance Amount -
+            <span style="color: blue">
+            </span>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
+<div class="flex flex-wrap items-start gap-6">
+
+  <!-- Advance Needed Section -->
+  <div class="w-full md:w-1/3">
+      <label class="block text-sm font-medium text-gray-700">
+          Quotation Needs Advance Amount?
+      </label>
+
+      <div class="mt-2 flex items-center gap-6">
+          <label class="flex items-center gap-2 cursor-pointer">
+              <input 
+                  type="radio" 
+                  class="form-radio text-primary" 
+                  id="advanceYes"
+                  [(ngModel)]="isadvance" 
+                  [ngModelOptions]="{standalone: true}"
+                  [value]="true" 
+              />
+              <span class="text-gray-800">Yes</span>
+          </label>
+
+          <label class="flex items-center gap-2 cursor-pointer">
+              <input 
+                  type="radio" 
+                  class="form-radio text-primary" 
+                  id="advanceNo"
+                  [(ngModel)]="isadvance"
+                  [ngModelOptions]="{standalone: true}" 
+                  [value]="false" 
+              />
+              <span class="text-gray-800">No</span>
+          </label>
+      </div>
+  </div>
+
+  <!-- Payment Method -->
+  <div class="w-full md:w-1/3" *ngIf="isadvance">
+      <label class="block text-sm font-medium text-gray-700">
+          Payment Method <span class="text-red-500">*</span>
+      </label>
+
+      <ng-select
+          class="mt-2 w-full"
+          appendTo="body"
+          formControlName="paymentMethod"
+          (change)="onChangePaymentMethod($event)"
+          placeholder="Select Payment Method"
+      >
+          <ng-option value="" disabled>Select Payment Method</ng-option>
+          <ng-option 
+              *ngFor="let method of paymentMethodsList" 
+              [value]="method.paymentMethodId"
+          >
+              {{ method.paymentMethodName | titlecase }}
+          </ng-option>
+      </ng-select>
+
+
+  </div>
+
+</div>
+
+            <div class="mt-2 flex items-center gap-1 ltr:mr-auto rtl:ml-auto">
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Select Received By <span class="text-red-500">*</span></label>
+                    <ng-select
+                        formControlName="advanceCreatedBy"
+                        appendTo="body"
+                        (change)="onChangeReceiver($event)"
+                        class="custom-multiselect-small w-full"
+                        [items]="userList"
+                        bindLabel="userName"
+                        bindValue="userId"
+                        placeholder="Select Received By"
+                    >
+                        <ng-option value="" disabled>Select Received By</ng-option>
+                    </ng-select>
+                    <ng-container *ngIf="paymentForm.controls['advanceCreatedBy'].errors">
+                        <p class="mt-1 text-right text-danger" *ngIf="isSubmitParams && paymentForm.controls['advanceCreatedBy'].errors['required']">
+                            Select Received By
+                        </p>
+                    </ng-container>
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsBankName')?.value">
+                    <label>Bank Name <span class="text-red-500">*</span></label>
+                    <ng-select
+                        formControlName="advancepaymentBankId"
+                        appendTo="body"
+                        class="custom-multiselect-small w-full"
+                        [items]="bankList"
+                        bindLabel="bankName"
+                        bindValue="bankId"
+                        placeholder="Choose Bank"
+                        (change)="onBankChange($event)"
+                    >
+                    </ng-select>
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsChequeNumber')?.value">
+                    <label>Cheque Number <span class="text-red-500">*</span></label>
+                    <input
+                        type="text"
+                        class="form-input w-full text-xs uppercase"
+                        formControlName="advanceChequeNumber"
+                        placeholder="Enter Cheque Number"
+                        maxlength="20"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value && paymentForm.get('paymentMethodIsCardNumber')?.value">
+                    <label>Card Number</label>
+                    <input
+                        type="number"
+                        formControlName="advanceCardNumber"
+                        placeholder="Enter Card Number"
+                        class="form-input text-xs"
+                        min="0"
+                        onKeyPress="if(this.value.length==16) return false;"
+                        (keydown)="preventInvalidInput($event)"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value && paymentForm.get('paymentMethodIsCardName')?.value">
+                    <label>Holder Name</label>
+                    <input
+                        type="text"
+                        formControlName="advanceCardName"
+                        placeholder="Enter Card Name"
+                        class="form-input text-xs"
+                        maxlength="40"
+                        style="text-transform: capitalize"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsReferenceNumber')?.value">
+                    <label>Reference Number</label>
+                    <input
+                        type="text"
+                        formControlName="paymentReferenceNumber"
+                        placeholder="Enter Reference Number"
+                        class="form-input text-xs"
+                        maxlength="40"
+                        style="text-transform: capitalize"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value">
+                    <label>Transaction Number <span class="text-red-500">*</span></label>
+                    <input
+                        type="text"
+                        style="text-transform: uppercase"
+                        formControlName="advanceTransactionNumber"
+                        placeholder="Enter Transaction Number"
+                        class="form-input w-full text-xs"
+                        min="0"
+                        onKeyPress="if(this.value.length==15) return false;"
+                        (keydown)="preventInvalidInput($event)"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsExpiryDate')?.value">
+                    <label>Cheque Date <span class="text-red-500">*</span></label>
+                    <input type="date" [min]="minDate" [max]="maxDate" formControlName="paymentExpiryDate" class="form-input w-full" style="height: 35px" />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Amount</label>
+                    <input
+                        type="number"
+                        (keydown)="preventInvalidInput($event)"
+                        step="0.01"
+                        placeholder="Amount"
+                        class="form-input w-full text-xs"
+                        formControlName="advanceAmount"
+                        min="0"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Received Date <span class="text-red-500">*</span></label>
+                    <input type="date" [max]="maxDate" formControlName="advanceReceivedDate" class="form-input w-full" style="height: 35px" />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Notes</label>
+                    <input type="text" step="0.01" placeholder="Notes" class="form-input w-full text-xs" formControlName="advanceNote" maxlength="200" />
+                </div>
+                <!-- <button *ngIf="paymentForm.get('paymentMethod')?.value" style="max-width: fit-content" type="button"
+                        class="btn btn-outline-info btn-sm mt-6 flex-1" (click)="addPaymentDetails()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                fill="currentColor" />
+                            <path
+                                d="M16.0303 8.96967C16.3232 9.26256 16.3232 9.73744 16.0303 10.0303L11.0303 15.0303C10.7374 15.3232 10.2626 15.3232 9.96967 15.0303L7.96967 13.0303C7.67678 12.7374 7.67678 12.2626 7.96967 11.9697C8.26256 11.6768 8.73744 11.6768 9.03033 11.9697L10.5 13.4393L12.7348 11.2045L14.9697 8.96967C15.2626 8.67678 15.7374 8.67678 16.0303 8.96967Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button> -->
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <div class="mt-6 flex items-center justify-end space-x-3">
+                <button type="submit" [disabled]="isload" class="btn btn-primary btn-sm">CREATE</button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="closeModal()">CLOSE</button>
+            </div>
+        </form>
+    </ng-template>
+</modal>

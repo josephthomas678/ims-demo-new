@@ -1,0 +1,24 @@
+<div class="panel h-full" *ngIf="revenueChart != null">
+    <div class="mb-5 flex items-center justify-between dark:text-white-light">
+        <h5 class="text-lg font-semibold" *ngIf="selectedBranchDetails == null">Sales History- {{
+            companyStock.stockCompany.companyName }}</h5>
+        <h5 class="text-lg font-semibold" *ngIf="selectedBranchDetails != null">
+            Sales History- {{ companyStock.stockCompany.companyName }} - {{ selectedBranchDetails.branchName }}
+        </h5>
+    </div>
+    <!-- <p class="text-lg dark:text-white-light/90">Total Profit <span class="ml-2 text-primary">$10,840</span></p> -->
+    <div class="relative overflow-hidden">
+        <!-- [dropShadow]="revenueChart.dropShadow" -->
+        <apx-chart [series]="revenueChart.series" [chart]="revenueChart.chart" [dataLabels]="revenueChart.dataLabels"
+            [stroke]="revenueChart.stroke" [colors]="revenueChart.colors" [markers]="revenueChart.markers"
+            [labels]="revenueChart.labels" [xaxis]="revenueChart.xaxis" [yaxis]="revenueChart.yaxis"
+            [grid]="revenueChart.grid" [legend]="revenueChart.legend" [tooltip]="revenueChart.tooltip"
+            [fill]="revenueChart.fill" class="rounded-lg bg-white dark:bg-black">
+            <!-- loader -->
+            <div class="grid min-h-[325px] place-content-center bg-white-light/30 dark:bg-dark dark:bg-opacity-[0.08]">
+                <span
+                    class="inline-flex h-5 w-5 animate-spin rounded-full border-2 border-black !border-l-transparent dark:border-white"></span>
+            </div>
+        </apx-chart>
+    </div>
+</div>

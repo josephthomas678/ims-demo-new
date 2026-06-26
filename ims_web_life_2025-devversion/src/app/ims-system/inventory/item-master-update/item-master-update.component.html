@@ -1,0 +1,194 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-master-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Inventory</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-master-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Item Master</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-master-list/item-master-create']" class="text-primary">Item
+                Master Create</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <form [formGroup]="itemMasterUpdateParams" class="text-sm" (ngSubmit)="createItemMaster()" ngNativeValidate>
+        <div *ngIf="isLoading" class="flex flex-wrap items-center justify-center" style="height: 100%">
+            <span
+                class="m-auto mb-10 mt-10 animate-[spin_2s_linear_infinite] border-8 border-[#f1f2f3] border-l-primary border-r-primary rounded-full w-10 h-10 inline-block align-middle"></span>
+        </div>
+        <div *ngIf="!isLoading" class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Item Code*
+                        </div>
+                        <input type="text" placeholder="Enter Item Code" formControlName="itemCode" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && itemMasterUpdateParams.controls['itemCode'].errors,
+                                'border-green-500': isSubmitForm && !itemMasterUpdateParams.controls['itemCode'].errors
+                            }" class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                            style="text-transform: capitalize" maxlength="60" minlength="4" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && itemMasterUpdateParams.controls['itemCode'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="itemMasterUpdateParams.controls['itemCode'].errors['required']">
+                            Please enter item code
+                        </p>
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="itemMasterUpdateParams.controls['itemCode'].errors['pattern']">
+                            Please enter valid item code
+                        </p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Brand*
+                        </div>
+                        <ng-select class="custom-multiselect" style="width: 100%" formControlName="itemBrand" [ngClass]="{
+                                  'border-red-500 placeholder-red-500': isSubmitForm && itemMasterUpdateParams.controls['itemBrand'].errors,
+                                  'border-green-500': isSubmitForm && !itemMasterUpdateParams.controls['itemBrand'].errors
+                                }">
+                            <ng-option value="">Select brand</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Category*
+                        </div>
+                        <ng-select class="custom-multiselect" style="width: 100%" formControlName="itemCategory" [ngClass]="{
+                                  'border-red-500 placeholder-red-500': isSubmitForm && itemMasterUpdateParams.controls['itemCategory'].errors,
+                                  'border-green-500': isSubmitForm && !itemMasterUpdateParams.controls['itemCategory'].errors
+                                }">
+                            <ng-option value="">Select Category</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Sub Category*
+                        </div>
+                        <ng-select class="custom-multiselect" style="width: 100%" formControlName="itemSubCategory"
+                            [ngClass]="{
+                                  'border-red-500 placeholder-red-500': isSubmitForm && itemMasterUpdateParams.controls['itemSubCategory'].errors,
+                                  'border-green-500': isSubmitForm && !itemMasterUpdateParams.controls['itemSubCategory'].errors
+                                }">
+                            <ng-option value="">Select Sub Category</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Unit*
+                        </div>
+                        <ng-select class="custom-multiselect" style="width: 100%" formControlName="itemUnit" [ngClass]="{
+                                  'border-red-500 placeholder-red-500': isSubmitForm && itemMasterUpdateParams.controls['itemUnit'].errors,
+                                  'border-green-500': isSubmitForm && !itemMasterUpdateParams.controls['itemUnit'].errors
+                                }">
+                            <ng-option value="">Select Unit</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Color
+                        </div>
+                        <ng-select class="custom-multiselect" style="width: 100%" formControlName="itemColor" [ngClass]="{
+                                  'border-red-500 placeholder-red-500': isSubmitForm && itemMasterUpdateParams.controls['itemColor'].errors,
+                                  'border-green-500': isSubmitForm && !itemMasterUpdateParams.controls['itemColor'].errors
+                                }">
+                            <ng-option value="">Select Color</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 29.5%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Min Stock*
+                        </div>
+                        <input type="number" placeholder="Enter Min Stock" formControlName="itemMinStock" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && itemMasterUpdateParams.controls['itemMinStock'].errors,
+                                'border-green-500': isSubmitForm && !itemMasterUpdateParams.controls['itemMinStock'].errors
+                            }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" maxlength="80" />
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 29.5%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Margin %
+                        </div>
+                        <input type="number" placeholder="Enter Min Stock" formControlName="itemMargin" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && itemMasterUpdateParams.controls['itemMargin'].errors,
+                                'border-green-500': isSubmitForm && !itemMasterUpdateParams.controls['itemMargin'].errors
+                            }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" maxlength="80" />
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 41%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Description
+                        </div>
+                        <textarea rows="3" class="form-textarea py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                            style="text-transform: capitalize" placeholder="Enter Description"
+                            formControlName="itemDescription" maxlength="80"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-1 xl:col-span-1">
+                <div class="mb-3 ml-5 flex flex-wrap items-center justify-center space-y-1 rounded-md bg-[#f4f4f4] p-2 pb-2 shadow dark:bg-white-dark/20"
+                    style="height: 100%">
+                    <div class="flex flex-col items-center">
+                        <div class="flex flex-col items-center justify-center">
+                            <b class="mb-5">Item Image</b>
+                            <img [src]="itemImageUrl" alt="" class="mb-5 h-24 w-24 rounded-full object-cover" />
+                            <button type="button" class="btn btn-outline-primary" (click)="file.click()">
+                                {{ hasImage ? 'CHANGE IMAGE' : 'UPLOAD IMAGE' }}
+                            </button>
+                            <input id="file-input" type="file" #file style="display: none"
+                                (change)="onFileChanged($event)" />
+                            <ng-container *ngIf="isSubmitForm && itemMasterUpdateParams.controls['organisationLogo'].errors">
+                                <p class="mt-1 text-danger" style="text-align: end"
+                                    *ngIf="itemMasterUpdateParams.controls['organisationLogo'].errors['invalidFileType']">
+                                    Invalid file type. Only JPEG and PNG are allowed.
+                                </p>
+                                <p class="mt-1 text-danger" style="text-align: end"
+                                    *ngIf="isSubmitForm && itemMasterUpdateParams.controls['organisationLogo'].errors['invalidFileSize']">
+                                    File size exceeds the 5 MB limit.
+                                </p>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-8 flex items-center justify-end">
+            <button type="button" class="btn btn-outline-danger">DISCARD</button>
+            <button type="submit" class="btn btn-success ltr:ml-4 rtl:mr-4">PROCEED</button>
+        </div>
+    </form>
+</div>

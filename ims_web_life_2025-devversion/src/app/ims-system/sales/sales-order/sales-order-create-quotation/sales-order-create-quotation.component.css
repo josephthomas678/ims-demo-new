@@ -1,0 +1,4 @@
+::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked {
+    background-color: #c8e4ff;
+    color: #333;
+}

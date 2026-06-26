@@ -1,0 +1,905 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/item-settings']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Settings</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/item-settings']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Item Settings</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/item-settings/item-settings-item/item-settings-item-create']"
+                class="text-primary">Create Custom Field</a>
+        </li>
+    </ol>
+</div>
+<div class="panel p-2">
+    <div class="mb-1 flex items-center justify-between">
+        <h5 class="text-lg font-semibold dark:text-white-light"></h5>
+    </div>
+    <hr class="my-1 dark:border-[#191e3a]" />
+    <form [formGroup]="createCustomFieldParams" class="text-sm" (ngSubmit)="createCustomField()" (keydown)="onKeyDown($event)" ngNativeValidate>
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Company*
+                        </div>
+                        <ng-select class="custom-multiselect w-full" formControlName="attributeCompanyName"
+                            (change)="onCompanyChange($event)">
+                            <ng-option value="">Select Company</ng-option>
+                            <ng-option *ngFor="let comp of compList" [value]="comp.companyId">{{ comp.companyName
+                                }}</ng-option>
+                        </ng-select>
+                    </div>
+                    <ng-container
+                        *ngIf="isSubmitForm && createCustomFieldParams.controls['attributeCompanyName'].errors">
+                        <p class="mt-1 text-danger" style=" text-align: end;">Please choose company</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Label Name*
+                        </div>
+                        <input type="text" placeholder="Enter Label Name" [ngClass]="{
+                            'border-red-500 placeholder-red-500': isSubmitForm && createCustomFieldParams.controls['attributeName'].errors,
+                            'border-green-500': isSubmitForm && !createCustomFieldParams.controls['attributeName'].errors
+                        }" formControlName="attributeName"
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                            style="text-transform: capitalize;" maxlength="30" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCustomFieldParams.controls['attributeName'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="createCustomFieldParams.controls['attributeName'].errors['required']">
+                            Please enter label name
+                        </p>
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="createCustomFieldParams.controls['attributeName'].errors['pattern']">
+                            Please enter valid label name
+                        </p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Data Type*
+                        </div>
+                        <ng-select class="custom-multiselect w-full" (change)="onSelectionChange();"
+                            formControlName="attributeType">
+                            <ng-option value="">Select Data Type</ng-option>
+                            <ng-option value="1">Text box (Single-Line)</ng-option>
+                            <ng-option value="2">Email</ng-option>
+                            <!-- <ng-option value="3">URL</ng-option> -->
+                            <!-- <ng-option value="4">Phone</ng-option> -->
+                            <!-- <ng-option value="5">Number</ng-option> -->
+                            <!-- <ng-option value="6">Decimal</ng-option> -->
+                            <!-- <ng-option value="7">Amount</ng-option> -->
+                            <!-- <ng-option value="8">Percent</ng-option> -->
+                            <!-- <ng-option value="9">Date</ng-option> -->
+                            <!-- <ng-option value="10">Date & Time</ng-option> -->
+                            <!-- <ng-option value="11">Check Box</ng-option> -->
+                            <!-- <ng-option value="12">Auto Generate Number</ng-option> -->
+                            <ng-option value="13">Single-Select</ng-option>
+                            <!-- <ng-option value="14">Multi-Select</ng-option> -->
+                            <ng-option value="15">Text box (Multi-Line)</ng-option>
+                            <!-- <ng-option value="16">Attachment</ng-option> -->
+                        </ng-select>
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCustomFieldParams.controls['attributeType'].errors">
+                        <p class="mt-1 text-danger" style=" text-align: end;">Please choose a data type</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Help Text
+                        </div>
+                        <input type="text" placeholder="Enter Help Text" formControlName="attributePlaceholder"
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                            style="text-transform: capitalize;" maxlength="30" />
+                    </div>
+                </div>
+                <div class="mt-2 flex items-center">
+                    <label for="acno" class="ml-4 mt-1 w-1/3 ltr:mr-0 rtl:ml-2">Mandatory</label>
+                    <label class="mb-0 ml-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-0" style="margin-left: 2%;">
+                        <input type="radio" class="peer form-radio" value="1" formControlName="attributeIsmandatory" />
+                        <span class="peer-checked:text-primary">Yes</span>
+                    </label>
+                    <label class="mb-0 w-2/3 inline-flex ltr:ml-0 rtl:mr-2">
+                        <input type="radio" class="peer form-radio" value="0" formControlName="attributeIsmandatory" />
+                        <span class="peer-checked:text-primary">No</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <hr class="my-2 dark:border-[#191e3a]" />
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '1'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Input Format
+                        </div>
+                        <ng-select class="custom-multiselect w-full" formControlName="attributeInputFormat">
+                            <ng-option value="0">Select Input Format</ng-option>
+                            <ng-option value="1">Numbers</ng-option>
+                            <ng-option value="2">Alphanumeric</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+                <div class="mt-2 flex items-center">
+                    <label for="acno" class="ml-1 mt-1 w-1/3 ltr:mr-0 rtl:ml-1">Show when creating transactions</label>
+                    <label class="mb-0 ml-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-0">
+                        <input type="radio" class="peer form-radio" value="1" formControlName="showTransactions" />
+                        <span class="peer-checked:text-primary">Yes</span>
+                    </label>
+                    <label class="mb-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-2">
+                        <input type="radio" class="peer form-radio" value="0" formControlName="showTransactions" />
+                        <span class="peer-checked:text-primary">No</span>
+                    </label>
+                </div>
+                <div *ngIf="createCustomFieldParams.get('showTransactions')?.value === '1'"
+                    class="mt-2 flex items-center">
+                    <label for="acno" class="ml-1 mt-1 w-1/3 ltr:mr-0 rtl:ml-1">Show in transaction types</label>
+                    <input type="checkbox" class="w-1/3 form-checkbox outline-info"
+                        style="height: 1.2rem; width: 1.2rem" formControlName="showSales" />
+                    <span class="mr-2 peer-checked:text-primary">Sales</span>
+                    <input type="checkbox" class="w-1/3 form-checkbox outline-info mr-4"
+                        style="height: 1.2rem; width: 1.2rem" formControlName="showPurchases" />
+                    <span class="mr-2 peer-checked:text-primary">Purchases</span>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%;" style="text-transform: capitalize;"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="{{ inputType }}"
+                                placeholder="{{ createCustomFieldParams.controls['attributePlaceholder'].value }}"
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" [formControlName]="'previewValue'" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '2'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mt-2 flex items-center">
+                    <label for="acno" class="ml-1 mt-1 w-1/3 ltr:mr-0 rtl:ml-1">Show when creating transactions</label>
+                    <label class="mb-0 ml-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-0">
+                        <input type="radio" class="peer form-radio" value="1" formControlName="showTransactions" />
+                        <span class="peer-checked:text-primary">Yes</span>
+                    </label>
+                    <label class="mb-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-2">
+                        <input type="radio" class="peer form-radio" value="0" formControlName="showTransactions" />
+                        <span class="peer-checked:text-primary">No</span>
+                    </label>
+                </div>
+                <div *ngIf="createCustomFieldParams.get('showTransactions')?.value === '1'"
+                    class="mt-2 flex items-center">
+                    <label for="acno" class="ml-1 mt-1 w-1/3 ltr:mr-0 rtl:ml-1">Show in transaction types</label>
+                    <input type="checkbox" class="w-1/3 form-checkbox outline-info"
+                        style="height: 1.2rem; width: 1.2rem" formControlName="showSales" />
+                    <span class="mr-2 peer-checked:text-primary">Sales</span>
+                    <input type="checkbox" class="w-1/3 form-checkbox outline-info mr-4"
+                        style="height: 1.2rem; width: 1.2rem" formControlName="showPurchases" />
+                    <span class="mr-2 peer-checked:text-primary">Purchases</span>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%" style="text-transform: capitalize;"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="email"
+                                placeholder="{{ createCustomFieldParams.controls['attributePlaceholder'].value }}"
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                maxlength="60" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '3'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=" "
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '4'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Input Format
+                        </div>
+                        <ng-select class="custom-multiselect w-full">
+                            <ng-option value="1">Number</ng-option>
+                            <ng-option value="2">Tel</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=" "
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '5'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Input Format
+                        </div>
+                        <ng-select class="custom-multiselect w-full">
+                            <ng-option value="1">Number</ng-option>
+                        </ng-select>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=" "
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '6'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Input Format
+                        </div>
+                        <input type="text" placeholder="Enter Decimal Value"
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                            style="text-transform: capitalize;" maxlength="60" step=".01" />
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=" "
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" step=".01" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '7'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Input Format
+                        </div>
+                        <input type="text" placeholder="Enter Decimal Value"
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                            style="text-transform: capitalize;" maxlength="60" step=".01" />
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=""
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" step=".01" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '8'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Input Format
+                        </div>
+                        <input type="text" placeholder="Enter Decimal Value"
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                            style="text-transform: capitalize;" maxlength="60" step=".01" />
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=""
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" step=".01" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '9'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Input Format
+                        </div>
+                        <input type="text" placeholder=""
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                            style="text-transform: capitalize;" maxlength="60" step=".01" />
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=""
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" step=".01" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '10'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Input Format
+                        </div>
+                        <input type="text" placeholder=""
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                            style="text-transform: capitalize;" maxlength="60" step=".01" />
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=""
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" step=".01" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '11'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mt-2 flex items-center">
+                    <label for="acno" class="ml-4 w-1/3 ltr:mr-0 rtl:ml-2">Default Value</label>
+                    <label class="mb-0 ml-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-0" style="margin-left: 2%;">
+                        <input type="checkbox" class="form-checkbox" />
+                        <span class="peer-checked:text-primary">Tick By Default</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#fff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1 md:col-span-2 xl:col-span-2">
+                        <div class="mt-2 flex items-center">
+                            <label for="acno" class="ml-4 w-1/3 ltr:mr-0 rtl:ml-2">Default Value</label>
+                            <label class="mb-0 ml-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-0" style="margin-left: 2%;">
+                                <input type="checkbox" class="form-checkbox" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '12'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Prefix
+                        </div>
+                        <input type="text" placeholder=""
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow" />
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Starting Number*
+                        </div>
+                        <input type="text" placeholder=""
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow" />
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Suffix
+                        </div>
+                        <input type="text" placeholder=""
+                            class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow" />
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <input type="text" placeholder=""
+                                class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none flex-grow"
+                                style="text-transform: capitalize;" maxlength="60" step=".01" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-3 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '13'">
+            <div class="mb-1 md:col-span-3 xl:col-span-3">
+                <div class="mt-2 flex items-center">
+                    <label for="acno" class="ml-1 mt-1 w-1/3 ltr:mr-0 rtl:ml-1">Show when creating transactions</label>
+                    <label class="mb-0 ml-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-0">
+                        <input type="radio" class="peer form-radio" value="1" formControlName="showTransactions" />
+                        <span class="peer-checked:text-primary">Yes</span>
+                    </label>
+                    <label class="mb-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-2">
+                        <input type="radio" class="peer form-radio" value="0" formControlName="showTransactions" />
+                        <span class="peer-checked:text-primary">No</span>
+                    </label>
+                </div>
+                <div *ngIf="createCustomFieldParams.get('showTransactions')?.value === '1'"
+                    class="mt-2 flex items-center">
+                    <label for="acno" class="ml-1 mt-1 w-1/3 ltr:mr-0 rtl:ml-1">Show in transaction types</label>
+                    <input type="checkbox" class="w-1/3 form-checkbox outline-info"
+                        style="height: 1.2rem; width: 1.2rem" formControlName="showSales" />
+                    <span class="mr-2 peer-checked:text-primary">Sales</span>
+                    <input type="checkbox" class="w-1/3 form-checkbox outline-info mr-4"
+                        style="height: 1.2rem; width: 1.2rem" formControlName="showPurchases" />
+                    <span class="mr-2 peer-checked:text-primary">Purchases</span>
+                </div>
+                <div class="panel ml-0 rounded-md p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Options</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <input #attributevalueContentInput type="text" formControlName="attributevalueContent"
+                                style="text-transform: capitalize;" class="form-input py-1.5 flex-grow mr-4"
+                                placeholder="Enter Option Name" maxlength="40" />
+                            <input type="text" formControlName="attributevalueCode" maxlength="40"
+                                style="text-transform: uppercase;" class="form-input py-1.5 flex-grow mr-4"
+                                placeholder="Enter Option Code" />
+                            <button type="button" (keydown.Tab)="saveOption()" (click)="saveOption()"
+                                class="btn btn-outline-success w-14 h-6 p-0 mt-1">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path opacity="0.5"
+                                        d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                        fill="currentColor" />
+                                    <path
+                                        d="M16.0303 8.96967C16.3232 9.26256 16.3232 9.73744 16.0303 10.0303L11.0303 15.0303C10.7374 15.3232 10.2626 15.3232 9.96967 15.0303L7.96967 13.0303C7.67678 12.7374 7.67678 12.2626 7.96967 11.9697C8.26256 11.6768 8.73744 11.6768 9.03033 11.9697L10.5 13.4393L12.7348 11.2045L14.9697 8.96967C15.2626 8.67678 15.7374 8.67678 16.0303 8.96967Z"
+                                        fill="currentColor" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-2 pb-1.5">
+                        <div class="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                            <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto">
+                                <input [(ngModel)]="searchOption" type="text" class="form-input w-auto text-xs"
+                                    placeholder="Search..." [ngModelOptions]="{standalone: true}" />
+                            </div>
+                        </div>
+                        <div class="datatable mt-1">
+                            <ng-datatable [rows]="createCustomFieldParams.controls['attributeValueItems'].value"
+                                [columns]="optioncols" [sortable]="true" [search]="searchOption"
+                                skin="bh-table-compact bh-table-striped compact-table"
+                                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                                <ng-template slot="action" let-value="data">
+                                    <div class="text-center">
+                                        <button type="button" ngxTippy="Delete" (click)="deleteOption(value)">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                class="h-4.5 w-4.5" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.5001 6H3.5" stroke="#1C274C" stroke-width="1.5"
+                                                    stroke-linecap="round" />
+                                                <path
+                                                    d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                    stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                                                <path opacity="0.5" d="M9.5 11L10 16" stroke="#1C274C"
+                                                    stroke-width="1.5" stroke-linecap="round" />
+                                                <path opacity="0.5" d="M14.5 11L14 16" stroke="#1C274C"
+                                                    stroke-width="1.5" stroke-linecap="round" />
+                                                <path opacity="0.5"
+                                                    d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                    stroke="#1C274C" stroke-width="1.5" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </ng-template>
+                            </ng-datatable>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex" formArrayName="attributeValueItems">
+                            <div style="width: 40%; text-transform: capitalize;"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <ng-select class="custom-multiselect w-full" style="text-transform: capitalize;"
+                                placeholder="{{ createCustomFieldParams.controls['attributePlaceholder'].value }}">
+                                <ng-option *ngFor="let item of validAttributeValueItems; let i = index" [value]="i">
+                                    {{ item.get('attributevalueContent')?.value }}
+                                </ng-option>
+                            </ng-select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-3 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '14'">
+            <div class="mb-1 md:col-span-3 xl:col-span-3">
+                <div class="panel ml-0 rounded-md p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Options</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-2">
+                        <div class="flex">
+                            <input #attributevalueContentInput type="text" formControlName="attributevalueContent"
+                                style="text-transform: capitalize;" class="form-input py-1.5 flex-grow mr-4"
+                                placeholder="Enter Option Name" maxlength="40" />
+                            <input type="text" formControlName="attributevalueCode" maxlength="40"
+                                style="text-transform: uppercase;" class="form-input py-1.5 flex-grow mr-4"
+                                placeholder="Enter Option Code" />
+                            <button type="button" (keydown.Tab)="saveOption()" (click)="saveOption()"
+                                class="btn btn-outline-success w-14 h-6 p-0 mt-1">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path opacity="0.5"
+                                        d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                        fill="currentColor" />
+                                    <path
+                                        d="M16.0303 8.96967C16.3232 9.26256 16.3232 9.73744 16.0303 10.0303L11.0303 15.0303C10.7374 15.3232 10.2626 15.3232 9.96967 15.0303L7.96967 13.0303C7.67678 12.7374 7.67678 12.2626 7.96967 11.9697C8.26256 11.6768 8.73744 11.6768 9.03033 11.9697L10.5 13.4393L12.7348 11.2045L14.9697 8.96967C15.2626 8.67678 15.7374 8.67678 16.0303 8.96967Z"
+                                        fill="currentColor" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-2 pb-1.5">
+                        <div class="mb-5 flex flex-col gap-5 md:flex-row md:items-center">
+                            <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto">
+                                <input [(ngModel)]="searchOption" type="text" class="form-input w-auto text-xs"
+                                    placeholder="Search..." [ngModelOptions]="{standalone: true}" />
+                            </div>
+                        </div>
+                        <div class="datatable mt-1">
+                            <ng-datatable [rows]="createCustomFieldParams.controls['attributeValueItems'].value"
+                                [columns]="optioncols" [sortable]="true" [search]="searchOption"
+                                skin="bh-table-compact bh-table-striped compact-table"
+                                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                                <ng-template slot="action" let-value="data">
+                                    <div class="text-center">
+                                        <button type="button" ngxTippy="Delete" (click)="deleteOption(value)">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                class="h-4.5 w-4.5" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.5001 6H3.5" stroke="#1C274C" stroke-width="1.5"
+                                                    stroke-linecap="round" />
+                                                <path
+                                                    d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                    stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                                                <path opacity="0.5" d="M9.5 11L10 16" stroke="#1C274C"
+                                                    stroke-width="1.5" stroke-linecap="round" />
+                                                <path opacity="0.5" d="M14.5 11L14 16" stroke="#1C274C"
+                                                    stroke-width="1.5" stroke-linecap="round" />
+                                                <path opacity="0.5"
+                                                    d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                    stroke="#1C274C" stroke-width="1.5" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </ng-template>
+                            </ng-datatable>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <ng-select [items]="createCustomFieldParams.controls['attributeValueItems'].value"
+                                class="custom-multiselect w-full" [closeOnSelect]="false" [multiple]="true"
+                                bindLabel="attributevalueContent" bindValue="attributevalueContent"
+                                placeholder="{{ createCustomFieldParams.controls['attributePlaceholder'].value }}"
+                                [hideSelected]="true">
+                                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                                    <input id="item-{{ index }}" type="checkbox" /> {{ item.attributevalueContent}}
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-3 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '15'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mt-2 flex items-center">
+                    <label for="acno" class="ml-1 mt-1 w-1/3 ltr:mr-0 rtl:ml-1">Show when creating transactions</label>
+                    <label class="mb-0 ml-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-0">
+                        <input type="radio" class="peer form-radio" value="1" formControlName="showTransactions" />
+                        <span class="peer-checked:text-primary">Yes</span>
+                    </label>
+                    <label class="mb-0 w-1/3 inline-flex ltr:ml-0 rtl:mr-2">
+                        <input type="radio" class="peer form-radio" value="0" formControlName="showTransactions" />
+                        <span class="peer-checked:text-primary">No</span>
+                    </label>
+                </div>
+                <div *ngIf="createCustomFieldParams.get('showTransactions')?.value === '1'"
+                    class="mt-2 flex items-center">
+                    <label for="acno" class="ml-1 mt-1 w-1/3 ltr:mr-0 rtl:ml-1">Show in transaction types</label>
+                    <input type="checkbox" class="w-1/3 form-checkbox outline-info"
+                        style="height: 1.2rem; width: 1.2rem" formControlName="showSales" />
+                    <span class="mr-2 peer-checked:text-primary">Sales</span>
+                    <input type="checkbox" class="w-1/3 form-checkbox outline-info mr-4"
+                        style="height: 1.2rem; width: 1.2rem" formControlName="showPurchases" />
+                    <span class="mr-2 peer-checked:text-primary">Purchases</span>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="mb-1">
+                        <div class="flex">
+                            <div style="width: 40%" style="text-transform: capitalize"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                {{ createCustomFieldParams.controls['attributeName'].value }}
+                            </div>
+                            <textarea rows="3" class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                style="text-transform: capitalize"
+                                placeholder="{{ createCustomFieldParams.controls['attributePlaceholder'].value }}"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- <div class="xs:grid-cols-1 grid grid-cols-1 gap-3 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5"
+            *ngIf="createCustomFieldParams.get('attributeType')?.value === '16'">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mt-2 flex items-center">
+                    <label for="acno" class="ml-4 mt-1 w-1/3 ltr:mr-0 rtl:ml-2">File Type</label>
+                    <label class="inline-flex cursor-pointer">
+                        <input type="checkbox" name="qwerty" class="form-checkbox" />
+                        <span class="text-white-dark">Image</span>
+                    </label>
+                    <label class="inline-flex cursor-pointer">
+                        <input type="checkbox" name="qwerty" class="form-checkbox" />
+                        <span class="text-white-dark">Document</span>
+                    </label>
+                    <label class="inline-flex cursor-pointer">
+                        <input type="checkbox" name="qwerty" class="form-checkbox" />
+                        <span class="text-white-dark">PDF</span>
+                    </label>
+                    <label class="inline-flex cursor-pointer">
+                        <input type="checkbox" name="qwerty" class="form-checkbox" />
+                        <span class="text-white-dark">All Files</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="panel ml-0 rounded-md bg-[#eff7fd] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="flex items-center justify-between">
+                        <div class="text-md"><b>Preview</b></div>
+                    </div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="flex flex-col items-center">
+                        <div class="flex flex-col items-center justify-center">
+                            <img [src]="itemImageUrl" alt="" class="mb-5 h-24 w-24 rounded-full object-cover" />
+                            <button type="button" class="btn btn-outline-primary" (click)="file.click()">
+                                UPLOAD
+                            </button>
+                            <input id="file-input" type="file" #file style="display: none"
+                                (change)="onFileChanged($event)" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+        <div class="mt-8 flex items-center justify-end">
+            <button type="button" class="btn btn-outline-danger" (click)="onDiscard()">DISCARD</button>
+            <button type="submit" class="btn btn-primary ltr:ml-4 rtl:mr-4">
+                <ng-container *ngIf="is_btn_active==true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </ng-container>
+                CREATE</button>
+        </div>
+    </form>
+</div>

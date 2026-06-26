@@ -1,0 +1,253 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-master-list-new']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Inventory</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-master-list-new']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Item Master</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a *ngIf="itemId == 0" [routerLink]="['/access-module/inventory/item-master-list/item-master-new']"
+                class="text-primary">Item Master Create</a>
+            <a *ngIf="itemId != 0" class="text-primary">Item Master Update</a>
+        </li>
+    </ol>
+</div>
+
+<div class="panel">
+    <div class="mb-2">
+        <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+            <div class=":ml-auto flex items-center gap-5 rtl:mr-auto" style="min-width: 16%">
+                <h5 class="text-lg font-semibold dark:text-white-light">Medicine Master Management</h5>
+            </div>
+        </div>
+
+        <form [formGroup]="itemMasterParams">
+
+            <div class="grid grid-cols-12 gap-2">
+
+                <!-- LEFT SECTION -->
+                <div class="col-span-12 lg:col-span-8 space-y-6">
+
+                    <!-- BASIC INFO -->
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+
+                        <h3 class="text-lg font-semibold text-blue-600 mb-5">
+                            Basic Information
+                        </h3>
+
+                        <div class="grid md:grid-cols-3 gap-4">
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Medicine Code *
+                                </label>
+                                <input formControlName="itemasterNumber"
+                                    placeholder="Enter Medicine Code (e.g. MED00123)"
+                                    class="w-full h-11 px-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Category *
+                                </label>
+                                <ng-select [items]="categoryList" bindLabel="itemcategoryName"
+                                    bindValue="itemcategoryId" placeholder="Select Category"
+                                    formControlName="itemcategoryId">
+                                </ng-select>
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    HSN Code
+                                </label>
+                                <input formControlName="medicineHsnCode" placeholder="Enter HSN Code"
+                                    class="w-full h-11 px-3 border rounded-lg">
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Medicine Name *
+                                </label>
+                                <input formControlName="itemasterName" placeholder="Enter Medicine Name"
+                                    class="w-full h-11 px-3 border rounded-lg">
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Dosage Form *
+                                </label>
+                                <ng-select [items]="subcategoryList" bindLabel="itemsubcategoryName"
+                                    bindValue="itemsubcategoryId"
+                                    placeholder="Select Dosage Form (Tablet, Capsule, Syrup...)"
+                                    formControlName="itemSubCategoryId">
+                                </ng-select>
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Schedule Type
+                                </label>
+                                <ng-select [items]="scheduleTypeList" bindLabel="name" bindValue="id"
+                                    placeholder="Select Schedule Type (H, H1, X...)" formControlName="itemVehBrandId">
+                                </ng-select>
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Generic Name *
+                                </label>
+                                <input formControlName="medicineGenericName" placeholder="Enter Generic Name"
+                                    class="w-full h-11 px-3 border rounded-lg">
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Strength
+                                </label>
+                                <input formControlName="medicineStrength" placeholder="e.g. 500mg, 10ml, 5mg"
+                                    class="w-full h-11 px-3 border rounded-lg">
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Prescription Required
+                                </label>
+                                <div class="flex gap-6 mt-3">
+                                    <label class="flex items-center gap-2">
+                                        <input type="radio" formControlName="prescriptionRequired" [value]="true">
+                                        Yes
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="radio" formControlName="prescriptionRequired" [value]="false">
+                                        No
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Manufacturer *
+                                </label>
+                                <ng-select [items]="brandList" bindLabel="itembrandName" bindValue="itembrandId"
+                                    placeholder="Select Manufacturer" formControlName="itemBrandId">
+                                </ng-select>
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium">
+                                    Unit *
+                                </label>
+                                <ng-select [items]="unitList" bindLabel="itemunitName" bindValue="itemunitId"
+                                    placeholder="Select Unit" formControlName="itemUnitId">
+                                </ng-select>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PRICING -->
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+
+                        <h3 class="text-lg font-semibold text-green-600 mb-5">
+                            Pricing & Tax Information
+                        </h3>
+
+                        <div class="grid md:grid-cols-4 gap-4">
+
+                            <input formControlName="itemasterBaseprice" placeholder="0.00"
+                                class="w-full h-11 px-3 border rounded-lg">
+
+                            <input formControlName="itemasterSpecialprice" placeholder="0.00"
+                                class="w-full h-11 px-3 border rounded-lg">
+
+                            <input formControlName="sellingPrice" placeholder="Selling Price"
+                                class="w-full h-11 px-3 border rounded-lg">
+
+                            <ng-select placeholder="Select GST"></ng-select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- STOCK -->
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+
+                        <h3 class="text-lg font-semibold text-purple-600 mb-5">
+                            Inventory & Stock Information
+                        </h3>
+
+                        <div class="grid md:grid-cols-4 gap-4">
+
+                            <input formControlName="itemasterMinStock" placeholder="0"
+                                class="w-full h-11 px-3 border rounded-lg">
+
+                            <input formControlName="reorderLevel" placeholder="Reorder Level"
+                                class="w-full h-11 px-3 border rounded-lg">
+
+                            <input formControlName="rackLocation" placeholder="Rack Location"
+                                class="w-full h-11 px-3 border rounded-lg">
+
+                            <input formControlName="shelfBin" placeholder="Shelf / Bin"
+                                class="w-full h-11 px-3 border rounded-lg">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- RIGHT SIDE -->
+                <div class="col-span-12 lg:col-span-4 space-y-6">
+
+                    <!-- IMAGE -->
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <h3 class="text-lg font-semibold text-blue-600 mb-5">Medicine Image</h3>
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center bg-gray-50">
+                            <img [src]="itemImageUrl" class="h-24 w-24 mx-auto object-cover rounded-lg mb-4">
+                            <button type="button" (click)="file.click()" class="btn btn-primary btn-sm">Upload
+                                Image</button>
+                            <input #file hidden type="file" (change)="onFileChanged($event)">
+                        </div>
+                    </div>
+
+                    <!-- BATCH -->
+                    <div class="bg-white rounded-xl shadow-sm border p-6">
+                        <h3 class="text-lg font-semibold text-violet-600 mb-5">Batch Information</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <input formControlName="itemasterManufactureNumber" type="text"
+                                    class="form-input w-full" placeholder="Batch Number">
+                            </div>
+                            <div>
+                                <input formControlName="manufacturingDate" type="date" class="form-input w-full">
+                            </div>
+                            <div>
+                                <input formControlName="expiryDate" type="date" class="form-input w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- FOOTER BUTTONS -->
+            <div class="flex justify-end gap-4 mt-8">
+                <button type="button" class="btn btn-outline-primary">Save & Clear</button>
+                <button type="submit" class="btn btn-primary" [disabled]="itemMasterParams.invalid">Save
+                    Medicine</button>
+            </div>
+        </form>
+    </div>
+</div>

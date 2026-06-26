@@ -1,0 +1,17 @@
+<div class="panel h-full" *ngIf="salesPerformance != null">
+    <div class="mb-5 flex items-center justify-between dark:text-white-light">
+        <h5 class="text-lg font-semibold" *ngIf="selectedBranchDetails == null">Sales Performance- {{
+            companyStock.stockCompany.companyName }}</h5>
+        <h5 class="text-lg font-semibold" *ngIf="selectedBranchDetails != null">
+            Sales Performance- {{ companyStock.stockCompany.companyName }} - {{ selectedBranchDetails.branchName }}
+        </h5>
+    </div>
+    <!-- <p class="text-lg dark:text-white-light/90">Total Profit <span class="ml-2 text-primary">$10,840</span></p> -->
+    <div class="relative overflow-hidden">
+        <apx-chart [series]="salesPerformance.series" [chart]="salesPerformance.chart"
+            [colors]="salesPerformance.colors" [dataLabels]="salesPerformance.dataLabels"
+            [stroke]="salesPerformance.stroke" [plotOptions]="salesPerformance.plotOptions"
+            [grid]="salesPerformance.grid" [xaxis]="salesPerformance.xaxis" [yaxis]="salesPerformance.yaxis"
+            [tooltip]="salesPerformance.tooltip" class="rounded-lg bg-white dark:bg-black"></apx-chart>
+    </div>
+</div>

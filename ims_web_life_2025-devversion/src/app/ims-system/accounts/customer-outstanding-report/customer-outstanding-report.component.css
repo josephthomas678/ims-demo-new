@@ -1,0 +1,8 @@
+tr:hover {
+  background-color: #f8f9fa;
+}
+
+.table-container {
+  max-height: 65vh;
+  overflow-y: auto;
+}

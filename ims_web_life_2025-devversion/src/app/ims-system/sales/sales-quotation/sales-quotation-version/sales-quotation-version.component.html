@@ -1,0 +1,226 @@
+<div style="display: flex; justify-content: flex-end" class="mt-5">
+    <button type="button" class="btn btn-outline-primary btn-sm" style="float: right"
+        (click)="createQuoteVersion()">CREATE NEW QUOTE VERSION</button>
+</div>
+<ng-container>
+    <div class="borderRow">
+        <div class="mb-2 grid grid-cols-1 gap-1 md:grid-cols-2 lg:grid-cols-2" style="align-items: center;">
+            <div>
+                <h3 class="m-0 dark:text-white-dark" style="font-weight: 900;">qwerty</h3>
+            </div>
+            <div style="display: flex; justify-content: flex-end">
+                <button type="button" class="btn btn-success btn-sm mr-4" (click)="openQuoteVersion(item_version)">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="18" width="18">
+                        <path stroke-linecap="round" stroke-width="1.5" stroke="#ffffff"
+                            d="M14.3601 4.07866L15.2869 3.15178C16.8226 1.61607 19.3125 1.61607 20.8482 3.15178C22.3839 4.68748 22.3839 7.17735 20.8482 8.71306L19.9213 9.63993M14.3601 4.07866C14.3601 4.07866 14.4759 6.04828 16.2138 7.78618C17.9517 9.52407 19.9213 9.63993 19.9213 9.63993M14.3601 4.07866L12 6.43872M19.9213 9.63993L14.6607 14.9006L11.5613 18L11.4001 18.1612C10.8229 18.7383 10.5344 19.0269 10.2162 19.2751C9.84082 19.5679 9.43469 19.8189 9.00498 20.0237C8.6407 20.1973 8.25352 20.3263 7.47918 20.5844L4.19792 21.6782M4.19792 21.6782L3.39584 21.9456C3.01478 22.0726 2.59466 21.9734 2.31063 21.6894C2.0266 21.4053 1.92743 20.9852 2.05445 20.6042L2.32181 19.8021M4.19792 21.6782L2.32181 19.8021M2.32181 19.8021L3.41556 16.5208C3.67368 15.7465 3.80273 15.3593 3.97634 14.995C4.18114 14.5653 4.43213 14.1592 4.7249 13.7838C4.97308 13.4656 5.26166 13.1771 5.83882 12.5999L8.5 9.93872">
+                        </path>
+                    </svg>
+                    EDIT
+                </button>
+                <div hlMenu class="dropdown">
+                    <button type="button" hlMenuButton class="btn btn-warning btn-sm dropdown-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" height="18" width="18">
+                            <path stroke-linecap="round" stroke-width="1.5" stroke="#ffffff" d="M9 10H6"></path>
+                            <path stroke-linecap="round" stroke-width="1.5" stroke="#ffffff" d="M19 14L5 14"></path>
+                            <circle fill="#ffffff" r="1" cy="10" cx="17"></circle>
+                            <path stroke-linecap="round" stroke-width="1.5" stroke="#ffffff" d="M15 16.5H9"></path>
+                            <path stroke-linecap="round" stroke-width="1.5" stroke="#ffffff" d="M13 19H9"></path>
+                            <path stroke-linecap="round" stroke-width="1.5" stroke="#ffffff"
+                                d="M22 12C22 14.8284 22 16.2426 21.1213 17.1213C20.48 17.7626 19.5535 17.9359 18 17.9827M6 17.9827C4.44655 17.9359 3.51998 17.7626 2.87868 17.1213C2 16.2426 2 14.8284 2 12C2 9.17157 2 7.75736 2.87868 6.87868C3.75736 6 5.17157 6 8 6H16C18.8284 6 20.2426 6 21.1213 6.87868C21.4211 7.17848 21.6186 7.54062 21.7487 8">
+                            </path>
+                            <path stroke-linecap="round" stroke-width="1.5" stroke="#ffffff"
+                                d="M17.9827 6C17.9359 4.44655 17.7626 3.51998 17.1213 2.87868C16.2426 2 14.8284 2 12 2C9.17157 2 7.75736 2 6.87868 2.87868C6.23738 3.51998 6.06413 4.44655 6.01732 6M18 15V16C18 18.8284 18 20.2426 17.1213 21.1213C16.48 21.7626 15.5535 21.9359 14 21.9827M6 15V16C6 18.8284 6 20.2426 6.87868 21.1213C7.51998 21.7626 8.44655 21.9359 10 21.9827">
+                            </path>
+                        </svg>
+                        PRINT
+                    </button>
+                    <ul *hlMenuItems class="whitespace-nowrap ltr:right-0 rtl:left-0">
+                        <li><a (click)="printQuoteVersion(item_version,1)">Grouped View</a></li>
+                        <li><a (click)="printQuoteVersion(item_version,3)">Combined Labour And Parts View</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <hr class="my-2 dark:border-[#191e3a]" style="border: 1px solid #eee" />
+        <div class="mb-2 grid grid-cols-1 gap-1 md:grid-cols-5 lg:grid-cols-5" style="align-items: center;">
+            <div>
+                Created On: <b></b>
+            </div>
+            <div>
+                Item Total:
+                <b></b>
+            </div>
+            <div>
+                VAT Total:
+                <b></b>
+            </div>
+            <div>
+                Discount Total:
+                <b></b>
+            </div>
+            <div>
+                Grand Total:
+                <b>AED </b>
+            </div>
+        </div>
+        <hr class="my-2 dark:border-[#191e3a]" style="border: 1px solid #eee" />
+        <div class="mb-2 grid grid-cols-1 gap-1 md:grid-cols-3 lg:grid-cols-3" style="align-items: center;">
+            <div>
+                <label class="inline-flex cursor-pointer">
+                    <input type="checkbox" name="qwerty" class="form-checkbox" />
+                    <span class="text-white-dark">Recommended</span>
+                </label>
+            </div>
+            <div>
+            </div>
+            <div style="text-align: right">
+                <label class="inline-flex cursor-pointer">
+                    <input type="checkbox" name="qazwsx" class="form-checkbox" />
+                    <span class="text-white-dark">Selected Option</span>
+                </label>
+            </div>
+        </div>
+    </div>
+</ng-container>
+<div style="display: flex; justify-content: flex-end" class="mt-5">
+    <button type="button" (click)="printComboQuote()" class="btn btn-outline-success btn-sm" style="float: left"
+        id="auto_trigger" *ngIf="printList.length > 0">Print Combined Quote</button>
+</div>
+<modal #versioCreate class="modal-top animate animate-slide-in-down extra-large-modal" [closeOnOutsideClick]="false"
+    style="max-width: 90vw;">
+    <ng-template #modalHeader>
+        <div>Quote Version Create - <b>qwertyy</b></div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="scroll-body">
+            <div class="mb-2 grid grid-cols-1 gap-1 md:grid-cols-4 lg:grid-cols-4">
+                <div>
+                    <label>Customer: <b></b></label>
+                </div>
+                <div>
+                    <label>Contact: <b></b></label>
+                </div>
+                <div>
+                    <label><b></b></label>
+                </div>
+                <div>
+                    <label><b></b></label>
+                </div>
+            </div>
+            <hr class="my-2 dark:border-[#191e3a]" style="border: 1px solid #eee;border: 1px solid #ddd;" />
+            <table id="main_table" style="font-size: 0.9vw; font-weight: 600;" class="table-hover">
+                <thead>
+                    <tr style="background-color: #eee !important;">
+                        <th colspan="8" style="text-align:center;padding: 2px;">SPARES</th>
+                    </tr>
+                    <tr>
+                        <th style="text-align: left;border: 1px solid #ddd;padding: 2px;">Part Name</th>
+                        <th style="text-align: left;border: 1px solid #ddd;padding: 2px;">Part Brand</th>
+                        <th style="text-align: left;border: 1px solid #ddd;padding: 2px;">Part Type</th>
+                        <th style="text-align: center;border: 1px solid #ddd;padding: 2px;">Quantity</th>
+                        <th style="text-align: left;border: 1px solid #ddd;padding: 2px;">Availability</th>
+                        <th style="text-align: right;border: 1px solid #ddd;padding: 2px;">Unit Price</th>
+                        <th style="text-align: right;border: 1px solid #ddd;padding: 2px;">Sub Total</th>
+                        <th style="text-align: center;border: 1px solid #ddd;padding: 2px;">Action</th>
+                    </tr>
+                </thead>
+                <!-- <ng-container *ngFor="let item_master of qt_spare_item; let j = index">
+                    <tbody class="master">
+                        <ng-container *ngFor="let item_data of item_master.item_p_types; let i = index">
+                            <tr class="item_row" *ngIf="
+                      item_data.item_type == 1 &&
+                      item_data.item_delete_flag == false && 
+                      item_data.qit_delete_flag =='0'
+                    ">
+                                <td [attr.rowspan]="item_master.item_p_types.length" class="include" *ngIf="i == 0"
+                                    style="text-align: left;padding: 2px;border: 1px solid #ddd;">
+                                    {{ item_data.item_name }}
+                                </td>
+                                <td style="text-align: left;padding: 2px;border: 1px solid #ddd;">{{
+                                    item_data.brand_name
+                                    }}({{ item_data.brand_code }})</td>
+                                <td style="text-align: left;padding: 2px;border: 1px solid #ddd;">{{ item_data.qit_type
+                                    }}
+                                </td>
+                                <td style="text-align: center;padding: 2px;border: 1px solid #ddd;">
+                                    {{ item_data.item_qty | number : "1.2-2" }}
+                                </td>
+                                <td style="text-align: left;padding: 2px;border: 1px solid #ddd;">{{
+                                    item_data.qit_availability }}</td>
+                                <td style="text-align: right;padding: 2px;border: 1px solid #ddd;">
+                                    {{ item_data.qit_unit_price | number : "1.2-2" }}
+                                </td>
+                                <td style="text-align: right;padding: 2px;border: 1px solid #ddd;">
+                                    {{
+                                    item_data.qit_unit_price * item_data.item_qty
+                                    | number : "1.2-2"
+                                    }}
+                                </td>
+                                <td style="text-align: right;padding: 2px;border: 1px solid #ddd;" *ngIf="marginFlag">
+                                    {{
+                                    item_data.qit_margin_price
+                                    | number : "1.2-2"
+                                    }}
+                                </td>
+                                <td style="text-align: center;padding: 2px;border: 1px solid #ddd;">
+
+                                    <input type="checkbox" [(ngModel)]="item_data.selected_flag"
+                                        name="item_data_p_{{ i }}" (change)="
+                              groupCheckValue(
+                                $event,
+                                item_data,
+                                item_master.item_p_types
+                              )" class=" form-checkbox" [ngModelOptions]="{ standalone: true }" />
+                                </td>
+                            </tr>
+                        </ng-container>
+                    </tbody>
+                </ng-container> -->
+            </table>
+            <div class="mt-3 mb-2 grid grid-cols-12 gap-1 md:grid-cols-12 lg:grid-cols-12">
+                <div class="col-span-5">
+                    <label>Additional Notes </label>
+                    <textarea rows="6" nbInput fullWidth placeholder="Notes" class="form-input"
+                        maxlength="8000"></textarea>
+                </div>
+                <div class="col-span-7">
+                    <div class="mb-2 grid grid-cols-12 gap-1 md:grid-cols-12 lg:grid-cols-12">
+                        <div style="text-align: right" class="col-span-10">
+                            <label>Total Spare Amount AED : </label>
+                        </div>
+                        <div style="text-align: right" class="col-span-2">
+                            <b>{{ spare_total | number : "1.2-2" }}</b>
+                        </div>
+                    </div>
+                    <div class="mb-2 grid grid-cols-12 gap-1 md:grid-cols-12 lg:grid-cols-12">
+                        <div style="text-align: right" class="col-span-10">
+                            <label>VAT : </label>
+                        </div>
+                        <div style="text-align: right" class="col-span-2">
+                            <b>{{ quote_vat | number : "1.2-2" }}</b>
+                        </div>
+                    </div>
+                    <div class="mb-2 grid grid-cols-12 gap-1 md:grid-cols-12 lg:grid-cols-12">
+                        <div style="text-align: right" class="col-span-10">
+                            <label>Grand Total: </label>
+                        </div>
+                        <div style="text-align: right;font-size: 1.5vw;font-weight: 800;" class="col-span-2">
+                            <b>hjjhhkjhh</b>
+                        </div>
+                    </div>
+                    <div class="mb-2 grid grid-cols-1 gap-1" style="text-align: right; text-transform: capitalize">
+                        <b>kjhkjhkhkj Dirhams Only</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+    <ng-template #modalFooter>
+        <button type="button" style="float: left;" (click)="versioCreate.close()"
+            class="btn btn-danger ltr:ml-4 rtl:mr-4">CLOSE</button>
+        <button type="button" *ngIf="selected_grouping_count == 0 && grouped_items.length > 0"
+            (click)="saveQuoteVersion()" class="btn btn-success ltr:ml-4 rtl:mr-4">SAVE QUOTE VERSION</button>
+        <button type="button" *ngIf="selected_grouping_count > 0" (click)="groupItems()"
+            class="btn btn-warning ltr:ml-4 rtl:mr-4">Group Items</button>
+    </ng-template>
+</modal>

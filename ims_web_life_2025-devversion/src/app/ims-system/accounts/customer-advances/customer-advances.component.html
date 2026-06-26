@@ -1,0 +1,537 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/customer-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Customer</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Advances</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1.5">
+        <div class="mb-5 flex flex-col gap-4 md:flex-row md:items-center">
+            <h5 class="text-lg font-semibold dark:text-white-light">Customer Advance Management</h5>
+            <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto">
+                <button type="button" class="btn btn-primary btn-sm" (click)="toggle_add_advance()">ADD ADVANCE</button>
+            </div>
+        </div>
+    <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto">
+
+        <form [formGroup]="advanceCalendarform" class="text-xs flex-1 w-full">
+            <ng2-flatpickr [config]="advanceCalendar" (change)="DateFilter($event,false)" formControlName="date3"
+                addClass="form-input"></ng2-flatpickr>
+        </form>
+        <div class="flex-1">
+        <ng-select
+            class="custom-multiselect-small w-full"
+            [(ngModel)]="selectedCustomerId"
+            (change)="onCustomerSelect($event)"
+            placeholder="Search and Select Customer"
+            [searchable]="true"
+            [clearable]="true"
+            [loading]="itemsLoad"
+            [bindValue]="'customerId'"
+            [bindLabel]="'customerName'"
+        >
+            <!-- If empty -->
+            <ng-option *ngIf="!customerList || customerList.length === 0" [disabled]="true">
+                No Customers Available
+            </ng-option>
+
+            <!-- Customer list -->
+            <ng-option *ngFor="let customer of customerList" [value]="customer.customerId">
+                <div class="flex flex-col leading-tight">
+                    <span class="font-semibold text-gray-800">
+                        {{ customer.customerName | titlecase }}
+                    </span>
+                    <small class="text-gray-500">
+                        {{ customer.customerCountryCode }} {{ customer.customerContactNumber }}
+                    </small>
+                </div>
+            </ng-option>
+        </ng-select>
+        </div>
+        <div class="flex-1">
+
+        </div>
+        <div class="flex-1">
+
+        </div>
+        <div class="flex-1">
+            <!-- <input [(ngModel)]="filteredsalesInvoiceListParams.salesorderInvoiceNumber" type="text"
+                (keydown.enter)="getAllSalesList()" class="form-input text-xs flex-1"
+                placeholder="Search Invoice Number" /> -->
+        </div>
+        <div class="flex-1">
+            <!-- <ng-select class="custom-multiselect-small ml-1 w-full"
+                [(ngModel)]="filteredsalesInvoiceListParams.customerId" (change)="getAllSalesList()"
+                [items]="customerList" bindLabel="customerName" bindValue="customerId" placeholder="Select Customer">
+                <ng-template ng-option-tmp let-customer="item">
+                    <strong>{{ customer.customerName | titlecase }}</strong> -
+                    <span class="text-gray-500">{{ customer.customerCountryCode }}
+                        <span>{{ customer.customerContactNumber }}</span></span>
+                </ng-template>
+            </ng-select> -->
+        </div>
+        <button type="button" class="btn btn-outline-info btn-sm" (click)="loadAdvanceData()" [disabled]="itemsLoad">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path opacity="0.5"
+                    d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                    fill="currentColor" />
+                <path
+                    d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                    fill="currentColor" />
+            </svg>
+        </button>
+    </div>
+    <div class="datatable  mt-1 relative min-h-[200px]">
+        <div *ngIf="itemsLoad"
+            class="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-white bg-opacity-50 z-10">
+            <span class="h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary"></span>
+        </div>
+        <ng-datatable [rows]="advanceList" [totalRows]="totalRows" [columns]="cols" [sortable]="true"
+            [isServerMode]="false" [loading]="itemsLoad" [page]="filteredadvanceListParams.page"
+            [pageSize]="filteredadvanceListParams.size" paginationInfo="{0} to {1} of {2}"
+            (changeServer)="changeServer($event)" skin="bh-table-compact bh-table-striped compact-table"
+            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+            <ng-template slot="salesorderInvoiceNumber" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3">
+                        {{ row.salesorderInvoiceNumber | uppercase }}
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="receiverName" let-row="data">
+                <div class="">
+                    <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                        <span class="badge badge-outline-warning"> {{row.receiverName |titlecase}}</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="advanceReceivedDate" let-row="data">
+                <div class="">
+                    <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                        {{ row.advanceReceivedDate | date : 'dd-MM-yyyy' }}
+                    </div>
+                </div>
+            </ng-template>
+
+            <ng-template slot="action" let-value="data">
+                <div class="text-center">
+                        <button *ngIf="hasPermission(60, 'featureEditFlag')"   
+                            type="button" ngxTippy="Edit"
+                            (click)="editAdvanceDetails(value)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="h-4.5 w-4.5"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.5999C5.26166 13.1771 4.97308 13.4656 4.7249 13.7838C4.43213 14.1592 4.18114 14.5653 3.97634 14.995C3.80273 15.3593 3.67368 15.7465 3.41556 16.5208L2.32181 19.8021L2.05445 20.6042C1.92743 20.9852 2.0266 21.4053 2.31063 21.6894C2.59466 21.9734 3.01478 22.0726 3.39584 21.9456L4.19792 21.6782L7.47918 20.5844L7.47919 20.5844C8.25353 20.3263 8.6407 20.1973 9.00498 20.0237C9.43469 19.8189 9.84082 19.5679 10.2162 19.2751C10.5344 19.0269 10.8229 18.7383 11.4001 18.1612L11.4001 18.1612L19.9213 9.63993L20.8482 8.71306C22.3839 7.17735 22.3839 4.68748 20.8482 3.15178C19.3125 1.61607 16.8226 1.61607 15.2869 3.15178Z"
+                                    stroke="currentColor" stroke-width="1.5" />
+                                <path opacity="0.5"
+                                    d="M14.36 4.07812C14.36 4.07812 14.4759 6.04774 16.2138 7.78564C17.9517 9.52354 19.9213 9.6394 19.9213 9.6394M4.19789 21.6777L2.32178 19.8015"
+                                    stroke="currentColor" stroke-width="1.5" />
+                            </svg>
+                        </button>
+                    <button type="button" class="ml-2" ngxTippy="View" *ngIf="hasPermission(60, 'featureViewFlag')"
+                        (click)=" viewAdvanceDetails(value)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                        fill="currentColor" />
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                        fill="currentColor" />
+                    <g opacity="0.5">
+                        <path
+                            d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                            fill="currentColor" />
+                        <path
+                            d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                            fill="currentColor" />
+                    </g>
+                    <path opacity="0.5"
+                        d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                        fill="currentColor" />
+                    <path
+                        d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                        fill="currentColor" />
+                    <path
+                        d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                        fill="currentColor" />
+                </svg>
+                    </button>
+                </div>
+            </ng-template>
+        </ng-datatable>
+    </div>
+</div>
+<modal #ReceiptPaymentMethodModal class="no-footer" class="modal-top animate animate-slide-in-down xxl-modal call-view no-close" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="border-b border-gray-300 py-2 text-xl font-medium text-gray-800">
+            Advance Amount
+            <span style="color: blue">
+                <!-- {{
+                (invoiceDetails?.salesorderTotal || 0) + (invoiceDetails?.salesorderVAT || 0) -
+                (invoiceDetails?.salesorderDiscount || 0) | number : '1.2-2'
+                }} -->
+            </span>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
+            <div class="flex items-center gap-4 ltr:mr-auto rtl:ml-auto">
+                <div class="max-w-[250px] flex-1">
+                    <label>Select Customer<span style="color: red">*</span></label>
+
+                    <ng-select
+                        class="custom-multiselect-small mt-2 w-full"
+                        appendTo="body"
+                        [(ngModel)]="selectedCustomerId"
+                        (change)="onCustomerSelect($event)"
+                        placeholder="Search and Select Customer"
+                        [searchable]="true"
+                        [clearable]="true"
+                        [loading]="itemsLoad"
+                        [bindValue]="'customerId'"
+                        [bindLabel]="'customerName'"
+                    >
+                        <!-- If empty list -->
+                        <ng-option *ngIf="!customerList || customerList.length === 0" [disabled]="true"> No Customers Available </ng-option>
+
+                        <!-- Customer list -->
+                        <ng-option *ngFor="let customer of customerList" [value]="customer.customerId">
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold text-dark">{{ customer.customerName | titlecase }}</span>
+
+                                <small class="text-muted"> {{ customer.customerCountryCode }} {{ customer.customerContactNumber }} </small>
+                            </div>
+                        </ng-option>
+                    </ng-select>
+                </div>
+                <div class="max-w-[250px] flex-1">
+                    <label>Payment Method<span style="color: red">*</span></label>
+                    <ng-select
+                        class="custom-multiselect-small mt-2 w-full"
+                        appendTo="body"
+                        formControlName="paymentMethod"
+                        (change)="onChangePaymentMethod($event)"
+                        placeholder="Select Payment Method"
+                    >
+                        <ng-option value="" disabled>Select Payment Method</ng-option>
+                        <ng-option *ngFor="let method of paymentMethodsList" [value]="method.paymentMethodId">
+                            {{ method.paymentMethodName | titlecase }}
+                        </ng-option>
+                    </ng-select>
+                    <ng-container *ngIf="paymentForm.controls['paymentMethod'].errors">
+                        <p class="mt-1 text-right text-danger" *ngIf="isSubmitParams && paymentForm.controls['paymentMethod'].errors['required']">
+                            Select Payment Method
+                        </p>
+                    </ng-container>
+                </div>
+            </div>
+            <div class="mt-2 flex items-center gap-1 ltr:mr-auto rtl:ml-auto">
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Select Received By <span class="text-red-500">*</span></label>
+                    <ng-select
+                        formControlName="advanceCreatedBy"
+                        appendTo="body"
+                        (change)="onChangeReceiver($event)"
+                        class="custom-multiselect-small w-full"
+                        [items]="userList"
+                        bindLabel="userName"
+                        bindValue="userId"
+                        placeholder="Select Received By"
+                    >
+                        <ng-option value="" disabled>Select Received By</ng-option>
+                    </ng-select>
+                    <ng-container *ngIf="paymentForm.controls['advanceCreatedBy'].errors">
+                        <p class="mt-1 text-right text-danger" *ngIf="isSubmitParams && paymentForm.controls['advanceCreatedBy'].errors['required']">
+                            Select Received By
+                        </p>
+                    </ng-container>
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsBankName')?.value">
+                    <label>Bank Name <span class="text-red-500">*</span></label>
+                    <ng-select
+                        formControlName="advancepaymentBankId"
+                        appendTo="body"
+                        class="custom-multiselect-small w-full"
+                        [items]="bankList"
+                        bindLabel="bankName"
+                        bindValue="bankId"
+                        placeholder="Choose Bank"
+                        (change)="onBankChange($event)"
+                    >
+                    </ng-select>
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsChequeNumber')?.value">
+                    <label>Cheque Number <span class="text-red-500">*</span></label>
+                    <input
+                        type="text"
+                        class="form-input w-full text-xs uppercase"
+                        formControlName="advanceChequeNumber"
+                        placeholder="Enter Cheque Number"
+                        maxlength="20"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value && paymentForm.get('paymentMethodIsCardNumber')?.value">
+                    <label>Card Number</label>
+                    <input
+                        type="number"
+                        formControlName="advanceCardNumber"
+                        placeholder="Enter Card Number"
+                        class="form-input text-xs"
+                        min="0"
+                        onKeyPress="if(this.value.length==16) return false;"
+                        (keydown)="preventInvalidInput($event)"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value && paymentForm.get('paymentMethodIsCardName')?.value">
+                    <label>Holder Name</label>
+                    <input
+                        type="text"
+                        formControlName="advanceCardName"
+                        placeholder="Enter Card Name"
+                        class="form-input text-xs"
+                        maxlength="40"
+                        style="text-transform: capitalize"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsReferenceNumber')?.value">
+                    <label>Reference Number</label>
+                    <input
+                        type="text"
+                        formControlName="paymentReferenceNumber"
+                        placeholder="Enter Reference Number"
+                        class="form-input text-xs"
+                        maxlength="40"
+                        style="text-transform: capitalize"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value">
+                    <label>Transaction Number <span class="text-red-500">*</span></label>
+                    <input
+                        type="text"
+                        style="text-transform: uppercase"
+                        formControlName="advanceTransactionNumber"
+                        placeholder="Enter Transaction Number"
+                        class="form-input w-full text-xs"
+                        min="0"
+                        onKeyPress="if(this.value.length==15) return false;"
+                        (keydown)="preventInvalidInput($event)"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsExpiryDate')?.value">
+                    <label>Cheque Date <span class="text-red-500">*</span></label>
+                    <input type="date" [min]="minDate" [max]="maxDate" formControlName="paymentExpiryDate" class="form-input w-full" style="height: 35px" />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Amount</label>
+                    <input
+                        type="number"
+                        (keydown)="preventInvalidInput($event)"
+                        (wheel)="onMouseWheel($event)"
+                        step="0.01"
+                        placeholder="Amount"
+                        class="form-input w-full text-xs"
+                        formControlName="advanceAmount"
+                        min="0"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Received Date <span class="text-red-500">*</span></label>
+                    <input type="date" formControlName="advanceReceivedDate" class="form-input w-full" style="height: 35px" [max]="maxDate" />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Notes <span class="text-red-500">*</span></label>
+                    <input type="text" step="0.01" placeholder="Notes" class="form-input w-full text-xs" formControlName="advanceNote" maxlength="200" />
+                </div>
+                <!-- <button *ngIf="paymentForm.get('paymentMethod')?.value" style="max-width: fit-content" type="button"
+                        class="btn btn-outline-info btn-sm mt-6 flex-1" (click)="addPaymentDetails()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                fill="currentColor" />
+                            <path
+                                d="M16.0303 8.96967C16.3232 9.26256 16.3232 9.73744 16.0303 10.0303L11.0303 15.0303C10.7374 15.3232 10.2626 15.3232 9.96967 15.0303L7.96967 13.0303C7.67678 12.7374 7.67678 12.2626 7.96967 11.9697C8.26256 11.6768 8.73744 11.6768 9.03033 11.9697L10.5 13.4393L12.7348 11.2045L14.9697 8.96967C15.2626 8.67678 15.7374 8.67678 16.0303 8.96967Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button> -->
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <div class="mt-6 flex items-center justify-end space-x-3">
+                <button type="submit" [disabled]="isload" class="btn btn-primary btn-sm">CREATE</button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="closeModal()">CLOSE</button>
+            </div>
+        </form>
+    </ng-template>
+</modal>
+<modal #EditReceiptPaymentMethodModal class="no-footer" class="modal-top animate animate-slide-in-down xxl-modal call-view no-close" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="border-b border-gray-300 py-2 text-xl font-medium text-gray-800">
+           Edit Advance Amount
+            <span style="color: blue">
+                <!-- {{
+                (invoiceDetails?.salesorderTotal || 0) + (invoiceDetails?.salesorderVAT || 0) -
+                (invoiceDetails?.salesorderDiscount || 0) | number : '1.2-2'
+                }} -->
+            </span>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="paymentForm" (ngSubmit)="onUpdateSubmit()">
+            <div class="flex items-center gap-4 ltr:mr-auto rtl:ml-auto">
+                <div class="max-w-[250px] flex-1">
+                    <label> Customer Name<span style="color: red">*</span></label>
+                    <input
+                        type="text"
+                        readonly
+                        class="form-input w-full text-xs uppercase"
+                        formControlName="customerName"
+                        placeholder="Enter Cheque Number"
+                        maxlength="20"
+                    />
+                </div>
+                <div class="max-w-[250px] flex-1">
+                    <label>Payment Method<span style="color: red">*</span></label>
+                   <input
+                        type="text"
+                        class="form-input w-full text-xs uppercase"
+                        formControlName="paymentType"
+                        placeholder="Enter Cheque Number"
+                        maxlength="20"
+                    />
+                </div>
+            </div>
+            <div class="mt-2 flex items-center gap-1 ltr:mr-auto rtl:ml-auto">
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Select Received By <span class="text-red-500">*</span></label>
+                    <input
+                        type="text"
+                        class="form-input w-full text-xs uppercase"
+                        formControlName="receiverName"
+                        placeholder="Enter Cheque Number"
+                        maxlength="20"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsBankName')?.value">
+                    <label>Bank Name <span class="text-red-500">*</span></label>
+                     <input
+                        type="text"
+                        class="form-input w-full text-xs uppercase"
+                        formControlName="receiverName"
+                        placeholder="Enter Receiver Name"
+                        maxlength="20"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsChequeNumber')?.value">
+                    <label>Cheque Number <span class="text-red-500">*</span></label>
+                    <input
+                        type="text"
+                        class="form-input w-full text-xs uppercase"
+                        formControlName="advanceChequeNumber"
+                        placeholder="Enter Cheque Number"
+                        maxlength="20"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value && paymentForm.get('paymentMethodIsCardNumber')?.value">
+                    <label>Card Number</label>
+                    <input
+                        type="number"
+                        formControlName="advanceCardNumber"
+                        placeholder="Enter Card Number"
+                        class="form-input text-xs"
+                        min="0"
+                        onKeyPress="if(this.value.length==16) return false;"
+                        (keydown)="preventInvalidInput($event)"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value && paymentForm.get('paymentMethodIsCardName')?.value">
+                    <label>Holder Name</label>
+                    <input
+                        type="text"
+                        formControlName="advanceCardName"
+                        placeholder="Enter Card Name"
+                        class="form-input text-xs"
+                        maxlength="40"
+                        style="text-transform: capitalize"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsReferenceNumber')?.value">
+                    <label>Reference Number</label>
+                    <input
+                        type="text"
+                        formControlName="paymentReferenceNumber"
+                        placeholder="Enter Reference Number"
+                        class="form-input text-xs"
+                        maxlength="40"
+                        style="text-transform: capitalize"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsTransactionNumber')?.value">
+                    <label>Transaction Number <span class="text-red-500">*</span></label>
+                    <input
+                        type="text"
+                        style="text-transform: uppercase"
+                        formControlName="advanceTransactionNumber"
+                        placeholder="Enter Transaction Number"
+                        class="form-input w-full text-xs"
+                        min="0"
+                        onKeyPress="if(this.value.length==15) return false;"
+                        (keydown)="preventInvalidInput($event)"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethodIsExpiryDate')?.value">
+                    <label>Cheque Date <span class="text-red-500">*</span></label>
+                    <input type="date" [min]="minDate" [max]="maxDate" formControlName="paymentExpiryDate" class="form-input w-full" style="height: 35px" />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Amount</label>
+                    <input
+                        type="number"
+                        (keydown)="preventInvalidInput($event)"
+                        (wheel)="onMouseWheel($event)"
+                        step="0.01"
+                        placeholder="Amount"
+                        class="form-input w-full text-xs"
+                        formControlName="advanceAmount"
+                        min="0"
+                    />
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Received Date <span class="text-red-500">*</span></label>
+                    <input type="text" formControlName="advanceReceivedDate" class="form-input w-full" style="height: 35px" readonly/>
+                </div>
+                <div class="flex-1" *ngIf="paymentForm.get('paymentMethod')?.value">
+                    <label>Notes <span class="text-red-500">*</span></label>
+                    <input type="text" step="0.01" placeholder="Notes" readonly class="form-input w-full text-xs" formControlName="advanceNote" maxlength="200" />
+                </div>
+                <!-- <button *ngIf="paymentForm.get('paymentMethod')?.value" style="max-width: fit-content" type="button"
+                        class="btn btn-outline-info btn-sm mt-6 flex-1" (click)="addPaymentDetails()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                fill="currentColor" />
+                            <path
+                                d="M16.0303 8.96967C16.3232 9.26256 16.3232 9.73744 16.0303 10.0303L11.0303 15.0303C10.7374 15.3232 10.2626 15.3232 9.96967 15.0303L7.96967 13.0303C7.67678 12.7374 7.67678 12.2626 7.96967 11.9697C8.26256 11.6768 8.73744 11.6768 9.03033 11.9697L10.5 13.4393L12.7348 11.2045L14.9697 8.96967C15.2626 8.67678 15.7374 8.67678 16.0303 8.96967Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button> -->
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <div class="mt-6 flex items-center justify-end space-x-3">
+                <button type="submit" [disabled]="isload" class="btn btn-primary btn-sm">UPDATE</button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="closeEditModal()">CLOSE</button>
+            </div>
+        </form>
+    </ng-template>
+</modal>

@@ -1,0 +1,8 @@
+<div class="p-3">
+    <div class="mb-1 flex items-center justify-between">
+        <h1 class="text-md font-bold">
+            Welcome back, <b class="text-primary">{{ userName | titlecase }}</b>
+        </h1>
+    </div>
+</div>
+<app-customer-sales-dash *ngIf="userType == 1 && !isLoading" [customerId]="customerId"></app-customer-sales-dash>

@@ -1,0 +1,386 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/sales-order-invoice-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Invoice</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Invoice View</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <ng-container *ngIf="invoiceDetails">
+        <div class="flex flex-wrap justify-between gap-4 px-4">
+            <div class="text-2xl font-semibold capitalize"
+                *ngIf="invoiceDetails && invoiceDetails.salesorderStatus != 5">Invoice</div>
+            <div class="text-2xl font-semibold capitalize"
+                *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == 5">
+                Invoice - <span style="color: blue">Converted to Receipt</span>
+            </div>
+            <div class="shrink-0">
+                <img src="{{ invoiceDetails?.salesorderCompany?.companyLogoUrl }}" style="border-radius: 50%" alt=""
+                    class="w-14 ltr:ml-auto rtl:mr-auto" />
+            </div>
+        </div>
+        <div class="px-4 ltr:text-right rtl:text-left">
+            <div class="mt-3 space-y-1 text-white-dark">
+                <div>{{ invoiceDetails?.salesorderCompany?.companyName | titlecase }}</div>
+                <div>{{ invoiceDetails?.salesorderCompany?.companyContactEmail }}</div>
+                <div>{{ invoiceDetails?.salesorderCompany?.companyCountryCode }} {{
+                    invoiceDetails?.salesorderCompany?.companyContactNumber }}</div>
+            </div>
+        </div>
+        <hr class="my-6 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+        <div class="flex flex-col flex-wrap justify-between gap-6 lg:flex-row">
+            <div class="flex-1">
+                <div class="space-y-1 text-white-dark">
+                    <div class="font-semibold text-black dark:text-dark"><b>Issue For:</b></div>
+                    <div class="text-black dark:text-dark"
+                        *ngIf="invoiceDetails?.salesorderCustomer?.customerType === 2; else companyName">
+                        Customer Name: {{ invoiceDetails?.salesorderCustomer?.customerContactName | titlecase }}
+                    </div>
+                    <ng-template #companyName>
+                        <div class="text-black dark:text-dark">Customer Name: {{
+                            invoiceDetails?.salesorderCustomer?.customerCompanyName | titlecase }}</div>
+                    </ng-template>
+                    <div class="text-black dark:text-dark">Address: {{ shippingAddress | titlecase }}</div>
+                    <div class="text-black dark:text-dark">
+                        Contact Number: {{ invoiceDetails?.salesorderCustomer?.customerCountryCode }}
+                        {{ invoiceDetails?.salesorderCustomer?.customerContactNumber }}
+                    </div>
+                    <div class="text-black dark:text-dark">TRN Number: {{
+                        invoiceDetails?.salesorderCustomer?.customerTaxNumber || '-' }}</div>
+                    <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == 10"
+                        class="text-black dark:text-dark">
+                        Customer Contact Name: <b>{{ (invoiceDetails?.salesordercustomerName | titlecase) || '-' }}</b>
+                    </div>
+                    <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == 10"
+                        class="text-black dark:text-dark">
+                        Customer Contact Number: <b>{{ invoiceDetails?.salesordercustomerContact || '-' }}</b>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col justify-between gap-6 sm:flex-row lg:w-2/3">
+                <div class="xl:1/3 sm:w-1/2 lg:w-2/5"></div>
+                <div class="xl:1/3 sm:w-1/2 lg:w-2/5">
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <div class="text-black dark:text-dark">Invoice Number:</div>
+                        <div class="whitespace-nowrap">{{ invoiceDetails?.salesorderInvoiceNumber || ' ' }}</div>
+                    </div>
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <div class="text-black dark:text-dark">Date:</div>
+                        <div class="whitespace-nowrap">{{ invoiceDate }}</div>
+                    </div>
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <div class="text-black dark:text-dark">Sale Type:</div>
+                        <div class="whitespace-nowrap font-bold" *ngIf="invoiceDetails?.salesorderType === 1">
+                            <b>Credit</b>
+                        </div>
+                        <div class="whitespace-nowrap font-bold" *ngIf="invoiceDetails?.salesorderType === 0">
+                            <b>Cash</b>
+                        </div>
+                    </div>
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <div class="text-black dark:text-dark">LPO Number:</div>
+                        <div class="whitespace-nowrap">{{ invoiceDetails?.salesorderLPONumber }}</div>
+                    </div>
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <div class="text-black dark:text-dark">REG/VIN Number:</div>
+                        <div class="whitespace-nowrap">{{ invoiceDetails?.salesorderregorvinNumber || ' - ' }}</div>
+                    </div>
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <div class="text-black dark:text-dark">Status:</div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '0'"
+                            class="whitespace-nowrap text-gray-500">
+                            <b>Draft</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '1'"
+                            class="whitespace-nowrap text-yellow-500">
+                            <b>Waiting For Approval</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '2'"
+                            class="whitespace-nowrap text-green-500">
+                            <b>Approved</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '3'"
+                            class="whitespace-nowrap text-red-500">
+                            <b>Rejected</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '4'"
+                            class="whitespace-nowrap text-blue-500">
+                            <b>Invoiced</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '5'"
+                            class="whitespace-nowrap text-purple-500">
+                            <b>Completed</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '6'"
+                            class="whitespace-nowrap text-orange-500">
+                            <b>Re-Reviewing</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '8'"
+                            class="whitespace-nowrap text-green-500">
+                            <b>Settled</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '9'"
+                            class="whitespace-nowrap text-orange-500">
+                            <b>Partially SETTLED</b>
+                        </div>
+                        <div *ngIf="invoiceDetails && invoiceDetails.salesorderStatus == '10'"
+                            class="whitespace-nowrap text-orange-500">
+                            <b>Payment Pending</b>
+                        </div>
+                    </div>
+                    <div class="mb-2 flex w-full items-center justify-between">
+                        <div class="text-black dark:text-dark">Created By</div>
+                        <b class="text-blue-500">
+                            {{ invoiceDetails.salescreatedBy ? (invoiceDetails.salescreatedBy.userName | titlecase) :
+                            '---' }}
+                        </b>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="table-responsive mt-6">
+            <table class="table-striped">
+                <thead>
+                    <tr>
+                        <th>S. No</th>
+                        <th *ngIf="invoiceDetails?.salesorderCustomer?.customerIspartnumberFlag==true">Part Number</th>
+                        <th>Part Name</th>
+                        <!-- <th>Bin location</th> -->
+                        <th *ngIf="invoiceDetails?.salesorderCustomer?.customerIsbrandFlag==true">Brand</th>
+                        <th *ngIf="invoiceDetails?.salesorderCustomer?.customerIstypeFlag==true">Type</th>
+                        <th>Quantity</th>
+                        <th>Unit Cost</th>
+                        <th>Sub Total</th>
+                        <th>Total VAT</th>
+                        <th class="ltr:text-right rtl:text-left">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of salesItems; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td *ngIf="invoiceDetails?.salesorderCustomer?.customerIspartnumberFlag==true">
+                            {{ item.salesitemitemmaster?.itemMaster?.itemasterNumber | uppercase }} ({{
+                            item.salesitemitemmaster?.itemMaster?.itemasterUnitId.unitName | uppercase
+                            }})
+                        </td>
+                        <td>{{ item.salesitemitemmaster?.itemMaster?.itemasterName | uppercase }}</td>
+                        <!-- <td>
+                            {{ item.salesitemitemmaster?.iteminventoryIsle?.branchBinconfigIsleName || ' ' }} -
+                            {{ item.salesitemitemmaster?.iteminventoryRack || ' ' }}
+                        </td> -->
+                        <td *ngIf="invoiceDetails?.salesorderCustomer?.customerIsbrandFlag==true">{{ item.salesitemitemmaster?.iteminventoryBrandId?.brandName | uppercase }}</td>
+                        <td *ngIf="invoiceDetails?.salesorderCustomer?.customerIstypeFlag==true">{{
+                            item.salesitemitemmaster?.itemMaster?.itemAttribute[0].itemattributeValueId.attributevalueContent
+                            | uppercase }}</td>
+                        <td>{{ item.salesitemQuantity | number : '1.2-2' }}</td>
+                        <td>{{ item.salesitemUnitcost | number : '1.2-2' }}</td>
+                        <td>{{ item.salesitemUnitcost * item.salesitemQuantity | number : '1.2-2' }}</td>
+                        <td>{{ item.salesitemVAT * item.salesitemQuantity | number : '1.2-2' }}</td>
+                        <td class="ltr:text-right rtl:text-left">
+                            {{ item.salesitemQuantity * item.salesitemUnitcost + item.salesitemVAT *
+                            item.salesitemQuantity | number : '1.2-2' }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-6">
+             <div class="md:col-span-2 xl:col-span-2">
+               <!-- <div *ngIf="
+                        invoiceDetails.salesorderStatus != 0 &&
+                        invoiceDetails.salesorderStatus != 1 &&
+                        invoiceDetails.salesorderStatus != 2 &&
+                        invoiceDetails.salesorderStatus != 3
+                    " class="relative h-full w-full rounded-md border border-gray-500/20 p-4 pt-4 shadow-lg">
+                    <div class="mb-4 flex items-center">
+                        <h5 class="text-lg font-bold text-dark dark:text-white-light">Print Settings</h5>
+                    </div>
+                    <form [formGroup]="salesInvoiceParams">
+                        <div class="table-responsive">
+                            <div class="mb-4 flex flex-wrap gap-4">
+                                <label class="flex items-center">
+                                    <input type="checkbox" formControlName="isItemNumberAllowed"
+                                        class="form-checkbox mr-2 text-info"
+                                        (change)="toggleSettingsCheckbox('isItemNumberAllowed', $event)" />
+                                    <b>Part Number Allowed</b>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" formControlName="isRemoveSpecialCharaAllowed"
+                                        class="form-checkbox mr-2 text-info"
+                                        (change)="toggleSettingsCheckbox('isRemoveSpecialCharaAllowed', $event)" />
+                                    <b>Remove Special Character</b>
+                                </label>
+                            </div>
+                            <div class="mb-4">
+                                <label>
+                                    <input type="checkbox" formControlName="isBrandAllowed"
+                                        class="form-checkbox mr-2 text-info"
+                                        (change)="toggleSettingsCheckbox('isBrandAllowed', $event)" />
+                                    <b>Brand Allowed</b>
+                                </label>
+                            </div>
+                            <div class="mb-4">
+                                <label>
+                                    <input type="checkbox" formControlName="isItemTypeAllowed"
+                                        class="form-checkbox mr-2 text-info"
+                                        (change)="toggleSettingsCheckbox('isItemTypeAllowed', $event)" />
+                                    <b>Type Allowed</b>
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>-->
+            </div> 
+            <div class="md:col-span-2 xl:col-span-2">
+                <h3 class="font-bold">Notes:</h3>
+                <p class="text-gray-700 dark:text-white-light">
+                    {{ invoiceDetails?.salesorderNote }}
+                </p>
+            </div>
+            <div class="rounded-lg bg-white p-4 shadow-lg dark:bg-gray-800 dark:text-white md:col-span-2 xl:col-span-2"
+                style="width: 75%; justify-self: flex-end">
+                <div class="mb-4 flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Total Amount:</span>
+                    <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                        {{ invoiceDetails?.salesorderTotal || '0.00' | number : '1.2-2' }}
+                    </span>
+                </div>
+                <div class="mb-4 flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">VAT ({{ vat }}%):</span>
+                    <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                        {{ invoiceDetails?.salesorderVAT || '0.00' | number : '1.2-2' }}
+                    </span>
+                </div>
+                <div class="mb-4 flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Discount:</span>
+                    <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                        {{ invoiceDetails?.salesorderDiscount || '0.00' | number : '1.2-2' }}
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">NET Amount:</span>
+                    <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                        {{ invoiceDetails?.salesorderTotal + invoiceDetails?.salesorderVAT -
+                        invoiceDetails?.salesorderDiscount || '0.00' | number : '1.2-2' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="mt-6 px-4" *ngIf="recieptDetails && recieptDetails.length">
+            <div class="grid" style="border: 1px solid; padding: 2%; border-radius: 8px">
+                <div class="col-sm-6">
+                    <h2 class="mb-4 text-center text-xl font-bold">Receipt Details</h2>
+                    <div class="datatable mt-1">
+                        <ng-datatable [rows]="recieptDetails" [columns]="getFilteredColumns()" [sortable]="true"
+                            [pagination]="false" [showPageSize]="false" skin="bh-table-compact  compact-table"
+                            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                        </ng-datatable>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-6 px-4">
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-4 lg:justify-end" *ngIf="invoiceDetails">
+                <button type="button" class="btn btn-outline-danger btn-sm w-20"
+                    (click)="navigatetoSalesOrderInvoiceList()">BACK</button>
+                <!-- <button type="button" [disabled]="isPrint" class="btn btn-outline-primary btn-sm ltr:ml-4 rtl:mr-4"
+                    style="margin-left: -1px" (click)="printView()" *ngIf="
+                        invoiceDetails.salesorderStatus != 0 &&
+                        invoiceDetails.salesorderStatus != 1 &&
+                        invoiceDetails.salesorderStatus != 2 &&
+                        invoiceDetails.salesorderStatus != 3
+                    ">
+                    <ng-container *ngIf="isPrint">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                            fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </ng-container>
+                    <ng-container *ngIf="!isPrint">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M17.1211 2.87868C16.2424 2 14.8282 2 11.9998 2C9.17134 2 7.75712 2 6.87844 2.87868C6.38608 3.37105 6.16961 4.03157 6.07444 5.01484C6.63368 4.99996 7.25183 4.99998 7.92943 5H16.0706C16.748 4.99998 17.366 4.99996 17.9251 5.01483C17.8299 4.03156 17.6135 3.37105 17.1211 2.87868Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M18 14.5C18 17.3284 18 20.2426 17.1213 21.1213C16.2426 22 14.8284 22 12 22C9.17158 22 7.75736 22 6.87868 21.1213C6 20.2426 6 17.3284 6 14.5H18ZM15.75 16.75C15.75 17.1642 15.4142 17.5 15 17.5H9C8.58579 17.5 8.25 17.1642 8.25 16.75C8.25 16.3358 8.58579 16 9 16H15C15.4142 16 15.75 16.3358 15.75 16.75ZM13.75 19.75C13.75 20.1642 13.4142 20.5 13 20.5H9C8.58579 20.5 8.25 20.1642 8.25 19.75C8.25 19.3358 8.58579 19 9 19H13C13.4142 19 13.75 19.3358 13.75 19.75Z"
+                                fill="currentColor" />
+                            <g opacity="0.5">
+                                <path
+                                    d="M15 17.5C15.4142 17.5 15.75 17.1642 15.75 16.75C15.75 16.3358 15.4142 16 15 16H9C8.58579 16 8.25 16.3358 8.25 16.75C8.25 17.1642 8.58579 17.5 9 17.5H15Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M13 20.5C13.4142 20.5 13.75 20.1642 13.75 19.75C13.75 19.3358 13.4142 19 13 19H9C8.58579 19 8.25 19.3358 8.25 19.75C8.25 20.1642 8.58579 20.5 9 20.5H13Z"
+                                    fill="currentColor" />
+                            </g>
+                            <path opacity="0.5"
+                                d="M16 6H8C5.17157 6 3.75736 6 2.87868 6.87868C2 7.75736 2 9.17157 2 12C2 14.8284 2 16.2426 2.87868 17.1213C3.37323 17.6159 4.03743 17.8321 5.02795 17.9266C4.99998 17.2038 4.99999 15.3522 5 14.5C4.72386 14.5 4.5 14.2761 4.5 14C4.5 13.7239 4.72386 13.5 5 13.5H19C19.2761 13.5 19.5 13.7239 19.5 14C19.5 14.2761 19.2761 14.5003 19 14.5003C19 15.3525 19 17.2039 18.9721 17.9266C19.9626 17.8321 20.6268 17.6159 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6Z"
+                                fill="currentColor" />
+                            <path
+                                d="M9 10.75C9.41421 10.75 9.75 10.4142 9.75 10C9.75 9.58579 9.41421 9.25 9 9.25H6C5.58579 9.25 5.25 9.58579 5.25 10C5.25 10.4142 5.58579 10.75 6 10.75H9Z"
+                                fill="currentColor" />
+                            <path
+                                d="M18 10C18 10.5523 17.5523 11 17 11C16.4477 11 16 10.5523 16 10C16 9.44772 16.4477 9 17 9C17.5523 9 18 9.44772 18 10Z"
+                                fill="currentColor" />
+                        </svg>
+                    </ng-container>
+                    &nbsp; PRINT
+                </button> -->
+                <button type="button" class="btn btn-outline-success btn-sm gap-2" [disabled]="isDownload"
+                    (click)="downloadView()" *ngIf="
+                        invoiceDetails.salesorderStatus != 0 &&
+                        invoiceDetails.salesorderStatus != 1 &&
+                        invoiceDetails.salesorderStatus != 2 &&
+                        invoiceDetails.salesorderStatus != 3
+                    ">
+                    <ng-container *ngIf="isDownload">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                            fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </ng-container>
+                    <ng-container *ngIf="!isDownload">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5" fill-rule="evenodd" clip-rule="evenodd"
+                                d="M3 14.25C3.41421 14.25 3.75 14.5858 3.75 15C3.75 16.4354 3.75159 17.4365 3.85315 18.1919C3.9518 18.9257 4.13225 19.3142 4.40901 19.591C4.68577 19.8678 5.07435 20.0482 5.80812 20.1469C6.56347 20.2484 7.56459 20.25 9 20.25H15C16.4354 20.25 17.4365 20.2484 18.1919 20.1469C18.9257 20.0482 19.3142 19.8678 19.591 19.591C19.8678 19.3142 20.0482 18.9257 20.1469 18.1919C20.2484 17.4365 20.25 16.4354 20.25 15C20.25 14.5858 20.5858 14.25 21 14.25C21.4142 14.25 21.75 14.5858 21.75 15V15.0549C21.75 16.4225 21.75 17.5248 21.6335 18.3918C21.5125 19.2919 21.2536 20.0497 20.6517 20.6516C20.0497 21.2536 19.2919 21.5125 18.3918 21.6335C17.5248 21.75 16.4225 21.75 15.0549 21.75H8.94513C7.57754 21.75 6.47522 21.75 5.60825 21.6335C4.70814 21.5125 3.95027 21.2536 3.34835 20.6517C2.74643 20.0497 2.48754 19.2919 2.36652 18.3918C2.24996 17.5248 2.24998 16.4225 2.25 15.0549C2.25 15.0366 2.25 15.0183 2.25 15C2.25 14.5858 2.58579 14.25 3 14.25Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M12 16.75C12.2106 16.75 12.4114 16.6615 12.5535 16.5061L16.5535 12.1311C16.833 11.8254 16.8118 11.351 16.5061 11.0715C16.2004 10.792 15.726 10.8132 15.4465 11.1189L12.75 14.0682V3C12.75 2.58579 12.4142 2.25 12 2.25C11.5858 2.25 11.25 2.58579 11.25 3V14.0682L8.55353 11.1189C8.27403 10.8132 7.79963 10.792 7.49393 11.0715C7.18823 11.351 7.16698 11.8254 7.44648 12.1311L11.4465 16.5061C11.5886 16.6615 11.7894 16.75 12 16.75Z"
+                                fill="currentColor" />
+                        </svg>
+                    </ng-container>
+                    DOWNLOAD
+                </button>
+            </div>
+        </div>
+    </ng-container>
+</div>

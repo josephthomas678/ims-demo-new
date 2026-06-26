@@ -1,0 +1,199 @@
+<div class="p-4 bg-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <div class="mb-4 flex justify-between items-center">
+    <div>
+      <h1 class="text-xl font-semibold text-gray-800">Daily Risk Settings</h1>
+      <p class="text-xs text-gray-500">Manage risk categories & report delivery</p>
+    </div>
+
+    <!-- Selected Count -->
+    <span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">
+      {{ getSelectedCount() }} / 5 Selected
+    </span>
+  </div>
+
+  <!-- Categories -->
+<div class="bg-white border rounded-lg p-4 shadow-sm mb-4">
+
+  <!-- Categories -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+
+    <ng-container *ngFor="let item of categories">
+
+      <div class="border rounded-md p-3 flex flex-col gap-2 hover:shadow-sm transition">
+
+        <!-- Top -->
+        <div class="flex justify-between items-start">
+
+          <div class="flex gap-2">
+            <span class="w-2.5 h-2.5 mt-1 rounded-full"
+                  [ngClass]="item.color"></span>
+
+            <div>
+              <p class="text-sm font-medium">{{ item.label }}</p>
+              <p class="text-[11px] text-gray-500">{{ item.desc }}</p>
+            </div>
+          </div>
+
+          <!-- Toggle -->
+          <button (click)="item.enabled = !item.enabled"
+            class="w-9 h-5 flex items-center rounded-full p-0.5 transition"
+            [ngClass]="item.enabled ? 'bg-blue-600' : 'bg-gray-300'">
+
+            <div class="w-4 h-4 bg-white rounded-full shadow transform transition"
+                 [ngClass]="item.enabled ? 'translate-x-4' : ''">
+            </div>
+          </button>
+
+        </div>
+
+        <!-- Price -->
+        <div *ngIf="item.enabled" class="flex items-center gap-2">
+          <span class="text-[11px] text-gray-600">Min Price</span>
+          <input
+            type="number"
+            [(ngModel)]="item.price"
+            class="border rounded px-2 py-0.5 text-xs w-20 focus:ring-1 focus:ring-blue-500 outline-none">
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+  <!-- New Settings Row (After Grid) -->
+  <div class="mt-4 border-t pt-4">
+
+    <div class="flex flex-wrap gap-4 items-end">
+
+      <!-- Minimum No. of Days -->
+      <div class="flex flex-col min-w-[140px]">
+        <label class="text-[11px] text-gray-600 mb-1">
+          Minimum No. of Days For Warning
+        </label>
+        <input
+          type="number"
+          [(ngModel)]="risksettingsMinnofdays"
+          class="border rounded px-2 py-1 text-xs h-8 outline-none focus:ring-1 focus:ring-blue-500"
+        />
+      </div>
+
+      <!-- No. of Days -->
+      <div class="flex flex-col min-w-[140px]">
+        <label class="text-[11px] text-gray-600 mb-1">
+          Unsold Days threshold
+        </label>
+        <input
+          type="number"
+          [(ngModel)]="risksettingsnofdays"
+          class="border rounded px-2 py-1 text-xs h-8 outline-none focus:ring-1 focus:ring-blue-500"
+        />
+      </div>
+
+      <!-- Maximum No. of Days -->
+      <div class="flex flex-col min-w-[220px]">
+        <label class="text-[11px] text-gray-600 mb-1">
+          Maximum No. of Days for User Block
+        </label>
+        <input
+          type="number"
+          [(ngModel)]="risksettingsMaxnofdays"
+          class="border rounded px-2 py-1 text-xs h-8 outline-none focus:ring-1 focus:ring-blue-500"
+        />
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+  <!-- Email + Schedule -->
+  <!-- <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+    
+    <div class="bg-white border rounded-lg p-4 shadow-sm lg:col-span-2">
+
+      <h2 class="text-sm font-semibold mb-3">Email Settings</h2>
+
+      
+      <div class="mb-3">
+        <label class="text-xs text-gray-600">To</label>
+
+        <div class="flex flex-wrap gap-1 border rounded px-2 py-1 mt-1">
+          <span *ngFor="let email of toEmails; let i=index"
+                class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded flex items-center gap-1">
+            {{ email }}
+            <button (click)="removeEmail(i, 'to')" class="text-xs">✕</button>
+          </span>
+
+          <input type="text"
+                 [(ngModel)]="emailInput"
+                 (keydown.enter)="addEmail('to')"
+                 (keydown.space)="addEmail('to')"
+                 (keydown.comma)="addEmail('to')"
+                 placeholder="Enter email"
+                 class="flex-1 text-xs outline-none">
+        </div>
+      </div>
+
+      
+      <div>
+        <label class="text-xs text-gray-600">CC</label>
+
+        <div class="flex flex-wrap gap-1 border rounded px-2 py-1 mt-1">
+          <span *ngFor="let email of ccEmails; let i=index"
+                class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded flex items-center gap-1">
+            {{ email }}
+            <button (click)="removeEmail(i, 'cc')" class="text-xs">✕</button>
+          </span>
+
+          <input type="text"
+                 [(ngModel)]="emailInput"
+                 (keydown.enter)="addEmail('cc')"
+                 placeholder="Enter email"
+                 class="flex-1 text-xs outline-none">
+        </div>
+      </div>
+
+    </div>
+
+   
+    <div class="bg-white border rounded-lg p-4 shadow-sm">
+
+      <h2 class="text-sm font-semibold mb-3">Schedule</h2>
+
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-xs">Send Daily</span>
+
+        <button (click)="sendDaily = !sendDaily"
+          class="w-9 h-5 flex items-center rounded-full p-0.5 transition"
+          [ngClass]="sendDaily ? 'bg-blue-600' : 'bg-gray-300'">
+
+          <div class="w-4 h-4 bg-white rounded-full shadow transform transition"
+               [ngClass]="sendDaily ? 'translate-x-4' : ''">
+          </div>
+        </button>
+      </div>
+
+      <input type="time"
+             [(ngModel)]="sendTime"
+             class="w-full border rounded px-2 py-1 text-xs">
+
+    </div>
+
+  </div> -->
+
+  <!-- Actions -->
+  <div class="flex justify-end gap-2 mt-4">
+    <button class="px-3 py-1.5 border text-xs rounded hover:bg-gray-100">
+      Reset
+    </button>
+    <button (click)="updateRiskItemsettings()" class="px-4 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700">
+      Save
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,189 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/sales-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Sales</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Sales Order</a>
+        </li>
+    </ol>
+</div>
+<div>
+    <div class="panel pb-1.5">
+        <div class="mb-5 flex flex-col gap-4 md:flex-row md:items-center">
+            <h5 class="text-lg font-semibold dark:text-white-light">Sales Order Management</h5>
+            <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto" *ngIf="hasPermission(37, 'featureAddFlag')">
+                <button type="button" class="btn btn-primary btn-sm" (click)="createSalesOrder()">CREATE SALES
+                    ORDER</button>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto">
+            <!-- <ng-select class="custom-multiselect-small flex-1 w-60" placeholder="Select Company"
+                [(ngModel)]="filteredsalesListParams.companyId" [clearable]="false" (change)="onCompanyChange($event)"
+                *ngIf="userRoleLevel != 5">
+                <ng-option value="" disabled>Select Company</ng-option>
+                <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                    {{ company.companyName | titlecase }}
+                </ng-option>
+            </ng-select> -->
+            <ng-select [(ngModel)]="filteredsalesListParams.branchId" placeholder="Select Branch"
+                class="custom-multiselect-small w-60" (change)="onBranchChange($event)" *ngIf="userRoleLevel != 5">
+                <ng-option value="" disabled>Select Branch</ng-option>
+                <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                    {{ branch.branchName | titlecase }}
+                </ng-option>
+            </ng-select>
+            <form [formGroup]="salesorderCalendarform" class="w-64 text-xs">
+                <ng2-flatpickr [config]="salesorderCalendar" (change)="DateFilter($event)" formControlName="date3"
+                    addClass="form-input" placeholder="Choose date range">
+                </ng2-flatpickr>
+            </form>
+            <ng-select class="custom-multiselect-small w-64 text-xs" [(ngModel)]="filteredsalesListParams.customerId"
+                (change)="onCustomerChange($event)" placeholder="Select Customer">
+                <ng-option value="">Select Customer</ng-option>
+                <ng-option *ngFor="let customer of customerList" [value]="customer.customerId">
+                    <strong>{{ customer.customerName | titlecase}}</strong>
+                </ng-option>
+            </ng-select>
+            <input [(ngModel)]="filteredsalesListParams.saleOrderNumber" type="text" class="form-input  text-xs w-64 "
+                placeholder="Search Order Number" />
+            <button type="button" class="btn btn-outline-info btn-sm"
+                (click)="handleFilterSalesRequest(this.filteredsalesListParams)" [disabled]="itemsLoad">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5"
+                        d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                        fill="currentColor" />
+                    <path
+                        d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                        fill="currentColor" />
+                </svg>
+            </button>
+        </div>
+        <div #dataTableContenthere class="datatable mt-1 relative min-h-[200px]">
+            <div *ngIf="itemsLoad"
+                class="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-white bg-opacity-50 z-10">
+                <span class="h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary"></span>
+            </div>
+            <ng-datatable [rows]="filteredsalesList" [totalRows]="totalRows" [columns]="cols" [sortable]="true"
+                [isServerMode]="true" [loading]="itemsLoad" [page]="filteredsalesListParams.page"
+                [pageSize]="filteredsalesListParams.size" paginationInfo="{0} to {1} of {2}"
+                (changeServer)="changeServer($event)" skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                <ng-template slot="salesNumber" let-row="data">
+                    <div class="mt-1">
+                        <div class="flex flex-wrap gap-3">
+                            {{ row.salesNumber | uppercase }}
+                        </div>
+                    </div>
+                </ng-template>
+                <ng-template #dataTableContent slot="customerCreditType" let-row="data">
+                    <div class="mt-1">
+                        <div class="flex flex-wrap gap-3  justify-center"
+                            style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            <span class="badge rounded-full bg-primary" *ngIf="row.customerCreditType">Credit</span>
+                            <span class="badge rounded-full bg-secondary" *ngIf="!row.customerCreditType">Cash</span>
+                        </div>
+                    </div>
+                </ng-template>
+                <ng-template slot="salesStatus" let-row="data">
+                    <div class="mt-1">
+                        <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            <!-- <span class="badge" [ngClass]="{'badge-outline-info': row.salesStatus === 'CREATED', 'badge-outline-secondary': row.salesStatus === 'INVOICED'}">
+                                {{ row.salesStatus }}
+                            </span> -->
+                            <span class="badge badge-outline-primary" *ngIf="row.salesStatus == '0'">Draft</span>
+                            <span class="badge badge-outline-secondary" *ngIf="row.salesStatus == '1'">Pending
+                                Approval</span>
+                            <span class="badge badge-outline-success" *ngIf="row.salesStatus == '2'">Approved</span>
+                            <span class="badge badge-outline-danger" *ngIf="row.salesStatus == '3'">Rejected</span>
+                            <span class="badge badge-outline-info" *ngIf="row.salesStatus == '4'">Invoiced</span>
+                            <span class="badge badge-outline-info" *ngIf="row.salesStatus == '8'"> Settled</span>
+                            <span class="badge badge-outline-info" *ngIf="row.salesStatus == '9'"> Partially
+                                Settled</span>
+                            <span class="badge badge-outline-success" *ngIf="row.salesStatus == '5'">Completed</span>
+                            <span class="badge badge-outline-warning" *ngIf="row.salesStatus == '6'">Re-Reviewing
+                            </span>
+                            <span class="badge badge-outline-warning" *ngIf="row.salesStatus == '10'">Payment
+                                Pending</span>
+                        </div>
+                    </div>
+                </ng-template>
+                <ng-template slot="createdby" let-row="data">
+                    <div class="mt-1">
+                        <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            <span class="badge badge-outline-warning">{{ row.createdby }}</span>
+                        </div>
+                    </div>
+                </ng-template>
+                <ng-template slot="salesTotal" let-value="data">
+                    <p class="text-end">{{value.salesTotal | number : '1.2-2' }}</p>
+                </ng-template>
+                <ng-template slot="action" let-value="data">
+                    <div class="text-center">
+                        <button
+                            *ngIf="hasPermission(37, 'featureEditFlag') && value.salesStatus == 0 || value.salesStatus == 3"
+                            type="button" ngxTippy="Edit"
+                            (click)="editSalesOrder(value)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="h-4.5 w-4.5"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M15.2869 3.15178L14.3601 4.07866L5.83882 12.5999L5.83881 12.5999C5.26166 13.1771 4.97308 13.4656 4.7249 13.7838C4.43213 14.1592 4.18114 14.5653 3.97634 14.995C3.80273 15.3593 3.67368 15.7465 3.41556 16.5208L2.32181 19.8021L2.05445 20.6042C1.92743 20.9852 2.0266 21.4053 2.31063 21.6894C2.59466 21.9734 3.01478 22.0726 3.39584 21.9456L4.19792 21.6782L7.47918 20.5844L7.47919 20.5844C8.25353 20.3263 8.6407 20.1973 9.00498 20.0237C9.43469 19.8189 9.84082 19.5679 10.2162 19.2751C10.5344 19.0269 10.8229 18.7383 11.4001 18.1612L11.4001 18.1612L19.9213 9.63993L20.8482 8.71306C22.3839 7.17735 22.3839 4.68748 20.8482 3.15178C19.3125 1.61607 16.8226 1.61607 15.2869 3.15178Z"
+                                    stroke="currentColor" stroke-width="1.5" />
+                                <path opacity="0.5"
+                                    d="M14.36 4.07812C14.36 4.07812 14.4759 6.04774 16.2138 7.78564C17.9517 9.52354 19.9213 9.6394 19.9213 9.6394M4.19789 21.6777L2.32178 19.8015"
+                                    stroke="currentColor" stroke-width="1.5" />
+                            </svg>
+                        </button>
+                        <button
+                            *ngIf="hasPermission(37, 'featureViewFlag') && value.salesStatus != 0 &&value.salesStatus != 3 "
+                            type="button" ngxTippy="View" (click)="viewSalesOrderInvoice(value)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path opacity="0.5"
+                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                    fill="currentColor" />
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                    fill="currentColor" />
+                            </svg>
+                        </button>
+                        &nbsp;
+                        <button
+                            *ngIf="hasPermission(37, 'featureRemoveFlag') &&value.salesStatus == 0 || value.salesStatus == 3"
+                            type="button" ngxTippy="Delete" (click)="deleteSalesOrder(value)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="h-4.5 w-4.5"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <path opacity="0.5"
+                                    d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                    stroke="currentColor" stroke-width="1.5" />
+                            </svg>
+                        </button>
+                    </div>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+</div>
+
+<app-sales-orderlist-filter [companyList]="companyList" [salesmanList]="salesmanList" [userRoleLevel]="userRoleLevel"
+    (handleFilterSalesRequest)="handleFilterSalesRequest($event)">
+</app-sales-orderlist-filter>

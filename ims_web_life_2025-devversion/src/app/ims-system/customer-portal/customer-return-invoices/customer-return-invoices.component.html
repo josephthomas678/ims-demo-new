@@ -1,0 +1,154 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/sales-return-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Sales</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Sales Order Return</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1">
+    <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Sales Order Return Management</h5>
+        <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto">
+
+        </div>
+    </div>
+    <div class=":ml-auto flex items-center gap-2 rtl:mr-auto">
+        <!-- <ng-select class="custom-multiselect-small flex-1" placeholder="Select Company"
+                [(ngModel)]="filteredSalesReturnParams.companyId" (change)="onCompanyChange($event)"
+                style="text-transform: capitalize" [clearable]="false" *ngIf="userRoleLevel != 5">
+                <ng-option value="" disabled>Select Company</ng-option>
+                <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                    {{ company.companyName }}
+                </ng-option>
+            </ng-select> -->
+        <!-- <ng-select #branchSelect [selectOnTab]="true" class="custom-multiselect-small"
+            [(ngModel)]="filteredSalesReturnParams.branchId" (change)="onBranchChange($event)"
+            *ngIf="userRoleLevel != 5">
+            <ng-option value="" disabled>Select Branch</ng-option>
+            <ng-template [ngIf]="branchList.length === 0">
+                <ng-option disabled><strong class="text-xs text-dark">No branch is added</strong></ng-option>
+            </ng-template>
+            <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                {{ branch.branchName | titlecase }}
+            </ng-option>
+        </ng-select> -->
+        <form [formGroup]="salesOrderCalendarForm" class="flex-1 text-xs">
+            <ng2-flatpickr [config]="salesOrderCalendar" (change)="DateFilter($event)" formControlName="date3"
+                addClass="form-input small-date"></ng2-flatpickr>
+        </form>
+        <!-- <ng-select class="custom-multiselect-small ml-1 w-full flex-1 max-w-[250px]" placeholder="Select Customer"
+            [(ngModel)]="filteredSalesReturnParams.customerId"
+            (change)="handleFilterSalesReturnRequest(this.filteredSalesReturnParams)">
+            <ng-option *ngIf="!customerList || customerList.length === 0" [disabled]="true">
+                <strong class="text-xs text-dark">No customers added</strong>
+            </ng-option>
+            <ng-option *ngFor="let customer of customerList" [value]="customer.customerId">
+                <strong class="text-xs">{{ customer.customerName | titlecase }}</strong> -
+                <span class="text-xs text-gray-500">
+                    {{ customer.customerCountryCode }} <span>{{ customer.customerContactNumber }}</span>
+                </span>
+            </ng-option>
+        </ng-select> -->
+        <input [(ngModel)]="filteredSalesReturnParams.salesReturnNumber" type="text"
+            (keydown.enter)="handleFilterSalesReturnRequest(this.filteredSalesReturnParams)"
+            class="form-input w-auto flex-1 text-xs" placeholder="Search Return Number" />
+        <input [(ngModel)]="filteredSalesReturnParams.salesInvoiceNumber" type="text"
+            (keydown.enter)="handleFilterSalesReturnRequest(this.filteredSalesReturnParams)"
+            class="form-input w-auto flex-1 text-xs" placeholder="Search Sale Invoice" />
+    </div>
+    <div class="datatable relative mt-1 min-h-[200px]">
+        <div *ngIf="itemsLoad"
+            class="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-white bg-opacity-50">
+            <span class="h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary"></span>
+        </div>
+        <ng-datatable [rows]="salesOrderReturnList" [columns]="cols" [sortable]="true" [totalRows]="totalRows"
+            [isServerMode]="true" [loading]="itemsLoad" [page]="filteredSalesReturnParams.page"
+            [pageSize]="filteredSalesReturnParams.size" paginationInfo="{0} to {1} of {2}"
+            (changeServer)="changeServer($event)" skin="bh-table-compact bh-table-striped compact-table"
+            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+            <ng-template slot="salesReturnInvoiceNumber" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3">
+                        {{ row.salesReturnInvoiceNumber | uppercase }}
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="salesReturnType" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3">
+                        <span class="badge bg-primary rounded-full" *ngIf="row.salesReturnType == '1'">Credit</span>
+                        <span class="badge bg-secondary rounded-full" *ngIf="row.salesReturnType == '0'">Cash</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="paymentStatus" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3"
+                        *ngIf="row.salesorderReturnStatus == '2' || row.salesorderReturnStatus == '3'">
+                        <span class="badge bg-primary rounded-success" *ngIf="row.paymentStatus == '1'">Settled</span>
+                        <span class="badge badge-outline-warning" *ngIf="row.paymentStatus == '0'">Payment
+                            Pending</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="salesorderReturnStatus" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3">
+                        <span class="badge badge-outline-warning" *ngIf="row.salesorderReturnStatus == '1'"> Pending
+                            Approval </span>
+                        <span class="badge badge-outline-danger" *ngIf="row.salesorderReturnStatus == '4'"> Rejected
+                        </span>
+                        <span class="badge badge-outline-warning" *ngIf="row.salesorderReturnStatus == '5'"> Under
+                            Review Again </span>
+                        <span class="badge badge-outline-info" *ngIf="row.salesorderReturnStatus == '2'"> Partially
+                            Returned </span>
+                        <span class="badge badge-outline-success" *ngIf="row.salesorderReturnStatus == '3'"> Fully
+                            Returned </span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="createdby" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3">
+                        <span class="badge badge-outline-secondary">{{ row.createdby | titlecase }}</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="action" let-value="data">
+                <div class="text-center">
+                    <button
+                        type="button" ngxTippy="Edit" class="ml-2"
+                        (click)="navigateToSalesOrderReturnView(value.salesReturnId)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path opacity="0.5"
+                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                    fill="currentColor" />
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                    fill="currentColor" />
+                            </svg>
+                    </button>
+                </div>
+            </ng-template>
+        </ng-datatable>
+    </div>
+</div>
+
+<app-sales-order-return-list-filter [companyList]="companyList" [salesmanList]="salesmanList" [branchList]="branchList"
+    [customerList]="customerList" [userRoleLevel]="userRoleLevel"
+    (handleFilterSalesReturnRequest)="handleFilterSalesReturnRequest($event)">
+</app-sales-order-return-list-filter>

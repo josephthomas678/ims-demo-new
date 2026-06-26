@@ -1,0 +1,151 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/stock-check-module']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Inventory</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/stock-check-list-module']" class="text-primary">Stock Check
+                Management</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1.5">
+    <div class="mb-2">
+        <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center" *ngIf="!IsactivestockcheckFlag">
+            <h5 class="text-lg font-semibold dark:text-white-light">Stock Check Management</h5>
+            <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto" *ngIf="hasPermission(27, 'featureAddFlag')">
+                <button type="button" (click)="generateCount()" class="btn btn-primary btn-sm w-30">INITIATE
+                    COUNT</button>
+            </div>
+        </div>
+    </div>
+    <div class="datatable mt-1">
+        <ng-datatable [rows]="filteredList" [columns]="cols" [sortable]="true"
+            skin="bh-table-compact bh-table-striped compact-table"
+            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+            <ng-template slot="stockcheckStatus" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                        <span class="badge badge-outline-primary" *ngIf="row.stockcheckStatus == 0">Initialised</span>
+                        <span class="badge badge-outline-secondary" *ngIf="row.stockcheckStatus == 1">Count-1
+                            Assigned</span>
+                        <span class="badge badge-outline-info" *ngIf="row.stockcheckStatus == 2">Count-1
+                            Started</span>
+                        <span class="badge badge-outline-success" *ngIf="row.stockcheckStatus == 3">Count-1
+                            Completed</span>
+                        <span class="badge badge-outline-secondary" *ngIf="row.stockcheckStatus == 4">Count-2
+                            Assigned</span>
+                        <span class="badge badge-outline-info" *ngIf="row.stockcheckStatus == 5"> Count-2
+                            Started</span>
+                        <span class="badge badge-outline-success" *ngIf="row.stockcheckStatus == 6"> Count-2
+                            Completed</span>
+                        <span class="badge badge-outline-secondary" *ngIf="row.stockcheckStatus == 7">Count-3
+                            Assigned</span>
+                        <span class="badge badge-outline-info" *ngIf="row.stockcheckStatus == 8"> Count-3
+                            Started</span>
+                        <span class="badge badge-outline-success" *ngIf="row.stockcheckStatus == 9"> Count-3
+                            Completed</span>
+                        <span class="badge badge-outline-success" *ngIf="row.stockcheckStatus == 10">Completed</span>
+                        <span class="badge badge-outline-success" *ngIf="row.stockcheckStatus == 11">Count-2
+                            Initialised</span>
+                        <span class="badge badge-outline-success" *ngIf="row.stockcheckStatus == 12">Count-3
+                            Initialised</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="action" let-value="data">
+                <div class="text-center">
+                    <button type="button" class="ml-2" ngxTippy="View"
+                        *ngIf="hasPermission(27, 'featureViewFlag') && value.stockcheckStatus == 0 || value.stockcheckStatus == 1 || value.stockcheckStatus == 3 || value.stockcheckStatus == 2 "
+                        (click)="viewStockCheckDetails(value,2)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                    <button type="button" class="ml-2" ngxTippy="View"
+                        *ngIf="hasPermission(27, 'featureViewFlag') && value.stockcheckStatus == 9"
+                        (click)="viewStockCheckDetails(value,5)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                    <button type="button" class="ml-2" ngxTippy="View"
+                        *ngIf="hasPermission(27, 'featureViewFlag') && value.stockcheckStatus == 10"
+                        (click)="viewStockCheckDetails(value,6)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                    <button type="button" class="ml-2" ngxTippy="View"
+                        *ngIf="hasPermission(27, 'featureViewFlag') && value.stockcheckStatus == 12 || value.stockcheckStatus == 7 || value.stockcheckStatus == 8"
+                        (click)="viewStockCheckDetails(value,4)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                    &nbsp;
+                        <button
+                            type="button" ngxTippy="Delete" (click)="deleteStockCheck(value)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="h-4.5 w-4.5"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <path opacity="0.5"
+                                    d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                    stroke="currentColor" stroke-width="1.5" />
+                            </svg>
+                        </button>
+                    <button type="button" class="ml-2" ngxTippy="View"
+                        *ngIf="hasPermission(27, 'featureViewFlag') && value.stockcheckStatus == 4 ||value.stockcheckStatus == 5  || value.stockcheckStatus == 6 || value.stockcheckStatus == 11"
+                        (click)="viewStockCheckDetails(value,3)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                </div>
+            </ng-template>
+        </ng-datatable>
+    </div>
+</div>

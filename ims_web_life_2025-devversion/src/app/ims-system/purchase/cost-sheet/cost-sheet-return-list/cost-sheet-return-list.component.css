@@ -1,0 +1,26 @@
+.bh-datatable .bh-table-responsive table.bh-table-compact tbody tr td,
+.bh-datatable .bh-table-responsive table.bh-table-compact thead tr th {
+    padding: 0rem 0rem !important;
+}
+
+.badge {
+    margin-top: 0rem !important;
+    margin-bottom: 0rem !important;
+}
+
+.form-input,
+.form-textarea,
+.form-select,
+.form-multiselect {
+    line-height: 0.001rem !important;
+}
+
+::ng-deep ng-datatable th[title="Name"],
+::ng-deep ng-datatable td[field="customerName"] {
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

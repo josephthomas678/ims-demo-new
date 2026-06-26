@@ -1,0 +1,121 @@
+<form [formGroup]="createPurchaseParams" (ngSubmit)="savePurchaseRequest()">
+    <div class="mt-4 mb-4 flex items-center gap-2 ltr:mr-auto rtl:ml-auto">
+        <span class="w-64">
+            <label>Select Part Number</label>
+            <ng-select class="custom-multiselect-small flex-1" appendTo="body" style="width: 100%" [items]="itemList"
+                bindLabel="itemasterNumber" dropdownPosition="auto" bindValue="itemasterId"
+                formControlName="itemasterId" [clearable]="true" (input)="onItemChange($event)"
+                (change)="getspecificpurchaseRequest($event)" placeholder="Select Item Number">
+                <ng-template ng-option-tmp let-item1="item" let-search="searchTerm">
+                    <div>
+                        <span>Item No: </span><span><b>{{ item1.itemasterNumber | uppercase }}</b></span>
+                    </div> <small>Unit: <b>{{ item1.itemasterUnitId.unitName | uppercase }} </b></small>
+                </ng-template>
+            </ng-select>
+            <ng-container *ngIf="issubmitForm && createPurchaseParams.controls['itemasterId'].errors">
+                <p class="mt-1 text-danger" style="text-align: end">Please Select an Item</p>
+            </ng-container>
+        </span>
+        <span class="w-1/4">
+            <label>Part Name</label>
+            <input type="text" placeholder="Enter Part Number" formControlName="itemasterName" readonly
+                class="form-input flex-grow py-1.5 uppercase-input"
+                style="text-transform: uppercase;background: #F9F9F9;" />
+        </span>
+        <span class="w-72">
+            <label>Select Brand Name</label>
+            <ng-select class="custom-multiselect-small flex-1 w-full" appendTo="body" (change)="onBrandChange($event)"
+                placeholder="Select Brand" formControlName="brandId" [clearable]="false">
+                <ng-option value="" disabled>Select Brand</ng-option>
+                <ng-option *ngFor="let brand of brandDetails" [value]="brand.brandId">
+                    {{ brand.brandName | uppercase}}
+                </ng-option>
+            </ng-select>
+            <ng-container *ngIf="issubmitForm && createPurchaseParams.controls['itemasterId'].errors">
+                <p class="mt-1 text-danger" style="text-align: end">Please Select an Item</p>
+            </ng-container>
+        </span>
+        <span class="w-72">
+            <label>Select Type</label>
+            <ng-container *ngIf="attributeList.length == 0">
+                <ng-select class="custom-multiselect-small w-full" placeholder="Select Type" appendTo="body">
+                    <ng-option value=""> Select Item Type</ng-option>
+                </ng-select>
+                <ng-container *ngIf="issubmitForm && createPurchaseParams.controls['itemasterId'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Please Select an Item</p>
+                </ng-container>
+            </ng-container>
+            <ng-container *ngIf="attributeList.length > 0">
+                <ng-container *ngFor="let attribute of attributeList; let index = index">
+                    <ng-select class="custom-multiselect-small w-full" appendTo="body"
+                        (change)="ontypeChange($event,attribute)"
+                        placeholder="{{ attribute.attributePlaceholder | uppercase }}"
+                        formControlName="attributevalueId">
+                        <ng-option value="">{{ attribute.attributePlaceholder | uppercase }}</ng-option>
+                        <ng-option *ngFor="let option of attribute.attributeValueItems"
+                            [value]="option.attributevalueId">
+                            {{ option.attributevalueContent |uppercase}}
+                        </ng-option>
+                    </ng-select>
+                    <ng-container *ngIf="issubmitForm && createPurchaseParams.controls['itemasterId'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end">Please Select an Item</p>
+                    </ng-container>
+                </ng-container>
+            </ng-container>
+        </span>
+        <span class="w-64">
+            <label>Requested Qty</label>
+            <input type="number" placeholder="Enter Quantity" formControlName="purchaserequestQuantity"
+                onKeyPress="if(this.value.length==4) return false;" (keydown)="preventInvalidInput($event)"
+                class="form-input flex-grow py-1.5 uppercase-input" min="1" style="text-transform: titlecase;" />
+            <ng-container *ngIf="issubmitForm && createPurchaseParams.controls['purchaserequestQuantity'].errors">
+                <p class="mt-1 text-danger" style="text-align: end">Please Select Quantity</p>
+            </ng-container>
+        </span>
+        <span class="w-64 mt-7">
+            <button type="submit" [disabled]="detailsLoad" class="btn btn-primary btn-sm">CREATE REQUEST</button>
+        </span>
+    </div>
+    <div class="flex flex-col gap-5 mt-2 md:flex-row">
+        <li class="flex items-center gap-2" style="font-size: medium">
+            <h2>Current Stock:</h2>
+            | <span style="color: blue" *ngIf="availableStock!=0">{{
+                availableStock }}</span><span style="color: blue" *ngIf="availableStock==0">Nill</span>
+        </li>
+        <li class="flex items-center gap-2" style="font-size: medium">
+            <h2>Total Pending Request:</h2>
+            |
+            <span style="color: blue" *ngIf="totalRequested!=0">{{
+                totalRequested }}</span><span style="color: blue" *ngIf="totalRequested==0">Nill</span>
+        </li>
+    </div>
+</form>
+<div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+    <h5 class="text-lg font-semibold dark:text-white-light">Existing Purchase Request</h5>
+</div>
+<div class="datatable">
+    <ng-datatable [rows]="itemRequestHistory" [columns]="createpurchasecols" [sortable]="true" [search]="search"
+        skin="bh-table-compact  compact-table"
+        firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+        lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+        previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+        nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+        <ng-template slot="purchaserequestritemId.itemasterBrandId.brandName" let-row="data">
+            <label> {{ row.purchaserequestritemId.itemasterBrandId.brandName | titlecase}}</label>
+        </ng-template>
+        <ng-template slot="purchaserequestSalesmanId.userName" let-row="data">
+            <label> {{ row.purchaserequestSalesmanId.userName | titlecase}}</label>
+        </ng-template>
+        <ng-template slot="purchaserequestCreatedOn" let-row="data">
+            <label> {{ row.purchaserequestCreatedOn | date:'yyyy-MM-dd'}}</label>
+        </ng-template>
+        <ng-template slot="purchaserequestritemId.itemAttribute" let-row="data">
+            <ng-container *ngFor="let attr of row.purchaserequestritemId.itemAttribute">
+                <span class="badge badge-outline-secondary rounded-full mr-1"
+                    ngxTippy="{{ attr.itemattributeParentId.attributeName | uppercase }}">
+                    {{ attr.itemattributeValueId.attributevalueContent | titlecase }}
+                </span>
+            </ng-container>
+        </ng-template>
+    </ng-datatable>
+</div>

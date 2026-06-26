@@ -1,0 +1,328 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Settings</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['']" class="text-primary">Incentive Edit</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1">
+    <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Incentive Methodology Edit</h5>
+    </div>
+    <div *ngIf="isLoadingCompanies || isLoadingBranches || isLoadingUsers || isLoadingIncentive" class="flex h-full flex-wrap items-center justify-center">
+        <span
+            class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"
+        ></span>
+    </div>
+    <form
+        [formGroup]="incentiveForm"
+        *ngIf="!isLoadingCompanies && !isLoadingBranches && !isLoadingUsers && !isLoadingIncentive"
+        (ngSubmit)="saveIncentiveMethod()"
+    >
+        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+            <div class="mb-1 mt-1 items-center">
+                <label for="companyId" class="mb-0 ltr:mr-2 rtl:ml-2">Company <span class="text-red-500">*</span></label>
+                <input
+                    id="incentivecompanyId"
+                    type="text"
+                    placeholder="Incentive Name"
+                    class="form-input text-xs"
+                    style="text-transform: capitalize"
+                    [value]="incentiveForm.get('incentiveCompany')?.value?.companyName"
+                    aria-required="true"
+                    readonly
+                />
+            </div>
+            <div class="mb-1 mt-1 items-center">
+                <label for="incentiveType" class="mb-0 ltr:mr-1 rtl:ml-2">Incentive Type <span class="text-red-500">*</span></label>
+                <ng-select
+                    id="incentiveType"
+                    [selectOnTab]="true"
+                    class="custom-multiselect-small"
+                    formControlName="incentiveType"
+                    aria-required="true"
+                    [readonly]="true"
+                >
+                    <ng-option value="">Select Type</ng-option>
+                    <ng-option value="0">Company Wise</ng-option>
+                    <ng-option value="1">Branch Wise</ng-option>
+                    <ng-option value="2">Individual Wise</ng-option>
+                </ng-select>
+                <div *ngIf="incentiveForm.get('incentiveType')?.invalid && incentiveForm.get('incentiveType')?.touched" class="text-xs text-red-500">
+                    Incentive Type is required
+                </div>
+            </div>
+            <div class="mb-1 mt-1 items-center" *ngIf="incentiveForm.get('incentiveType')?.value == '' || incentiveForm.get('incentiveType')?.value == '1' || incentiveForm.get('incentiveType')?.value == '2'">
+                <label for="branchId" class="mb-0 ltr:mr-1 rtl:ml-2">Branch <span class="text-red-500" *ngIf="incentiveForm.get('incentiveType')?.value != '2'">*</span></label>
+                <input
+                    id="incentiveBranchId"
+                    type="text"
+                    placeholder="Incentive Name"
+                    class="form-input text-xs"
+                    style="text-transform: capitalize"
+                    [value]="incentiveForm.get('incentiveBranch')?.value?.branchName"
+                    aria-required="true"
+                    readonly
+                />
+            </div>
+            <div class="mb-1 mt-1 items-center">
+                <label for="incentiveName" class="mb-0 ltr:mr-1 rtl:ml-2">Incentive Name <span class="text-red-500">*</span></label>
+                <input
+                    id="incentiveName"
+                    type="text"
+                    placeholder="Incentive Name"
+                    class="form-input text-xs"
+                    style="text-transform: capitalize"
+                    formControlName="incentiveName"
+                    aria-required="true"
+                    maxlength="100"
+                />
+                <div *ngIf="incentiveForm.get('incentiveName')?.invalid && incentiveForm.get('incentiveName')?.touched" class="text-xs text-red-500">
+                    Incentive Name is required
+                </div>
+            </div>
+            <div class="mb-1 mt-1 items-center" *ngIf="incentiveForm.get('incentiveType')?.value === '2'">
+                <label for="userId" class="mb-0 ltr:mr-1 rtl:ml-2">Select User <span class="text-red-500">*</span></label>
+                <ng-select
+                    id="userId"
+                    appendTo="body"
+                    class="custom-multiselect-small w-full"
+                    [items]="userList"
+                    bindLabel="userName"
+                    bindValue="userId"
+                    formControlName="incentiveUserId"
+                    aria-required="true"
+                    (change)="onUserChange($event)"
+                >
+                    <ng-option value="" disabled>Select User</ng-option>
+                </ng-select>
+                <div *ngIf="incentiveForm.get('incentiveUserId')?.invalid && incentiveForm.get('incentiveUserId')?.touched" class="text-xs text-red-500">
+                    User is required for Individual Wise incentive
+                </div>
+            </div>
+            <div class="mb-1 mt-1 items-center">
+                <label for="incentiveTargetType" class="mb-0 ltr:mr-1 rtl:ml-2">Target Slab Type <span class="text-red-500">*</span></label>
+                <ng-select
+                    id="incentiveTargetType"
+                    [selectOnTab]="true"
+                    class="custom-multiselect-small"
+                    formControlName="incentiveTargetType"
+                    aria-required="true"
+                >
+                    <ng-option [value]="">Select Target Type</ng-option>
+                    <ng-option [value]="0">Fixed Slabs</ng-option>
+                    <ng-option [value]="1">Percentage Slabs</ng-option>
+                    <ng-option [value]="2">Single Slab</ng-option>
+                </ng-select>
+                <div
+                    *ngIf="incentiveForm.get('incentiveTargetType')?.invalid && incentiveForm.get('incentiveTargetType')?.touched"
+                    class="text-xs text-red-500"
+                >
+                    Target Slab Type is required
+                </div>
+            </div>
+            <div class="mb-1 mt-1 items-center">
+                <label for="targetParams" class="mb-0 ltr:mr-1 rtl:ml-2">Select Target Parameters <span class="text-red-500">*</span></label>
+                <ng-select
+                    id="targetParams"
+                    [selectOnTab]="true"
+                    placeholder="Select Target Parameters"
+                    class="custom-multiselect-small"
+                    [closeOnSelect]="false"
+                    [hideSelected]="true"
+                    [multiple]="true"
+                    formControlName="incentiveTargetParams"
+                    (change)="onTargetParamChange($event)"
+                    aria-required="true"
+                >
+                    <ng-option [value]="0">Revenue Target</ng-option>
+                    <ng-option [value]="1">GP Target</ng-option>
+                </ng-select>
+                <div
+                    *ngIf="incentiveForm.get('incentiveTargetParams')?.invalid && incentiveForm.get('incentiveTargetParams')?.touched"
+                    class="text-xs text-red-500"
+                >
+                    At least one Target Parameter is required
+                </div>
+            </div>
+            <div class="mb-1 mt-1 items-center" *ngIf="incentiveForm.get('incentiveType')?.value != '2'">
+                <label for="weightageParams" class="mb-0 ltr:mr-1 rtl:ml-2">Select Weightage Parameters <span class="text-red-500">*</span></label>
+                <ng-select
+                    id="weightageParams"
+                    [selectOnTab]="true"
+                    placeholder="Select Weightage Parameters"
+                    class="custom-multiselect-small"
+                    [closeOnSelect]="false"
+                    [hideSelected]="true"
+                    [multiple]="true"
+                    formControlName="incentiveWeightageParams"
+                    (change)="onWeightageParamChange($event)"
+                    aria-required="true"
+                >
+                    <ng-option [value]="0">Revenue</ng-option>
+                    <ng-option [value]="1">GP</ng-option>
+                    <ng-option [value]="2">GP%</ng-option>
+                    <ng-option [value]="3">Salary</ng-option>
+                </ng-select>
+                <div
+                    *ngIf="incentiveForm.get('incentiveWeightageParams')?.invalid && incentiveForm.get('incentiveWeightageParams')?.touched"
+                    class="text-xs text-red-500"
+                >
+                    At least one Weightage Parameter is required
+                </div>
+            </div>
+            <div class="mb-1 mt-1 items-center">
+                <label for="incentiveYear" class="mb-0 ltr:mr-1 rtl:ml-2">Select Year <span class="text-red-500">*</span></label>
+                <ng-select
+                    id="incentiveYear"
+                    [selectOnTab]="true"
+                    class="custom-multiselect-small"
+                    formControlName="incentiveCurrentYear"
+                    aria-required="true"
+                    (change)="onYearChange($event)"
+                >
+                    <ng-option value="">Select Year</ng-option>
+                    <ng-option *ngFor="let year of getYearOptions(); trackBy: trackByTarget" [value]="year">{{ year }}</ng-option>
+                </ng-select>
+                <div
+                    *ngIf="incentiveForm.get('incentiveCurrentYear')?.invalid && incentiveForm.get('incentiveCurrentYear')?.touched"
+                    class="text-xs text-red-500"
+                >
+                    Year is required
+                </div>
+            </div>
+        </div>
+        <div
+            class="mt-4"
+            *ngIf="
+                periods.length > 0 &&
+                incentiveForm.get('incentiveTargetParams')?.value.length > 0 
+            "
+        >
+            <div class="table-responsive table-container">
+                <table class="table-striped">
+                    <thead>
+                        <tr>
+                            <th class="py-1" rowspan="2">Month</th>
+                            <th class="py-1" rowspan="2" *ngFor="let target of incentiveForm.get('incentiveTargetParams')?.value; trackBy: trackByTarget">
+                                {{ target === 0 ? 'Revenue Target' : 'GP Target' }}
+                            </th>
+                            <th class="py-1" rowspan="2">Weightage Parameters</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let period of periods; let a = index; trackBy: trackByPeriod">
+                            <td class="py-1">{{ months[period.inmpMonth - 1] }}</td>
+                            <td class="py-1" *ngFor="let targets of period.inmpTarget; let i = index; trackBy: trackByTarget">
+                                <div class="mb-1 mt-1 items-center">
+                                    <div class="flex w-full">
+                                        <!-- <input
+                                            type="text"
+                                            class="form-input py-1 text-xs"
+                                            placeholder="Target Amount"
+                                            [formControl]="getTargetControl(a, i)"
+                                            [name]="'target_' + period.inmpMonth + '_' + i + a"
+                                            maxlength="10"
+                                        /> -->
+                                        <div class="flex w-full">
+                                            <input
+                                                id="checkRight"
+                                                type="text"
+                                                placeholder="Checkbox"
+                                                class="form-input py-1 text-xs ltr:rounded-r-none rtl:rounded-l-none"
+                                                [formControl]="getTargetControl(a, i)"
+                                                [name]="'target_' + period.inmpMonth + '_' + i + a"
+                                                maxlength="10"
+                                            />
+                                            <div
+                                                class="flex items-center justify-center border border-[#e0e6ed] bg-[#f1f2f3] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-r-md ltr:border-l-0 rtl:rounded-l-md rtl:border-r-0"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    [formControl]="getMandatoryFlagControl(a, i)"
+                                                    [name]="'mandatory_' + period.inmpMonth + '_' + i + a"
+                                                    class="form-checkbox border-[#e0e6ed] text-warning dark:border-white-dark ltr:mr-0 rtl:ml-0"
+                                                    ngxTippy="Is this a mandatory factor for incentive eligibility?"
+                                                />
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-warning w-15 ml-1"
+                                            (click)="addFactor(a, i)"
+                                            style="line-height: 0.5rem"
+                                        >
+                                            + Factor
+                                        </button>
+                                    </div>
+                                    <ng-container *ngFor="let distribution of targets.inmmtDistribution; let k = index; trackBy: trackByDistribution">
+                                        <div class="mt-1 flex w-full" *ngIf="hasDistributionControl(a, i, k)">
+                                            <div
+                                                class="flex items-center justify-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0"
+                                            >
+                                                {{ incentiveForm.get('incentiveTargetType')?.value == 1 ? '% Slab ' + (k + 1) : 'Slab ' + (k + 1) }}
+                                            </div>
+                                            <input
+                                                type="text"
+                                                placeholder="Achieved %"
+                                                ngxTippy="Achieved %"
+                                                [formControl]="getDistributionAchievedControl(a, i, k)"
+                                                [name]="'achieved_' + period.inmpMonth + '_' + i + a + '_' + k"
+                                                class="form-input flex-1 rounded-none py-1 text-xs focus:!border-l focus:!border-r ltr:border-r-0 rtl:border-l-0"
+                                                maxlength="8"
+                                            />
+                                            <input
+                                                type="text"
+                                                placeholder="Distribution %"
+                                                ngxTippy="Distribution %"
+                                                [formControl]="getDistributionAmountControl(a, i, k)"
+                                                [name]="'distribution_' + period.inmpMonth + '_' + i + a + '_' + k"
+                                                class="form-input flex-1 py-1 text-xs ltr:rounded-l-none rtl:rounded-r-none"
+                                                maxlength="8"
+                                            />
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </td>
+                            <td class="py-1">
+                                <div class="grid grid-cols-1 justify-between sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+                                    <div class="mb-1 mt-1 items-center" *ngFor="let weights of period.inmpWeightage; let j = index; trackBy: trackByWeightage">
+                                        <label class="mb-0 text-xs ltr:mr-1 rtl:ml-2">
+                                            {{
+                                                weights.inmdwDistributionFactor === 0
+                                                    ? 'Revenue'
+                                                    : weights.inmdwDistributionFactor === 1
+                                                    ? 'GP'
+                                                    : weights.inmdwDistributionFactor === 2
+                                                    ? 'GP%'
+                                                    : 'Salary'
+                                            }}
+                                            Factor(%) <span class="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            class="form-input w-full py-1 text-xs"
+                                            placeholder="Weightage %"
+                                            [formControl]="getWeightageControl(a, j)"
+                                            [name]="'weightage_' + period.inmpMonth + '_' + j + a"
+                                        />
+                                    </div>
+                                </div>
+                                <div *ngIf="incentiveForm.get('incentiveType')?.value == '2'" class="mt-1 text-center text-xs text-gray-500">NIL</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mb-8 mt-8 flex items-center justify-end">
+            <button type="submit" class="btn btn-success btn-sm ltr:ml-4 rtl:mr-4">UPDATE INCENTIVE</button>
+        </div>
+    </form>
+</div>

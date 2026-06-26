@@ -1,0 +1,505 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/accounts/customer-statement']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Accounts</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/accounts/customer-statement']" class="text-primary">Customer Statement</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1">
+    <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Statement of Account</h5>
+        <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto">
+            <!-- <button type="button" (click)="navigatetoEmail()" class="btn btn-outline-secondary btn-sm">SEND
+                EMAIL</button> -->
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="printView()"
+                [disabled]="isPrintLoading">
+                PRINT
+                <ng-container *ngIf="isPrintLoading">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:ml-2 rtl:mr-2">
+                        <line x1="12" y1="2" x2="12" y2="6"></line>
+                        <line x1="12" y1="18" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="6" y2="12"></line>
+                        <line x1="18" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                    </svg>
+                </ng-container>
+            </button>
+            <button class="btn btn-outline-success btn-sm" (click)="exportToExcel()">
+                EXCEL
+            </button>
+        </div>
+    </div>
+    <div class="mt-4 mb-4 flex items-center gap-2 ltr:mr-auto rtl:ml-auto">
+        <!-- <div class="w-64" *ngIf="userRoleLevel!=5">
+            <ng-select class="custom-multiselect-small flex-1" (change)="onCompanyChange($event)"
+                placeholder="Select Company" [(ngModel)]="filteredSOSummaryListParams.companyId" [clearable]="false">
+                <ng-option value="" disabled>Select Company</ng-option>
+                <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                    {{ company.companyName| titlecase }}
+                </ng-option>
+            </ng-select>
+        </div> -->
+        <form [formGroup]="SOSummaryCalendarform" class="w-64">
+            <ng2-flatpickr [config]="SOSummaryCalendar" (change)="DateFilter($event)" formControlName="date3"
+                addClass="form-input"></ng2-flatpickr>
+        </form>
+        <div class="w-64">
+            <ng-select class="custom-multiselect-small flex-1" placeholder="Select Approval Status"
+                [(ngModel)]="filteredSOSummaryListParams.salesorderType" [clearable]="false">
+                <ng-option [value]="2">All</ng-option>
+                <ng-option [value]="1">Credit</ng-option>
+                <ng-option [value]="0"> Cash</ng-option>
+            </ng-select>
+        </div>
+        <div class="w-64">
+            <ng-select class="custom-multiselect-small flex-1" placeholder="Select Approval Status"
+                [(ngModel)]="filteredSOSummaryListParams.paidStatus" [clearable]="false">
+                <ng-option [value]="2">All</ng-option>
+                <ng-option [value]="1">Un-paid</ng-option>
+                <ng-option [value]="0"> Paid</ng-option>
+            </ng-select>
+        </div>
+        <button style="max-width: fit-content" type="button" class="btn btn-outline-info btn-sm flex-1"
+            (click)="getAllsalesummaryList()" [disabled]="itemsLoad">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path opacity="0.5"
+                    d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                    fill="currentColor" />
+                <path
+                    d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                    fill="currentColor" />
+            </svg>
+        </button>
+    </div>
+    <div class="table-responsive table-container">
+        <table class="table-striped">
+            <thead>
+                <tr>
+                    <th class="text-left">DATE</th>
+                    <th class="text-left">INVOICE#</th>
+                    <th class="text-left">LPO#</th>
+                    <th class="text-left">SALE MODE</th>
+                    <th class="text-left">CREATED BY</th>
+                    <th>RETURN</th>
+                    <th style="text-align: right">TOTAL</th>
+                    <th style="text-align: right">VAT</th>
+                    <th style="text-align: right">GRAND TOTAL</th>
+                    <th style="text-align: right">PAID DATE</th>
+                    <th style="text-align: right">PAID</th>
+                    <th style="text-align: right">PENDING</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngIf="!itemsLoad">
+                    <tr [ngClass]="summary.type ? 'red-bg' : ''" *ngFor="let summary of SOSummaryList">
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{summary.salesorderApprovedeDate |
+                            date : 'dd-MMM-yyyy'}}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{summary.salesorderInvoiceNumber}}
+                        </td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{summary.salesorderLPONumber |
+                            uppercase}}
+                        </td>
+                        <td style="padding-top: 0.1rem;width: 11%; padding-bottom: 0.1rem" *ngIf="summary.type == 0">
+                            <span class="badge rounded-full bg-success" *ngIf="summary.salesorderrTransactionType == 0">
+                                CASH </span>
+                            <span class="badge rounded-full bg-primary" *ngIf="summary.salesorderrTransactionType == 1">
+                                CREDIT </span>
+                        </td>
+                        
+                        <td style="padding-top: 0.1rem;width: 15%; padding-bottom: 0.1rem" *ngIf="summary.type == 1">
+                            <span class="badge rounded-full bg-success" *ngIf="summary.salesorderrTransactionType == 0">
+                                CASH RETURN </span>
+                            <span class="badge rounded-full bg-primary" *ngIf="summary.salesorderrTransactionType == 1">
+                                CREDIT RETURN </span>
+                        </td>
+                        <td><span class="badge badge-outline-warning">{{ summary.createdBy |titlecase }}</span></td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{summary.salesReturnInvoiceNumber}}
+                        </td>
+                        <td style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            summary.salesorderTotal-summary.salesorderDiscount | number : '1.2-2' }}</td>
+                        <td style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            summary.salesorderVAT | number : '1.2-2' }}</td>
+                        <td style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            summary.salesorderTotalNet | number : '1.2-2' }}</td>
+                        <td style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem">{{summary.paymentDate
+                            | date :
+                            'dd-MMM-yyyy'}}</td>
+                        <td style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            summary.settledAmount | number : '1.2-2' }}</td>
+                        <td style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem">{{
+                            summary.salesorderTotalNet-summary.settledAmount | number : '1.2-2' }}</td>
+                    </tr>
+                </ng-container>
+                <ng-container *ngIf="itemsLoad">
+                    <tr>
+                        <td colspan="11" style="text-align: center">
+                            <span
+                                class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+                        </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="6" style="text-align: center">
+                        <span><strong>Total</strong></span>
+                    </td>
+                    <td class="text-right p-3">
+                        <b ngxTippy="Net Amount">{{ salesTotalNet | number: '1.2-2' }}</b>
+                    </td>
+                    <td class="text-right p-3">
+                        <b ngxTippy="Total VAT">{{ salesTotalVAT | number: '1.2-2' }}</b>
+                    </td>
+                    <td class="text-right p-3">
+                        <b ngxTippy="Grand Total">{{ (salesTotalVAT + salesTotalNet) | number: '1.2-2' }}</b>
+                    </td>
+                    <td class="text-center p-3">
+                        <b ngxTippy="Grand Total">{{" - "}}</b>
+                    </td>
+                    <td class="text-right p-3">
+                        <b ngxTippy="Total Paid Amount">{{ salesTotalpaid | number: '1.2-2' }}</b>
+                    </td>
+                    <td class="text-right p-3">
+                        <b ngxTippy="Total Pending Amount">{{ (salesTotalVAT + salesTotalNet) - salesTotalpaid | number:
+                            '1.2-2' }}</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="11" class="text-right p-3">
+                        <strong>Opening Balance:</strong>
+                    </td>
+                    <td class="text-right p-3">
+                        <b ngxTippy="Opening Balance">{{ openingBalance | number: '1.2-2' }}</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="11" class="text-right p-3">
+                        <strong>Total :</strong>
+                    </td>
+                    <td class="text-right p-3">
+                        <b ngxTippy="Total Outstanding">
+                            {{ salesTotalVAT + salesTotalNet - salesTotalpaid | number: '1.2-2' }}
+                        </b>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="11" class="text-right p-3">
+                        <strong>Total Outstanding:</strong>
+                    </td>
+                    <td class="text-right p-3">
+                        <b ngxTippy="Total Outstanding">{{ openingBalance + (salesTotalVAT +
+                            salesTotalNet-salesTotalpaid) | number:
+                            '1.2-2' }}</b>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- sales details Modal -->
+<modal #salesEachDetailsModal class="modal-top animate animate-slide-in-down extra-large-modal call-view no-footer"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Sales Details</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <ng-container *ngIf="detailsLoading">
+            <div class="container" style=" max-width: max-content;">
+                <span class="ml-2">
+                    <span
+                        class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+                </span>
+            </div>
+        </ng-container>
+        <ng-container *ngIf="!detailsLoading">
+            <div class="flex flex-col flex-wrap justify-between gap-6 lg:flex-row">
+                <div class="flex-1">
+                    <div class="space-y-1 text-white-dark">
+                        <div class="font-semibold text-black dark:text-dark"><b>Issue For:</b></div>
+                        <div class="text-black dark:text-dark"
+                            *ngIf="invoiceDetails?.salesorderCustomer?.customerType === 2; else companyName">
+                            Customer Name: {{ invoiceDetails?.salesorderCustomer?.customerContactName }}
+                        </div>
+                        <ng-template #companyName>
+                            <div class="text-black dark:text-dark">Customer Name: {{
+                                invoiceDetails?.salesorderCustomer?.customerCompanyName }}</div>
+                        </ng-template>
+                        <div class="text-black dark:text-dark">Contact Number: {{
+                            invoiceDetails?.salesorderCustomer?.customerCountryCode }} {{
+                            invoiceDetails?.salesorderCustomer?.customerContactNumber }}</div>
+                        <div class="text-black dark:text-dark">TRN Number: {{
+                            invoiceDetails?.salesorderCustomer?.customerTaxNumber || " - " }}
+                        </div>
+                        <div class="text-black dark:text-dark">LPO Number: {{
+                            invoiceDetails?.salesorderLPONumber || " - " }}
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col justify-between gap-6 sm:flex-row lg:w-2/3">
+                    <div class="xl:1/3 sm:w-1/2 lg:w-2/5">
+                    </div>
+                    <div class="xl:1/3 sm:w-1/2 lg:w-2/5">
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Invoice Number:</div>
+                            <div class="whitespace-nowrap">{{ invoiceDetails?.salesorderInvoiceNumber || ' ' }}</div>
+                        </div>
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Date:</div>
+                            <div class="whitespace-nowrap">{{ invoiceDetails?.salesorderInvoiceDate |date :
+                                'dd-MMM-yyyy'}}</div>
+                        </div>
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Sale Type:</div>
+                            <div class="whitespace-nowrap" style="font-weight: bold;"
+                                *ngIf="invoiceDetails?.salesorderType === 1"><b>Credit</b></div>
+                            <div class="whitespace-nowrap" style="font-weight: bold;"
+                                *ngIf="invoiceDetails?.salesorderType === 0"><b>Cash</b></div>
+                        </div>
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Sales Man:</div>
+                            <div class="whitespace-nowrap">{{ invoiceDetails?.salescreatedBy.userName}}</div>
+                        </div>
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Reg/VIN Number:</div>
+                            <div class="whitespace-nowrap">{{ invoiceDetails?.salesorderregorvinNumber || " - " }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 14%">SL.NO</th>
+                            <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 14%">Item Number</th>
+                            <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 13%">Brand</th>
+                            <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 13%">Type</th>
+                            <th class="text-right" style="width: 8%">Qty.</th>
+                            <th class="text-right" style="width: 12%">Unit Cost</th>
+                            <th class="text-right" style="width: 12%">VAT</th>
+                            <th class="text-right">Total Amount</th>
+                            <!-- <th class="text-center">Action</th> -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let items of salesItems; let i = index">
+                            <td style="padding-left: 0.1rem; padding-right: 0.1rem; width: 8%">{{ i + 1 }}</td>
+                            <td style="padding-left: 0.1rem; padding-right: 0.1rem; width: 20%">{{ items.salesitem }}
+                            </td>
+                            <td style="padding-left: 0.1rem; padding-right: 0.1rem; width: 16%">{{ items.salesitembrand
+                                }}</td>
+                            <td style="padding-left: 0.1rem; padding-right: 0.1rem; width: 16%">{{
+                                items.attributevalueContent }}</td>
+                            <td class="text-right">{{ items.salesitemQuantity }}</td>
+                            <td class="text-right">{{ items.salesitemUnitcost }}</td>
+                            <td class="text-right">{{ items.salesitemVAT}}</td>
+                            <td class="text-right">{{ items.amount }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-6">
+                <div class="md:col-span-4 xl:col-span-4"></div>
+                <div class="md:col-span-2 xl:col-span-2 rounded-lg bg-white p-4 shadow-lg dark:bg-gray-800 dark:text-white"
+                    style="width: 75%; justify-self: flex-end;">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Total Amount:
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ (invoiceDetails?.salesorderTotal || '0.00') | number:'1.2-2' }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            VAT ({{ vat }}%):
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ (invoiceDetails?.salesorderVAT || '0.00') | number:'1.2-2' }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Discount:
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ (invoiceDetails?.salesorderDiscount || '0.00') | number:'1.2-2' }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            NET Amount:
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ ((invoiceDetails?.salesorderTotal + invoiceDetails?.salesorderVAT) -
+                            invoiceDetails?.salesorderDiscount || '0.00') | number:'1.2-2' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+    </ng-template>
+</modal>
+
+<!-- Sales Details Modal end -->
+<modal #salesReturnDetailsModal class="modal-top animate animate-slide-in-down extra-large-modal call-view no-footer"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Sales Return Details</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <ng-container *ngIf="detailsLoading">
+            <div class="container" style=" max-width: max-content;">
+                <span class="ml-2">
+                    <span
+                        class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+                </span>
+            </div>
+        </ng-container>
+        <ng-container>
+            <div class="flex flex-col flex-wrap justify-between gap-6 lg:flex-row">
+                <div class="flex-1">
+                    <div class="space-y-1 text-white-dark">
+                        <div class="font-semibold text-black dark:text-dark"><b>Issue For:</b></div>
+                        <div class="text-black dark:text-dark"
+                            *ngIf="invoiceDetails?.salesReturnSalesOrder.salesorderCustomer?.customerType === 2; else companyName">
+                            Customer Name: {{
+                            invoiceDetails?.salesReturnSalesOrder.salesorderCustomer?.customerContactName }}
+                        </div>
+                        <ng-template #companyName>
+                            <div class="text-black dark:text-dark">Customer Name: {{
+                                invoiceDetails?.salesReturnSalesOrder.salesorderCustomer?.customerCompanyName }}</div>
+                        </ng-template>
+                        <!-- <div class="text-black dark:text-dark">Shipping Address: {{ shippingAddress }}</div> -->
+                        <div class="text-black dark:text-dark">Contact Number: {{
+                            invoiceDetails?.salesReturnSalesOrder.salesorderCustomer?.customerCountryCode }} {{
+                            invoiceDetails?.salesReturnSalesOrder.salesorderCustomer?.customerContactNumber }}</div>
+                        <div class="text-black dark:text-dark">TRN Number: {{
+                            invoiceDetails?.salesReturnSalesOrder.salesorderCustomer?.customerTaxNumber || " - " }}
+                        </div>
+                        <div class="text-black dark:text-dark">LPO Number: {{
+                            invoiceDetails?.salesorderLPONumber || " - " }}
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col justify-between gap-6 sm:flex-row lg:w-2/3">
+                    <div class="xl:1/3 sm:w-1/2 lg:w-2/5">
+                    </div>
+                    <div class="xl:1/3 sm:w-1/2 lg:w-2/5">
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Invoice Number:</div>
+                            <div class="whitespace-nowrap">{{ invoiceDetails?.salesReturnInvoiceNumber || ' ' }}</div>
+                        </div>
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Return Date:</div>
+                            <div class="whitespace-nowrap">{{ invoiceDetails?.salesReturnApprovedDate |date :
+                                'dd-MMM-yyyy'}}</div>
+                        </div>
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Sale Type:</div>
+                            <div class="whitespace-nowrap" style="font-weight: bold;"
+                                *ngIf="invoiceDetails?.salesReturnSalesOrder.salesorderType === 1"><b>Credit</b></div>
+                            <div class="whitespace-nowrap" style="font-weight: bold;"
+                                *ngIf="invoiceDetails?.salesReturnSalesOrder.salesorderType === 0"><b>Cash</b>
+                            </div>
+                        </div>
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Sales Man:</div>
+                            <div class="whitespace-nowrap">{{ invoiceDetails?.salescreatedBy.userName}}</div>
+                        </div>
+                        <div class="mb-2 flex w-full items-center justify-between">
+                            <div class="text-black dark:text-dark">Reg/VIN Number:</div>
+                            <div class="whitespace-nowrap">{{ invoiceDetails?.salesorderregorvinNumber || " - " }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 14%">SL.NO</th>
+                            <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 14%">Item Number</th>
+                            <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 16%">Brand</th>
+                            <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 16%">Type</th>
+                            <th class="text-right" style="width: 8%">Qty.</th>
+                            <th class="text-right" style="width: 12%">Unit Cost</th>
+                            <th class="text-right" style="width: 12%">VAT</th>
+                            <th class="text-right">Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let items of salesItems; let i = index">
+                            <td style="padding-left: 0.1rem; padding-right: 0.1rem; width: 8%">{{ i + 1 }}</td>
+                            <td style="padding-left: 0.1rem; padding-right: 0.1rem; width: 20%">{{ items.salesitem }}
+                            </td>
+                            <td style="padding-left: 0.1rem; padding-right: 0.1rem; width: 13%">{{ items.salesitembrand
+                                }}</td>
+                            <td style="padding-left: 0.1rem; padding-right: 0.1rem; width: 13%">{{
+                                items.attributevalueContent }}</td>
+                            <td class="text-right">{{ items.salesitemQuantity }}</td>
+                            <td class="text-right">{{ items.salesitemUnitcost }}</td>
+                            <td class="text-right">{{ items.salesitemVAT }}</td>
+                            <td class="text-right">{{ items.amount }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-6">
+                <div class="md:col-span-4 xl:col-span-4"></div>
+                <div class="md:col-span-2 xl:col-span-2 rounded-lg bg-white p-4 shadow-lg dark:bg-gray-800 dark:text-white"
+                    style="width: 75%; justify-self: flex-end;">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Total Amount:
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ (invoiceDetails?.salesReturnTotal || '0.00') | number:'1.2-2' }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            VAT ({{ vat }}%):
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ (invoiceDetails?.salesReturnVAT || '0.00') | number:'1.2-2' }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Discount:
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ (invoiceDetails?.salesReturnSalesOrder.salesorderDiscount || '0.00') | number:'1.2-2' }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            NET Amount:
+                        </span>
+                        <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                            {{ ((invoiceDetails?.salesReturnTotal + invoiceDetails?.salesReturnVAT) -
+                            invoiceDetails?.salesReturnSalesOrder.salesorderDiscount || '0.00') | number:'1.2-2' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+    </ng-template>
+</modal>

@@ -1,0 +1,33 @@
+.shake-icon {
+    animation: shake 3s ease-in-out infinite;
+}
+
+@keyframes shake {
+    0%, 33.33% { /* Shake active for first 1s (33.33% of 3s) */
+        transform: translateX(0);
+    }
+    3.33%, 10% {
+        transform: translateX(-2px);
+    }
+    6.67%, 13.33% {
+        transform: translateX(2px);
+    }
+    16.67% {
+        transform: translateX(-2px);
+    }
+    20% {
+        transform: translateX(2px);
+    }
+    23.33% {
+        transform: translateX(-2px);
+    }
+    26.67% {
+        transform: translateX(2px);
+    }
+    30% {
+        transform: translateX(-2px);
+    }
+    33.33%, 100% { /* Pause for remaining 2s (66.67% of 3s) */
+        transform: translateX(0);
+    }
+}

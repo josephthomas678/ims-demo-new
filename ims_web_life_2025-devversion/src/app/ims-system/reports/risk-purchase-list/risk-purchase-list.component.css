@@ -1,0 +1,44 @@
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 20px;
+}
+
+/* Colors */
+.badge-green { background:#dcfce7; color:#16a34a; }
+.badge-yellow { background:#fef9c3; color:#ca8a04; }
+.badge-orange { background:#ffedd5; color:#ea580c; }
+.badge-red { background:#fee2e2; color:#dc2626; }
+.badge-blue { background:#dbeafe; color:#2563eb; }
+.badge-gray { background:#f3f4f6; color:#6b7280; }
+
+.status-badge {
+  padding:4px 10px;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.pending {
+  background:#fff3cd;
+  color:#856404;
+}
+
+.completed {
+  background:#d4edda;
+  color:#155724;
+}
+
+.flatpickr-calendar {
+  font-size: 12px;
+}
+
+.flatpickr-day.selected {
+  background: #3b82f6;
+  border-color: #3b82f6;
+}
+

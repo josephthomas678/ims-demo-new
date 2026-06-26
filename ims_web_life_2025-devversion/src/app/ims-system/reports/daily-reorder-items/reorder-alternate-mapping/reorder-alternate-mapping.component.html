@@ -1,0 +1,648 @@
+<div class="p-4 bg-gray-100 min-h-screen">
+
+  <!-- GROUP -->
+  <div *ngFor="let group of groupedAlternates; let index = index" class="bg-white rounded-2xl shadow mb-4">
+
+    <!-- HEADER (CLICK TO TOGGLE) -->
+    <div class="flex justify-between items-center p-4 cursor-pointer"
+         (click)="group.expanded = !group.expanded">
+
+      <div class="flex items-center gap-3">
+
+        <!-- ICON -->
+        <div class="text-gray-500">
+          <i class="fa"
+             [ngClass]="group.expanded ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+        </div>
+
+        <!-- TITLE -->
+        <div>
+          <div class="font-semibold text-gray-800">
+            {{group.item.itemasterName}}
+          </div>
+          <div class="text-sm text-gray-500">
+            {{group.alternates.length}} alternates •
+            {{getMappedCount(group)}} mapped •
+            {{getUnmappedCount(group)}} unmapped
+          </div>
+        </div>
+      </div>
+
+      <!-- BADGE -->
+      <div class="bg-red-100 text-red-600 text-xs px-3 py-1 rounded-full">
+        {{getUnmappedCount(group)}} unmapped
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div *ngIf="group.expanded" class="px-4 pb-4">
+
+      <!-- REQUESTED ITEM CARD -->
+      <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-4 flex items-center gap-4">
+
+        <div class="bg-blue-100 p-3 rounded-lg">
+          📦
+        </div>
+
+        <div class="flex-1">
+          <div class="font-semibold text-gray-800">
+            {{group.item.itemasterName}}
+          </div>
+
+          <div class="grid grid-cols-4 text-sm text-gray-600 mt-2">
+            <div>
+              <div class="text-xs text-gray-400">Part Number</div>
+              {{group.item.itemasterNumber}}
+            </div>
+
+            <div>
+              <div class="text-xs text-gray-400">Brand</div>
+              {{group.item.brandName}}
+            </div>
+
+            <div>
+              <div class="text-xs text-gray-400">SKU</div>
+              {{group.item.itemasterSKU}}
+            </div>
+
+            <div>
+              <div class="text-xs text-gray-400">Average Price</div>
+              AED {{group.item.itemasterAverageprice}}
+            </div>
+          </div>
+        </div>
+
+        <span class="bg-blue-500 text-white text-xs px-3 py-1 rounded-full">
+          Requested Item
+        </span>
+      </div>
+
+      <!-- TABLE -->
+      <div class="border rounded-xl overflow-hidden">
+
+        <table class="w-full text-sm">
+          <thead class="bg-gray-100 text-gray-600">
+            <tr>
+              <th class="p-3"><input type="checkbox"></th>
+              <th class="p-3 text-left">Alternate Part Number</th>
+              <th class="p-3 text-left">Brand</th>
+              <th class="p-3 text-left">Vendor Price</th>
+              <th class="p-3 text-left">Price Diff</th>
+              <th class="p-3 text-left">Quantity</th>
+              <th class="p-3 text-left">Status</th>
+              <th class="p-3 text-left">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let alt of group.alternates"
+                class="border-t hover:bg-gray-50">
+
+              <!-- CHECKBOX -->
+              <td class="p-3">
+                <input type="checkbox">
+              </td>
+
+              <!-- PART -->
+              <td class="p-3 font-medium">
+                {{alt.itemasterNumber}}
+              </td>
+
+              <!-- BRAND -->
+              <td class="p-3">
+                {{alt.brandName}}
+              </td>
+
+              <!-- PRICE -->
+              <td class="p-3">
+                {{alt.itemasterBaseprice}}
+              </td>
+
+              <!-- PRICE DIFF -->
+              <td class="p-3">
+                <span [ngClass]="getPriceDiffClass(alt, group.item)">
+                  {{getPriceDiff(alt, group.item) | number:'1.2-2'}}%
+                </span>
+              </td>
+
+              <!-- QTY -->
+              <td class="p-3">
+                {{alt.rfqItemalternateAvailQuantity}}
+              </td>
+
+              <!-- STATUS -->
+              <td class="p-3">
+                <span *ngIf="alt.mappedItem"
+                      class="bg-green-100 text-green-600 px-2 py-1 text-xs rounded-full">
+                  Mapped
+                </span>
+
+                <span *ngIf="!alt.mappedItem"
+                      class="bg-red-100 text-red-600 px-2 py-1 text-xs rounded-full">
+                  Unmapped
+                </span>
+              </td>
+
+              <!-- ACTION -->
+              <td class="p-3">
+
+                <button *ngIf="!alt.mappedItem"
+                        class="bg-blue-500 text-white px-3 py-1 rounded-lg text-xs hover:bg-blue-600"
+                        (click)="openMappingModal(alt,index)">
+                  🔗 Map Item
+                </button>
+
+                <button *ngIf="alt.mappedItem"
+                        class="text-blue-500 text-xs hover:underline"
+                        (click)="openMappingModal(alt,index)">
+                  Change
+                </button>
+
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+<!-- PURCHASE SUMMARY CTA -->
+<div class="sticky bottom-0 bg-white border-t p-4 flex justify-end shadow-md">
+
+  <button
+    class="px-6 py-2 rounded-lg text-sm font-medium transition"
+    [ngClass]="
+      areAllAlternatesMapped()
+        ? 'bg-green-600 text-white hover:bg-green-700'
+        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+    "
+    [disabled]="!areAllAlternatesMapped()"
+    (click)="viewPurchaseSummary()">
+
+    View Purchase Summary
+
+  </button>
+
+</div>
+</div>
+
+<modal #mappingModal class="modal-top animate animate-slide-in-down xl-modal call-view no-close">
+
+  <!-- ================= HEADER ================= -->
+  <ng-template #modalHeader>
+    <div class="flex items-center justify-between w-full">
+
+      <div>
+        <h3 class="text-lg font-semibold text-gray-800">
+          Map Alternate Item
+        </h3>
+
+        <p class="text-xs text-gray-500">
+          Select system item for this alternate
+        </p>
+      </div>
+
+    </div>
+  </ng-template>
+
+
+  <!-- ================= BODY ================= -->
+  <ng-template #modalBody>
+
+    <!-- SELECTED ALT -->
+    <div class="bg-gray-50 border rounded-lg p-3 mb-4">
+
+      <div class="text-xs text-gray-500 mb-1">
+        Selected Alternate
+      </div>
+
+      <div class="flex justify-between items-center">
+
+        <div>
+          <div class="font-medium text-blue-600">
+            {{selectedAlt?.itemasterNumber || '-'}}
+          </div>
+
+          <div class="text-xs text-gray-600">
+            {{selectedAlt?.brandName || '-'}}
+          </div>
+        </div>
+
+        <div class="text-right text-sm font-medium text-gray-800">
+          AED {{
+            selectedAlt?.itemasterBaseprice
+              ? (selectedAlt.itemasterBaseprice | number:'1.2-2')
+              : '-'
+          }}
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- SEARCH -->
+<!-- SEARCH BAR -->
+<!-- SEARCH -->
+<div class="mb-3">
+
+  <label class="text-xs text-gray-500 mb-1 block">
+    Search System Item
+  </label>
+
+  <div class="flex justify-between items-end gap-2">
+
+    <!-- LEFT: SEARCH INPUT -->
+    <div class="flex gap-2 flex-1">
+
+      <input
+        type="text"
+        [(ngModel)]="searchPartNumber"
+        placeholder="Enter part number"
+        class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-500" />
+
+      <button
+        class="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
+        (click)="searchItemsManual()">
+        Search
+      </button>
+
+    </div>
+
+    <!-- RIGHT: ACTION BUTTON -->
+    <div class="flex items-center">
+      <button
+        type="button"
+        class="px-4 py-2 border border-green-600 text-green-600 text-sm rounded-lg hover:bg-green-50 whitespace-nowrap"
+        (click)="openAddNewItem()">
+        + Add New Item
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- SEARCH RESULTS TABLE -->
+<div *ngIf="filteredItems.length > 0"
+     class="border rounded-lg overflow-hidden mb-3 max-h-[250px] overflow-auto">
+
+  <table class="w-full text-sm">
+
+    <!-- HEADER -->
+    <thead class="sticky top-0 bg-gray-100 text-gray-600 text-xs uppercase">
+      <tr>
+        <th class="px-3 py-2 text-center w-10"></th>
+        <th class="px-3 py-2 text-left">Item</th>
+        <th class="px-3 py-2 text-left">Part No</th>
+        <th class="px-3 py-2 text-left">Brand</th>
+        <th class="px-3 py-2 text-left">Type</th>
+        <!-- <th class="px-3 py-2 text-center">Stock</th>
+        <th class="px-3 py-2 text-center">Match</th> -->
+      </tr>
+    </thead>
+
+    <!-- BODY -->
+    <tbody>
+      <tr *ngFor="let item of filteredItems"
+          class="border-t cursor-pointer hover:bg-gray-50"
+          [ngClass]="{
+            'bg-blue-50': selectedItem?.itemasterId === item.itemasterId
+          }"
+          (click)="selectItem(item)">
+
+        <!-- RADIO -->
+        <td class="px-3 py-2 text-center">
+          <input type="radio"
+                 name="selectedItem"
+                 [checked]="selectedItem?.itemasterId === item.itemasterId"
+                 class="accent-blue-600 cursor-pointer" />
+        </td>
+
+        <!-- ITEM NAME -->
+        <td class="px-3 py-2 font-medium text-gray-800">
+          {{item.itemasterName}}
+        </td>
+
+        <!-- PART NUMBER -->
+        <td class="px-3 py-2 text-blue-600 font-medium">
+          {{item.itemasterNumber}}
+        </td>
+
+        <!-- BRAND -->
+        <td class="px-3 py-2 text-gray-600">
+          {{item.itemasterBrandId?.brandName || '-'}}
+        </td>
+        <td class="px-3 py-2 text-gray-600">
+          {{item.itemAttribute[0]?.itemattributeValueId?.attributevalueContent || '-'}}
+        </td>
+
+        <!-- AVG PRICE -->
+        <!-- <td class="px-3 py-2 text-right font-medium text-gray-800">
+          AED {{item.itemasterAverageprice | number:'1.2-2'}}
+        </td> -->
+
+        <!-- STOCK -->
+        <!-- <td class="px-3 py-2 text-center">
+          <span class="px-2 py-[2px] text-xs rounded-full bg-green-100 text-green-700">
+            {{item.itemInventoryDetails?.[0]?.iteminventoryStockQuantity || 0}}
+          </span>
+        </td> -->
+
+        <!-- MATCH SCORE -->
+        <!-- <td class="px-3 py-2 text-center">
+          <span *ngIf="item.matchScore"
+                class="text-[10px] px-2 py-[2px] rounded-full"
+                [ngClass]="
+                  item.matchScore > 80
+                    ? 'bg-green-100 text-green-700'
+                    : 'bg-yellow-100 text-yellow-700'
+                ">
+            {{item.matchScore}}%
+          </span>
+        </td> -->
+
+      </tr>
+    </tbody>
+
+  </table>
+
+</div>
+
+
+<div *ngIf="filteredItems.length === 0"
+     class="text-center py-6 text-xs text-gray-400">
+  No items found
+</div>
+
+  </ng-template>
+
+
+  <!-- ================= FOOTER ================= -->
+  <ng-template #modalFooter>
+
+    <div class="flex justify-between items-center w-full">
+
+      <!-- STATUS -->
+      <div class="text-xs text-gray-500">
+        {{ selectedItem ? '1 item selected' : 'No item selected' }}
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="flex gap-2">
+
+        <button type="button"
+                (click)="mappingModal.close()"
+                class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">
+          Cancel
+        </button>
+
+        <button type="button"
+                class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
+                [disabled]="!selectedItem"
+                (click)="confirmMapping(); mappingModal.close()">
+          Confirm Mapping
+        </button>
+
+      </div>
+
+    </div>
+
+  </ng-template>
+
+</modal>
+<div class="fixed inset-0 z-[9999] flex" *ngIf="showAddItemDrawer">
+
+  <!-- BACKDROP -->
+  <div class="flex-1 bg-black bg-opacity-40"
+       (click)="showAddItemDrawer = false"></div>
+
+  <!-- DRAWER -->
+  <div class="w-[600px] bg-white h-full shadow-xl overflow-auto">
+    <div class="p-4 bg-gray-50 min-h-screen">
+
+  <!-- ================= PAGE HEADER ================= -->
+  <div class="mb-4 flex justify-between items-start">
+
+    <div>
+      <h2 class="text-xl font-semibold text-gray-800">
+        Create New Item
+      </h2>
+      <p class="text-xs text-gray-500">
+        Add a new system item with master configuration
+      </p>
+    </div>
+
+  </div>
+
+  <form [formGroup]="itemMasterParams"
+        (ngSubmit)="createItemMaster()"
+        class="space-y-4 pb-20">
+
+    <!-- ================= BASIC INFO ================= -->
+    <div class="bg-white border rounded-lg p-4">
+
+      <div class="text-xs font-semibold text-gray-500 mb-3 uppercase">
+        Basic Information
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div>
+          <label class="text-xs text-gray-600">
+            Item Code <span class="text-red-500">*</span>
+          </label>
+          <input type="text"
+                 formControlName="itemasterNumber"
+                 placeholder="Enter Item Code"
+                 class="form-input w-full py-2 text-sm uppercase"
+                 (blur)="removeSpaces()"
+                 (paste)="onPaste($event)"
+                 maxlength="30" />
+        </div>
+
+        <div>
+          <label class="text-xs text-gray-600">
+            Item Name <span class="text-red-500">*</span>
+          </label>
+          <input type="text"
+                 formControlName="itemasterName"
+                 placeholder="Enter Item Name"
+                 class="form-input w-full py-2 text-sm"
+                 (keyup)="convertToCamelCase($event)"
+                 maxlength="30" />
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ================= CLASSIFICATION ================= -->
+    <div class="bg-white border rounded-lg p-4">
+
+      <div class="text-xs font-semibold text-gray-500 mb-3 uppercase">
+        Classification
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div>
+          <label class="text-xs text-gray-600">Brand <span class="text-red-500">*</span></label>
+          <ng-select formControlName="itemBrandId"
+                     class="w-full"
+                     (change)="onItemBrandChange($event)">
+            <ng-option value="">Select Brand</ng-option>
+            <ng-option *ngFor="let brand of itembrandList"
+                       [value]="brand.brandId">
+              {{ brand.brandName }}
+            </ng-option>
+          </ng-select>
+        </div>
+
+        <div>
+          <label class="text-xs text-gray-600">Unit <span class="text-red-500">*</span></label>
+          <ng-select formControlName="itemUnitId"
+                     class="w-full"
+                     (change)="onUnitChange($event)">
+            <ng-option value="">Select Unit</ng-option>
+            <ng-option *ngFor="let unit of unitList"
+                       [value]="unit.unitID">
+              {{ unit.unitName }}
+            </ng-option>
+          </ng-select>
+        </div>
+
+        <div>
+          <label class="text-xs text-gray-600">Category</label>
+          <ng-select formControlName="itemcategoryId"
+                     class="w-full"
+                     (change)="onCategoryChange($event)">
+            <ng-option value="">Select Category</ng-option>
+            <ng-option *ngFor="let cat of categoryList"
+                       [value]="cat.categoryId">
+              {{ cat.categoryName }}
+            </ng-option>
+          </ng-select>
+        </div>
+
+        <div>
+          <label class="text-xs text-gray-600">Sub Category</label>
+          <ng-select formControlName="itemSubCategoryId"
+                     class="w-full"
+                     (change)="onSubCategoryChange($event)">
+            <ng-option value="">Select Sub Category</ng-option>
+            <ng-option *ngFor="let sub of subcategoryList"
+                       [value]="sub.subCategoryId">
+              {{ sub.subCategoryName }}
+            </ng-option>
+          </ng-select>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ================= PRICING ================= -->
+    <div class="bg-white border rounded-lg p-4">
+
+      <div class="text-xs font-semibold text-gray-500 mb-3 uppercase">
+        Pricing
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div>
+          <label class="text-xs text-gray-600">
+            Base Price <span class="text-red-500">*</span>
+          </label>
+          <input type="number"
+                 formControlName="itemasterBaseprice"
+                 placeholder="Enter Base Price"
+                 class="form-input w-full py-2 text-sm"
+                 min="0"
+                 step="0.01"
+                 (wheel)="onMouseWheel($event)"
+                 (change)="checkForNegativeValue($event)" />
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ================= ATTRIBUTES ================= -->
+    <div class="bg-white border rounded-lg p-4">
+
+      <div class="text-xs font-semibold text-gray-500 mb-3 uppercase">
+        Additional Attributes
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div *ngFor="let attribute of attributeList; let i = index">
+
+          <label class="text-xs text-gray-600">
+            {{ attribute.attributeName }}
+            <span *ngIf="attribute.attributeIsmandatory" class="text-red-500">*</span>
+          </label>
+
+          <!-- TEXT -->
+          <input *ngIf="attribute.attributeType == '1'"
+                 type="text"
+                 class="form-input w-full py-2 text-sm"
+                 [(ngModel)]="attribute.attributeValueItems[0].attributevalueContent"
+                 [ngModelOptions]="{ standalone: true }"
+                 (change)="OnChange($event, i)" />
+
+          <!-- EMAIL -->
+          <input *ngIf="attribute.attributeType == '2'"
+                 type="email"
+                 class="form-input w-full py-2 text-sm"
+                 [(ngModel)]="attribute.attributevalueContent"
+                 [ngModelOptions]="{ standalone: true }"
+                 (change)="OnValueChange(attribute.attributevalueContent, i)" />
+
+          <!-- DROPDOWN -->
+          <ng-select *ngIf="attribute.attributeType == '13'"
+                     class="w-full"
+                     [(ngModel)]="attribute.attributevalueId"
+                     [ngModelOptions]="{ standalone: true }"
+                     (change)="OnChange($event, i)">
+            <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+            <ng-option *ngFor="let option of attribute.attributeValueItems"
+                       [value]="option.attributevalueId">
+              {{ option.attributevalueContent }}
+            </ng-option>
+          </ng-select>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </form>
+
+  <!-- ================= STICKY ACTION BAR ================= -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t p-3 flex justify-end gap-2">
+
+    <button type="button" (click)="cancelAddnew();"
+            class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">
+      Cancel
+    </button>
+
+    <button type="submit"
+            (click)="createItemMaster()"
+            [disabled]="is_btn_active"
+            class="px-5 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50">
+      Save Item
+    </button>
+
+  </div>
+
+</div>
+  </div>
+
+</div>

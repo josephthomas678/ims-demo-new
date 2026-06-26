@@ -1,0 +1,25 @@
+.border-red-500 {
+    background: #fdf1f2;
+    border-color: #dc3545; /* Bootstrap danger color or any red color you prefer */
+}
+
+.border-red-500::placeholder {
+    color: #ed8187;
+}
+/* Tailwind CSS classes for placeholder */
+.placeholder-red-500::placeholder {
+    color: #f87171; /* Red color for placeholder */
+}
+
+.placeholder-green-500::placeholder {
+    color: #34d399; /* Green color for placeholder */
+}
+
+/* Custom classes if not using Tailwind */
+.border-red-500 {
+    border-color: #f87171; /* Red color for border */
+}
+
+.border-green-500 {
+    border-color: #34d399; /* Green color for border */
+}

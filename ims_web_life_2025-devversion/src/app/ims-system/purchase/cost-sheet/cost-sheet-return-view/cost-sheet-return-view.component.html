@@ -1,0 +1,327 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/cost-sheet-return-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Purchases</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/cost-sheet-return-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Cost Sheet Return</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/cost-sheet-return-list/cost-sheet-return-cview']"
+                class="text-primary">Cost Sheet Return Details</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <div class="mb-1 flex items-center justify-between">
+        <h5 class="text-lg font-semibold dark:text-white-light">Cost Sheet Return Details</h5>
+    </div>
+    <hr class="my-1 dark:border-[#191e3a]" />
+    <div class="mt-2 grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2" *ngIf="costsheetDetailsFlag">
+        <div class="panel rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+            <div class="flex items-center justify-between">
+                <div class="text-md"><b>Vendor Details</b></div>
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Vendor Name</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetPurchaseOrder.purchaseorderSupplier.supplierDisplayName | titlecase}}
+                            ({{this.costsheetPurchaseOrder.purchaseorderSupplier.supplierCountryCode}}{{this.costsheetPurchaseOrder.purchaseorderSupplier.supplierContactNumber}})</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Vendor Email</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetPurchaseOrder.purchaseorderSupplier.supplierEmail}}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Transaction Type</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetDetails.costsheetReturnCostSheet.costsheetPurchaseOrder.purchaseorderTransactionType
+                            === 1?'Cash':'Credit'}}</b>
+
+                    </label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Available</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            purchaseSupplierCreditAvailable || '' }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Period</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                            purchaseSupplierCreditPeriod || '' }}</b></label>
+                </div>
+            </div>
+        </div>
+        <div class="panel rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+            <div class="flex items-center justify-between">
+                <div class="text-md"><b>Purchase Details</b></div>
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-1">
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">PO Number</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b
+                            class="uppercase-text">{{this.costsheetPurchaseOrder.purchaseorderNumber}}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">CS Number</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b
+                            class="uppercase-text">{{this.costsheetDetails.costsheetReturnCostSheet.costsheetNumber}}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Type</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetPurchaseOrder.purchaseorderType.purchaseTypeName}}</b> </label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">PO Date</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetPurchaseOrder.purchaseorderDate | date : 'dd/MM/yyyy'
+                            }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Reference Number</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetPurchaseOrder.purchaseorderReference}}</b></label>
+                </div>
+                <div class="mt-1 flex items-center"
+                    *ngIf="this.costsheetPurchaseOrder.purchaseorderCustomer.customerName">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Customer Name</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetPurchaseOrder.purchaseorderCustomer.customerName}}</b> </label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Status</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                        :
+                        <b *ngIf="costsheetDetails.costsheetReturnStatus == '0'" class="text-gray-500">Draft</b>
+                        <b *ngIf="costsheetDetails.costsheetReturnStatus == '1'" class="text-yellow-500">Waiting for
+                            approval</b>
+                        <b *ngIf="costsheetDetails.costsheetReturnStatus == '2'" class="text-orange-700">Partially
+                            Returned</b>
+                        <b *ngIf="costsheetDetails.costsheetReturnStatus == '3'" class="text-red-500">Fully Returned</b>
+                        <b *ngIf="costsheetDetails.costsheetReturnStatus == '4'" class="text-red-500">Rejected</b>
+                        <b *ngIf="costsheetDetails.costsheetReturnStatus == '5'"
+                            class="text-purple-500">Re-reviewing</b>
+                    </label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Created By</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">
+                        :
+                        <b
+                            class="text-blue-500">{{costsheetDetails.csrcreatedBy?costsheetDetails.csrcreatedBy.userName:"---"}}</b>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="panel rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+            <div class="flex items-center justify-between">
+                <div class="text-md">
+                    <b>Delivery & Other Details</b>
+                </div>
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Date of Delivery</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetPurchaseOrder.purchaseorderdeliveryDate | date : 'dd/MM/yyyy'
+                            }}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Delivery Address</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetPurchaseOrder.purchaseorderdeliveryAddress}}</b></label>
+                </div>
+                <div class="mt-1 flex items-center">
+                    <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Notes</label>
+                    <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">:
+                        <b>{{this.costsheetDetails.costsheetReturnNote}}</b> </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr class="my-2 dark:border-[#191e3a]" />
+    <ng-container>
+        <div>
+            <div class="flex-container">
+                <label><b>List Of Particulars</b></label>
+            </div>
+            <hr class="my-2 dark:border-[#191e3a]" />
+            <div class="mt-2 grid grid-cols-1 md:grid-cols-12 gap-1"
+                *ngFor="let item of costsheetReturnItems; let i = index">
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <label for="purchasePartNumber" style="color: #5c5353;">Part Number</label>
+                    <input ngxTippy="{{item.itemasterNumber}}" type="text" class="form-input flex-grow py-1.5"
+                        [(ngModel)]="item.itemasterNumber" maxlength="30" style="text-transform: uppercase;" readonly
+                        [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <label for="purchasePartNumber" style="color: #5c5353;">Part Number</label>
+                    <input ngxTippy="{{item.itemasterName}}" type="text" class="form-input flex-grow py-1.5"
+                        [(ngModel)]="item.itemasterName" maxlength="30" style="text-transform: uppercase;" readonly
+                        [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <label for="purchaseBrand" style="color: #5c5353;">Brand</label>
+                    <input type="text" class="form-input flex-grow py-1.5"
+                        [(ngModel)]="item.costsheetItemsId.itemMaster.itemasterBrandId.brandName" maxlength="30"
+                        style="text-transform: uppercase;" readonly [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <label for="purchaseCondition" style="color: #5c5353;">Type</label>
+                    <input type="text" class="form-input flex-grow py-1.5"
+                        [(ngModel)]="item.costsheetItemsId.itemMaster.itemAttribute[0].itemattributeValueId.attributevalueContent"
+                        maxlength="30" style="text-transform: uppercase;" readonly
+                        [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-0.5">
+                    <label for="purchaseQuantity" style="color: #5c5353;">Qty</label>
+                    <input type="number" placeholder="Enter Quantity" class="form-input flex-grow py-1.5"
+                        [(ngModel)]="item.csReturnPurchaseQuantity" readonly [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <label for="purchaseUnitCost" style="color: #5c5353;">Total Cost</label>
+                    <input type="number" placeholder="Enter Unit Cost" class="form-input flex-grow py-1.5"
+                        [(ngModel)]="item.purchaseTotalAmount" step=".01" readonly
+                        [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <label for="purchaseitemVAT" style="color: #5c5353;">Total VAT</label>
+                    <input type="number" placeholder="Enter VAT" class="form-input flex-grow py-1.5"
+                        [(ngModel)]="item.purchaseTotalVAT" step=".01" readonly [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1" style="color: #5c5353;">
+                    <label for="purchaseAmount">Total Net Amt</label>
+                    <input type="number" placeholder="Enter Amount" class="form-input flex-grow py-1.5"
+                        [(ngModel)]="item.purchaseTotal" step=".01" readonly [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1" style="color: #5c5353;">
+                    <label for="purchaseAmount">Returned Qty</label>
+                    <input type="number" [(ngModel)]="item.csReturnItemQuantity" class="form-input flex-grow py-1.5"
+                        step=".01" readonly [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <label for="purchaseAmount" style="color: #5c5353;">Return Amt</label>
+                    <input type="text" placeholder="Enter Amount" [value]="item.csReturntotalAmount | number: '1.2-2'"
+                        class="form-input flex-grow py-1.5" step=".01" readonly [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <label for="purchaseAmount" style="color: #5c5353;">Return VAT</label>
+                    <input type="text" [value]="item.csReturntotalVatAmount | number: '1.2-2'"
+                        placeholder="Enter Amount" class="form-input flex-grow py-1.5" step=".01" readonly
+                        [ngStyle]="{'background': '#F9F9F9'}" />
+                </div>
+                <div class="mb-1 col-span-1 md:col-span-1">
+                    <span class="mt-6" style="display: flex;justify-content: center;">
+                        <button (click)="viewItemDetail(item)" ngxtippy="View" type="button"
+                            class="btn btn-primary h-7 w-7 rounded-full p-0" ng-reflect-ngx-tippy="View">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path _ngcontent-tdd-c91="" opacity="0.5"
+                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                    fill="currentColor"></path>
+                                <path _ngcontent-tdd-c91="" fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                    fill="#4361ee"></path>
+                            </svg>
+                        </button>
+                    </span>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4 dark:border-[#191e3a]" />
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6">
+            <div class="md:col-span-2 xl:col-span-2">
+            </div>
+            <div class="md:col-span-2 xl:col-span-2">
+                <div class="pb-2">
+                </div>
+            </div>
+            <div class="md:col-span-2 xl:col-span-2 space-y-1 rounded-md bg-[#f0f8ff] p-2 pb-4 shadow dark:bg-white-dark/20"
+                style=" width:65%; justify-self: flex-end; text-align: end;">
+                <div class="flex items-center">
+                    <div class="flex-1">Total Amount:</div>
+                    <div class="w-[37%]">{{ formatPrice(costsheetReuturnTotalAmount || '0.00',
+                        pricestandardData?.priceStandardName, false) }}</div>
+                </div>
+                <div class="flex items-center">
+                    <div class="flex-1">VAT ({{vat}}%):</div>
+                    <div class="w-[37%]">{{ formatPrice(costsheetReturnTotalVat || '0.00',
+                        pricestandardData?.priceStandardName, false) }}</div>
+                </div>
+                <div class="flex items-center">
+                    <div class="flex-1"><b>NET Amount:</b></div>
+                    <div class="w-[37%]"><b>{{ formatPrice(costsheetNetAmount || '0.00',
+                            pricestandardData?.priceStandardName, false) }}</b>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+</div>
+
+<!-- Previous History - Modal -->
+<modal #ItemHistoryModal class="modal-top animate animate-slide-in-down extra-large-modal call-view"
+    [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Item History</div>
+    </ng-template>
+    <ng-template #modalFooter>
+        <div class="flex items-center justify-end">
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                (click)="ItemHistoryModal.close()">CLOSE</button>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="mb-1">
+            <div class="datatable">
+                <ng-datatable [rows]="selectedItemHistory" [columns]="cols" [pagination]="false" [sortable]="true"
+                    [search]="search" skin="bh-table-compact compact-table bh-table-striped "
+                    firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                    lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                    previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                    nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                </ng-datatable>
+            </div>
+            <div
+                class="xs:grid-cols-1 grid grid-cols-1 gap-1 mt-4 sm:grid-cols-1 mt-4 md:grid-cols-6 mt-4  xl:grid-cols-6 mt-4">
+                <div class="md:col-span-2 xl:col-span-2">
+                </div>
+                <div class="md:col-span-2 xl:col-span-2">
+                    <div class="pb-2">
+                    </div>
+                </div>
+                <div class="md:col-span-2 xl:col-span-2 space-y-1 rounded-md bg-[#f4f4f4] p-2 pb-4 shadow dark:bg-white-dark/20"
+                    style=" width:65%; justify-self: flex-end; text-align: end;">
+                    <div class="flex items-center">
+                        <div class="flex-1">Total Amount:</div>
+                        <div class="w-[37%]">{{selectedItemTotalAmount}}</div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="flex-1">VAT ({{vat}}%):</div>
+                        <div class="w-[37%]">{{selectedItemTotalVat}}</div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="flex-1"><b>NET Amount:</b></div>
+                        <div class="w-[37%]"><b>{{selectedItemTotalNetAmount}}</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</modal>

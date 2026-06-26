@@ -1,0 +1,252 @@
+<div class="my-1 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/sales/sales-order-invoice-list']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Reorder </a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Reorder View</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <div class="pb-1">
+        <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+            <h5 class="text-lg font-semibold dark:text-white-light">
+                Item Insight Report <span class="badge bg-secondary" *ngIf="reordereDetails">REO - {{ reordereDetails.salesReorderId }}</span>
+            </h5>
+        </div>
+    </div>
+    <hr class="border-[#e0e6ed] dark:border-[#1b2e4b]" />
+    <ng-container *ngIf="reordereDetails">
+        <div class="mt-1 flex flex-col flex-wrap justify-between gap-6 lg:flex-row">
+            <div class="flex-1">
+                <div class="space-y-1 text-white-dark">
+                    <div class="text-black dark:text-dark">
+                        Company: <b>{{ reordereDetails?.salesReorderCompany?.companyName }}</b>
+                    </div>
+
+                    <div class="text-black dark:text-dark">
+                        Branch:
+                        <b>{{ reordereDetails?.salesReorderBranch?.branchName }}</b>
+                    </div>
+                    <div class="text-black dark:text-dark">
+                        Date Range:
+                        <b
+                            >{{ reordereDetails?.salesReorderStartDate | date : 'dd-MM-yyyy' }} to
+                            {{ reordereDetails?.salesReorderEndDate | date : 'dd-MM-yyyy' }}</b
+                        >
+                    </div>
+                    <div class="text-black dark:text-dark">
+                        Brand & Type: <b>{{ reordereDetails?.brandName }},{{ reordereDetails?.typeName }}</b>
+                    </div>
+                    <div class="text-black dark:text-dark">
+                        Lead Time: <b>{{ reordereDetails?.salesReorderLeadTime }} days</b>
+                    </div>
+                    <div class="text-black dark:text-dark">
+                        Review Period: <b>{{ reordereDetails?.salesReorderReviewPeriod }} days</b>
+                    </div>
+                    <div class="text-black dark:text-dark">
+                        Created By: <b>{{ reordereDetails?.createdUser }} </b>
+                    </div>
+                    <div class="text-black dark:text-dark">
+                        Amount Class :
+                        <b
+                            >A-> 0 - {{ reordereDetails.salesReorderApercentage }}% | B->{{ 1 * reordereDetails.salesReorderApercentage + 0.01 }} -
+                            {{ reordereDetails.salesReorderBpercentage }}% | C-> {{ 1 * reordereDetails.salesReorderBpercentage + 0.01 }}% -
+                            {{ reordereDetails.salesReorderCpercentage }} %
+                        </b>
+                    </div>
+                    <div class="text-black dark:text-dark">
+                        Movement Class :
+                        <b
+                            >F-> 0 - {{ reordereDetails.salesReorderFpercentage }}% | N->{{ 1 * reordereDetails.salesReorderFpercentage + 0.01 }}% -
+                            {{ reordereDetails.salesReorderNpercentage }}% | S-> {{ 1 * reordereDetails.salesReorderNpercentage + 0.01 }}% -
+                            {{ reordereDetails.salesReorderSpercentage }}%
+                        </b>
+                    </div>
+                    <div class="mt-2 flex">
+                        <button type="button" *ngIf="userRoleLevel==1" class="btn btn-danger btn-sm" (click)="exportToExcel()">
+                            <!-- [disabled]="groupedItems.length === 0 || isExporting" -->
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line></svg >EXPORT
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-1">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="padding: 2px">Class</th>
+                            <th class="text-right" style="padding: 2px">Count</th>
+                            <th class="text-right" style="padding: 2px">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr *ngFor="let field of combinationCounts">
+                            <td class="text-center" style="padding: 2px">{{ field.combination }}</td>
+                            <td class="text-right" style="padding: 2px">{{ field.count | number : '1.2-2' }} ({{ field.percentage | number : '1.2-2' }}%)</td>
+                            <td class="text-right" style="padding: 2px">{{ field.totalCost | number : '1.2-2' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="table-container mt-6">
+            <table class="table-striped w-full">
+                <thead>
+                    <tr>
+                        <th>S. No</th>
+                        <th>Part Number</th>
+                        <th>Part Name</th>
+                        <th>Brand</th>
+                        <th>Type</th>
+                        <th>Unit</th>
+
+                        <!-- Sortable columns -->
+                        <th class="cursor-pointer select-none text-right" (click)="sortTable('salesReorderItemAveragecost')">
+                            Avg.Price
+                            <span *ngIf="sortField === 'salesReorderItemAveragecost'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+
+                        <th class="cursor-pointer select-none text-right" (click)="sortTable('salesReorderItemQuantitySold')">
+                            Qty.Sold
+                            <span *ngIf="sortField === 'salesReorderItemQuantitySold'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+
+                        <th class="cursor-pointer select-none text-center" (click)="sortTable('salesReorderItemPriceClass')">
+                            Class
+                            <span *ngIf="sortField === 'salesReorderItemPriceClass'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+
+                        <th class="cursor-pointer select-none text-center" (click)="sortTable('salesReorderItemFrequencyClass')">
+                            Frequency
+                            <span *ngIf="sortField === 'salesReorderItemFrequencyClass'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+
+                        <th class="cursor-pointer select-none text-right" (click)="sortTable('salesReorderItemStockQuantity')">
+                            Cur.Stock
+                            <span *ngIf="sortField === 'salesReorderItemStockQuantity'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+
+                        <th class="cursor-pointer select-none text-right" (click)="sortTable('salesReorderItemSaleperMonth')">
+                            Sale/Month
+                            <span *ngIf="sortField === 'salesReorderItemSaleperMonth'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+
+                        <th class="cursor-pointer select-none text-right" (click)="sortTable('salesReorderSafetyQuantity')">
+                            Safety Stock
+                            <span *ngIf="sortField === 'salesReorderSafetyQuantity'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+
+                        <th class="cursor-pointer select-none text-right" (click)="sortTable('salesReorderItemreorderQuantity')">
+                            Re-Order.Qty
+                            <span *ngIf="sortField === 'salesReorderItemreorderQuantity'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+
+                        <th class="cursor-pointer select-none text-right" (click)="sortTable('salesReorderItemQtypurchse')">
+                            Qty to purchase
+                            <span *ngIf="sortField === 'salesReorderItemQtypurchse'">
+                                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+                        <th class="text-right" (click)="sortTable('salesReorderItemSaleProbability')">Sale Probability
+                            <span *ngIf="sortField === 'salesReorderItemSaleProbability'">
+                                    {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+                        <th class="text-right" (click)="sortTable('MSC')" *ngIf="userRoleLevel==1">MSC
+                            <span *ngIf="sortField === 'MSC'">
+                                    {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                            </span>
+                        </th>
+                        <th class="text-right" (click)="sortTable('salesReorderItemSaleDeviation')" *ngIf="userRoleLevel==1">Sale Variation
+                              <span *ngIf="sortField === 'salesReorderItemSaleDeviation'">
+                                    {{ sortDirection === 'asc' ? '▲' : '▼' }}
+                                </span>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                <tr *ngIf="isSorting">
+                    <td colspan="18" style="padding: 20px">
+                        <div class="flex items-center justify-center">
+                            <span class="inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary"> </span>
+                        </div>
+                    </td>
+                </tr>
+                <ng-container *ngIf="!isSorting">
+                    <tr *ngFor="let item of reordereDetails?.reorderItems; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ item.salesReorderItemaster?.itemasterNumber | uppercase }}</td>
+                        <td class="truncate" ngxTippy="{{ item.salesReorderItemaster?.itemasterName }}">
+                            {{ item.salesReorderItemaster?.itemasterName | uppercase | truncate : 15 }}
+                        </td>
+                        <td class="truncate" ngxTippy="{{ item.salesReorderItemaster?.itemasterBrandId?.brandName }}">
+                            {{ item.salesReorderItemaster?.itemasterBrandId?.brandName | uppercase }}
+                        </td>
+                        <td>{{ item.salesReorderItemaster?.itemAttribute[0]?.itemattributeValueId?.attributevalueContent | uppercase }}</td>
+                        <td>{{ item.salesReorderItemaster?.itemasterUnitId?.unitName | uppercase | truncate : 6 }}</td>
+
+                        <td class="text-right">{{ item.salesReorderItemAveragecost | number : '1.2-2' }}</td>
+                        <td class="text-right">{{ item.salesReorderItemQuantitySold | number : '1.2-2' }}</td>
+                        <td class="text-center">{{ item.salesReorderItemPriceClass }}{{ item.salesReorderItemQtyClass }}</td>
+                        <td class="text-center" ngxTippy="X- Consistent, Y- Moderate, Z- Irregular">{{ item.salesReorderItemFrequencyClass }}</td>
+                        <td class="text-right">{{ item.salesReorderItemStockQuantity }}</td>
+                        <td class="text-right">{{ item.salesReorderItemSaleperMonth }}</td>
+                        <td class="text-right">{{ item.salesReorderSafetyQuantity | number : '1.2-2' }}</td>
+                        <td class="text-right">{{ item.salesReorderItemreorderQuantity | number : '1.2-2' }}</td>
+                        <td class="text-right">{{ item.salesReorderItemQtypurchse | number : '1.2-2' }}</td>
+                        <td class="text-right">{{ item.salesReorderItemSaleProbability * 100 | number : '1.2-2' }}%</td>
+                        <td class="text-right" *ngIf="userRoleLevel==1">{{ item.salesReorderItemSaleProbability*12 | number : '1.0-0' }}</td>
+                        <td class="text-right" *ngIf="userRoleLevel==1">{{ item.salesReorderItemSaleDeviation | number : '1.2-2' }}</td>
+                    </tr>
+                </ng-container>
+                </tbody>
+            </table>
+        </div>
+
+        <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+    </ng-container>
+    <ng-container *ngIf="isLoading">
+        <div class="flex h-60 w-full items-center justify-center">
+            <span class="m-auto mb-10 inline-block h-16 w-16 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+        </div>
+    </ng-container>
+    <div class="mt-6 px-4">
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-4 lg:justify-end" *ngIf="reordereDetails">
+            <button type="button" class="btn btn-outline-danger btn-sm w-20">BACK</button>
+        </div>
+    </div>
+</div>

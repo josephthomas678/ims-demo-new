@@ -1,0 +1,11 @@
+.red-bg {
+    background: #ec9a9a33 !important;
+}
+
+.odd-row {
+  background-color: #ebf6f8;  /* light gray */
+}
+
+.even-row {
+  background-color: #f1f8ea;  /* white */
+}

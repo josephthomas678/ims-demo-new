@@ -1,0 +1,130 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/cost-sheet-return-list']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Purchase</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/cost-sheet-return-list']" class="text-primary">Cost Sheet
+                Return</a>
+        </li>
+    </ol>
+</div>
+<div class="panel pb-1">
+    <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Cost Sheet Return Management</h5>
+        <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto" *ngIf="hasPermission(32, 'featureAddFlag')">
+            <button type="button" class="btn btn-primary btn-sm" (click)="navigateToCostSheetReturnCreate(0)">CREATE
+                COST SHEET RETURN</button>
+        </div>
+    </div>
+    <div class="flex items-center gap-2 ltr:ml-auto rtl:mr-auto mb-2">
+        <!-- <ng-select class="custom-multiselect-small flex-1 w-60" placeholder="Select Company"
+            [(ngModel)]="filteredcostsheetreturnListParams.companyId" [clearable]="false"
+            (change)="onCompanyChange($event)" *ngIf="userRoleLevel != 5">
+            <ng-option value="" disabled>Select Company</ng-option>
+            <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                {{ company.companyName | titlecase }}
+            </ng-option>
+        </ng-select> -->
+        <ng-select [(ngModel)]="filteredcostsheetreturnListParams.branchId" placeholder="Select Branch"
+            class="custom-multiselect-small w-60" (change)="onBranchChange($event)" *ngIf="userRoleLevel != 5">
+            <ng-option value="" disabled>Select Branch</ng-option>
+            <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                {{ branch.branchName | titlecase }}
+            </ng-option>
+        </ng-select>
+        <form [formGroup]="costsheetreturnCalendarform" class="w-64 text-xs">
+            <ng2-flatpickr [config]="costsheetreturnCalendar" (change)="DateFilter($event)" formControlName="date3"
+                addClass="form-input"></ng2-flatpickr>
+        </form>
+        <input [(ngModel)]="filteredcostsheetreturnListParams.costSheetReturnInvoiceNumber" type="text"
+            class="form-input flex-1 text-xs w-64" placeholder="Search Invoice Number..."
+            (keydown.enter)="getAllCostSheetList()" />
+        <input [(ngModel)]="filteredcostsheetreturnListParams.costSheetReturnBillNo" type="text"
+            class="form-input flex-1 text-xs w-64" placeholder="Search Bill Number..."
+            (keydown.enter)="getAllCostSheetList()" />
+        <ng-select class="custom-multiselect-small w-60" [(ngModel)]="filteredcostsheetreturnListParams.supplierId"
+            (change)="onSupplierChange($event)" placeholder="Select Vendor">
+            <ng-option value="">Select Vendor</ng-option>
+            <ng-option *ngFor="let supplier of supplierList" [value]="supplier.supplierId">
+                {{ supplier.supplierDisplayName | titlecase }}
+            </ng-option>
+        </ng-select>
+        <button type="button" class="btn btn-outline-info btn-sm"
+            (click)="handleFilterCostSheetReturn(filteredcostsheetreturnListParams)" [disabled]="itemsLoad">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path opacity="0.5"
+                    d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                    fill="currentColor" />
+                <path
+                    d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                    fill="currentColor" />
+            </svg>
+        </button>
+    </div>
+    <div class="datatable">
+        <ng-datatable [rows]="filteredcostsheetReturnList" [totalRows]="totalRows" [columns]="cols" [sortable]="true"
+            [isServerMode]="true" [loading]="itemsLoad" [page]="filteredcostsheetreturnListParams.page"
+            [pageSize]="filteredcostsheetreturnListParams.size" paginationInfo="{0} to {1} of {2}"
+            (changeServer)="changeServer($event)" skin="bh-table-compact bh-table-striped compact-table"
+            firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+            nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+            <ng-template slot="costsheetReturnNumber" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3">
+                        {{ row.costsheetReturnNumber | uppercase }}
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="costsheetReturnTotal" let-row="data">
+                <div class="mt-1 ">
+                    {{ formatPrice(row.costsheetReturnTotal, pricestandardData?.priceStandardName || 'INR', false) }}
+                </div>
+            </ng-template>
+            <ng-template slot="costsheetReturnStatus" let-row="data">
+                <div class="mt-1">
+                    <div class="flex flex-wrap gap-3" style="display: flex; justify-content: flex-end;">
+                        <span class="badge badge-outline-warning" *ngIf="row.costsheetReturnStatus=='0'">Draft</span>
+                        <span class="badge badge-outline-warning" *ngIf="row.costsheetReturnStatus=='1'">Pending
+                            Approval</span>
+                        <span class="badge badge-outline-info" *ngIf="row.costsheetReturnStatus=='2'">Partially
+                            Returned</span>
+                        <span class="badge badge-outline-success" *ngIf="row.costsheetReturnStatus=='3'">Fully
+                            Returned</span>
+                        <span class="badge badge-outline-danger" *ngIf="row.costsheetReturnStatus=='4'">Rejected</span>
+                        <span class="badge badge-outline-warning"
+                            *ngIf="row.costsheetReturnStatus=='5'">Re-Reviewing</span>
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template slot="action" let-value="data">
+                <div class="text-center">
+                    <button type="button" ngxTippy="View" *ngIf="hasPermission(32, 'featureViewFlag')"
+                        (click)="navigateToCostSheetReturn(value.costsheetReturnId)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M12 8.25C9.92893 8.25 8.25 9.92893 8.25 12C8.25 14.0711 9.92893 15.75 12 15.75C14.0711 15.75 15.75 14.0711 15.75 12C15.75 9.92893 14.0711 8.25 12 8.25ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M12 3.25C7.48587 3.25 4.44529 5.9542 2.68057 8.24686L2.64874 8.2882C2.24964 8.80653 1.88206 9.28392 1.63269 9.8484C1.36564 10.4529 1.25 11.1117 1.25 12C1.25 12.8883 1.36564 13.5471 1.63269 14.1516C1.88206 14.7161 2.24964 15.1935 2.64875 15.7118L2.68057 15.7531C4.44529 18.0458 7.48587 20.75 12 20.75C16.5141 20.75 19.5547 18.0458 21.3194 15.7531L21.3512 15.7118C21.7504 15.1935 22.1179 14.7161 22.3673 14.1516C22.6344 13.5471 22.75 12.8883 22.75 12C22.75 11.1117 22.6344 10.4529 22.3673 9.8484C22.1179 9.28391 21.7504 8.80652 21.3512 8.28818L21.3194 8.24686C19.5547 5.9542 16.5141 3.25 12 3.25ZM3.86922 9.1618C5.49864 7.04492 8.15036 4.75 12 4.75C15.8496 4.75 18.5014 7.04492 20.1308 9.1618C20.5694 9.73159 20.8263 10.0721 20.9952 10.4545C21.1532 10.812 21.25 11.2489 21.25 12C21.25 12.7511 21.1532 13.188 20.9952 13.5455C20.8263 13.9279 20.5694 14.2684 20.1308 14.8382C18.5014 16.9551 15.8496 19.25 12 19.25C8.15036 19.25 5.49864 16.9551 3.86922 14.8382C3.43064 14.2684 3.17374 13.9279 3.00476 13.5455C2.84684 13.188 2.75 12.7511 2.75 12C2.75 11.2489 2.84684 10.812 3.00476 10.4545C3.17374 10.0721 3.43063 9.73159 3.86922 9.1618Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                </div>
+            </ng-template>
+        </ng-datatable>
+    </div>
+</div>
+
+<app-cost-sheet-return-list-filter [userRoleLevel]="userRoleLevel" [companyList]="companyList"
+    (handleFilterCostSheetReturn)="handleFilterCostSheetReturn($event)">
+</app-cost-sheet-return-list-filter>

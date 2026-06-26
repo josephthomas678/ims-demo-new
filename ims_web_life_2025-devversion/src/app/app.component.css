@@ -1,0 +1,117 @@
+::ng-deep .custom-multiselect.ng-select .ng-select-container {
+    min-height: 37px;
+}
+
+::ng-deep .custom-multiselect-small.ng-select .ng-select-container {
+    min-height: 33px;
+}
+
+::ng-deep .custom-multiselect-table.ng-select .ng-select-container {
+    min-height: 28px;
+}
+
+::ng-deep .custom-multiselect-small.ng-select.ng-select-single .ng-select-container {
+    height:33px;
+}
+
+::ng-deep .custom-multiselect.ng-select.ng-select-single .ng-select-container {
+    height:37px;
+}
+
+::ng-deep .custom-multiselect-table.ng-select.ng-select-single .ng-select-container {
+    height:28px;
+}
+
+::ng-deep  .bh-datatable .bh-table-responsive table.compact-table tbody tr td, .bh-datatable .bh-table-responsive table.bh-table-compact thead tr th{
+    padding: .3rem .75rem !important; 
+}
+
+::ng-deep .ng-select .ng-select-container .ng-value-container{
+    padding-left: 1rem !important;
+}
+
+::ng-deep .extra-large-modal.call-view .modal-dialog {
+    max-width: 70vw !important;
+}
+
+::ng-deep .xxl-modal.call-view .modal-dialog {
+    max-width: 100vw !important;
+}
+
+::ng-deep .xl-modal.call-view .modal-dialog {
+    max-width: 80vw !important;
+}
+
+::ng-deep .bh-items-center.rightHead{
+    text-align: right !important;
+    float: inline-end;
+}
+
+::ng-deep .reading-block{
+    line-height: normal !important;
+    font-size: 20px !important;
+}
+::ng-deep .grid-cols-15{
+    grid-template-columns: repeat(25, minmax(0, 1fr));
+}
+::ng-deep .reading-label{
+    transform: translateY(174.231px) !important;
+    display: revert !important;
+}
+
+::ng-deep .bh-datatable .bh-table-responsive table.bh-table-compact tbody tr td, .bh-datatable .bh-table-responsive table.bh-table-compact thead tr th{
+    padding-top: 0.1rem !important;
+    padding-bottom: 0.1rem !important;
+}
+::ng-deep .small-date .form-input, .form-textarea, .form-select, .form-multiselect{
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+}
+::ng-deep .right-data{
+    float:right !important;
+}
+::ng-deep .form-input.small-date{
+    line-height: 1rem !important;
+}
+::ng-deep table.table-striped tbody .superseeded-row {
+  background-color: #ffc0c4 !important;
+}
+::ng-deep .call-view.no-close .close{
+    display: none !important;
+}
+
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 20px;
+}
+
+/* Colors */
+.badge-green { background:#dcfce7; color:#16a34a; }
+.badge-yellow { background:#fef9c3; color:#ca8a04; }
+.badge-orange { background:#ffedd5; color:#ea580c; }
+.badge-red { background:#fee2e2; color:#dc2626; }
+.badge-blue { background:#dbeafe; color:#2563eb; }
+.badge-gray { background:#f3f4f6; color:#6b7280; }
+
+.status-badge {
+  padding:4px 10px;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.pending {
+  background:#fff3cd;
+  color:#856404;
+}
+
+.completed {
+  background:#d4edda;
+  color:#155724;
+}
+

@@ -1,0 +1,91 @@
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.uppercase-input {
+    text-transform: uppercase;
+}
+
+.uppercase-input::placeholder {
+    text-transform: none;
+}
+
+.badge {
+    margin-top: 0rem !important;
+    margin-bottom: 0rem !important;
+}
+
+.table-container {
+    max-height: 75vh;
+    overflow-y: auto;
+    position: relative;
+    font-size: 13px !important;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+thead,
+tfoot {
+    position: sticky;
+    z-index: 2;
+}
+
+thead {
+    top: 0;
+    background-color: lightgrey;
+}
+
+tfoot {
+    bottom: 0;
+    background-color: #e9e9e9;
+}
+
+::ng-deep .ng-option {
+    white-space: normal !important;
+    word-wrap: break-word;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 10px;
+}
+
+::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked {
+    background-color: #c8e4ff;
+    color: #333;
+}
+
+.item-option-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.item-option-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.selected-item-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.class-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #999;
+  flex-shrink: 0;
+  margin-top: 3px;
+}

@@ -1,0 +1,187 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/incentive-settings']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Settings</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/incentive-settings']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Incentive</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/incentive/leave-calender']" class="text-primary">Leave Calender</a>
+        </li>
+    </ol>
+</div>
+<div>
+    <div class="panel">
+        <div class="mb-4 flex flex-col items-center justify-center sm:flex-row sm:justify-between">
+            <div class="mb-4 sm:mb-0">
+                <div class="text-center text-lg font-semibold ltr:sm:text-left rtl:sm:text-right">Incentive Holidays</div>
+                <div class="mt-2 flex flex-wrap items-center justify-center sm:justify-start">
+                    <div class="flex items-center ltr:mr-4 rtl:ml-4">
+                        <div class="h-2.5 w-2.5 rounded-sm bg-info ltr:mr-2 rtl:ml-2"></div>
+                        <div>Weekly Off</div>
+                    </div>
+                    <div class="flex items-center ltr:mr-4 rtl:ml-4">
+                        <div class="h-2.5 w-2.5 rounded-sm bg-success ltr:mr-2 rtl:ml-2"></div>
+                        <div>Public Holiday</div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="h-2.5 w-2.5 rounded-sm bg-warning ltr:mr-2 rtl:ml-2"></div>
+                        <div>Special Off</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center justify-center">
+                <div class="ml-2">
+                    <ng-select
+                        appendTo="body"
+                        class="custom-multiselect-small"
+                        placeholder="Select Company"
+                        [clearable]="false"
+                        style="width: 200px"
+                        [items]="companyList"
+                        (change)="onCompanyChange($event)"
+                        bindLabel="companyName"
+                        bindValue="companyId"
+                        [(ngModel)]="selectedCompany"
+                        ngxTippy="Company"
+                    >
+                    </ng-select>
+                </div>
+                <div class="ml-2">
+                    <ng-select
+                        appendTo="body"
+                        class="custom-multiselect-small"
+                        style="width: 200px"
+                        placeholder="Select Branch"
+                        [clearable]="false"
+                        [items]="branchList"
+                        bindLabel="branchName"
+                        bindValue="branchId"
+                        [(ngModel)]="selectedBranch"
+                        ngxTippy="Branch"
+                        (change)="onBranchChange($event)"
+                    >
+                    </ng-select>
+                </div>
+            </div>
+        </div>
+        <div class="calendar-wrapper">
+            <full-calendar #calendar [options]="calendarOptions" [deepChangeDetection]="true">
+                <ng-template #eventContent let-arg>
+                    <div class="fc-event-main-frame flex items-center px-1 py-0.5 text-white">
+                        <div class="fc-event-time px-0.5 font-semibold">
+                            <!-- {{ arg.timeText }} -->
+                        </div>
+                        <div class="fc-event-title-container">
+                            <div class="fc-event-title fc-sticky px-0.5 !font-medium">
+                                {{ arg.event.title }}
+                            </div>
+                        </div>
+                    </div>
+                </ng-template>
+            </full-calendar>
+        </div>
+    </div>
+</div>
+
+<modal #isAddEventModal class="no-footer">
+    <ng-template #modalHeader>
+        <div class="!font-medium">{{ params.value.id ? 'Edit Event' : 'Add Event' }}</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="params" class="text-sm" (submit)="saveEvent(false)" ngNativeValidate>
+            <div class="mb-5">
+                <label for="title">Event Title :</label>
+                <input id="title" type="text" name="title" class="form-input" placeholder="Enter Event Title" formControlName="title" required />
+                <div class="mt-2 text-danger" id="titleErr"></div>
+            </div>
+
+            <div class="mb-5">
+                <label for="dateStart">From :</label>
+                <input *ngIf="params.value.id<1"
+                    id="dateStart"
+                    type="date"
+                    name="start"
+                    class="form-input"
+                    placeholder="Event Start Date"
+                    formControlName="start"
+                    [min]="minStartDate"
+                    (change)="startDateChange($event)"
+                    required
+                />
+                <input *ngIf="params.value.id>0"
+                    id="dateStart"
+                    type="text"
+                    name="start"
+                    class="form-input"
+                    placeholder="Event Start Date"
+                    formControlName="start"
+                    (change)="startDateChange($event)"
+                    required
+                    readonly
+                />
+                <div class="mt-2 text-danger" id="startDateErr"></div>
+            </div>
+            <div class="mb-5">
+                <label for="dateEnd">To :</label>
+                <input *ngIf="params.value.id<1"
+                    id="dateEnd"
+                    type="date"
+                    name="end"
+                    class="form-input"
+                    placeholder="Event End Date"
+                    formControlName="end"
+                    [min]="minEndDate"
+                    required
+                />
+                <input *ngIf="params.value.id>0"
+                    id="dateEnd"
+                    type="text"
+                    name="end"
+                    class="form-input"
+                    placeholder="Event End Date"
+                    formControlName="end"
+                    readonly
+                    required
+                />
+                <div class="mt-2 text-danger" id="endDateErr"></div>
+            </div>
+            <div class="mb-5">
+                <label for="description">Event Description :</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    class="form-textarea min-h-[130px]"
+                    placeholder="Enter Event Description"
+                    formControlName="description"
+                ></textarea>
+            </div>
+            <div class="mb-5">
+                <label>Badge:</label>
+                <div class="mt-3">
+                    <label class="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                        <input type="radio" class="form-radio text-info" value="info" formControlName="type" name="type" />
+                        <span class="ltr:pl-2 rtl:pr-2">Weekly Off</span>
+                    </label>
+                    <label class="inline-flex cursor-pointer ltr:mr-3 rtl:ml-3">
+                        <input type="radio" class="form-radio text-success" value="success" formControlName="type" name="type" />
+                        <span class="ltr:pl-2 rtl:pr-2">Public Holiday</span>
+                    </label>
+                    <label class="inline-flex cursor-pointer">
+                        <input type="radio" class="form-radio text-danger" value="warning" formControlName="type" name="type" />
+                        <span class="ltr:pl-2 rtl:pr-2">Special Off</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mt-8 flex items-center justify-end">
+                <button type="button" class="btn btn-outline-danger" (click)="isAddEventModal.close()">Cancel</button>
+                <button type="button" class="btn btn-outline-warning ltr:ml-4 rtl:mr-4" (click)="saveEvent(true)">Delete</button>
+                <button type="submit" class="btn btn-primary ltr:ml-4 rtl:mr-4">Save Leave</button>
+            </div>
+        </form>
+    </ng-template>
+</modal>

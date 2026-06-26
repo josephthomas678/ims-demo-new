@@ -1,0 +1,305 @@
+<div *ngIf="isLoading" class="flex flex-wrap items-center justify-center" style="height: 100%">
+    <span
+        class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"></span>
+</div>
+<ul class="m-auto mt-5 flex flex-col space-y-4 font-semibold text-white-dark items-center justify-between"
+    *ngIf="!isLoading && companyList.length === 0">
+    <li class="flex items-center gap-2">
+        <span class="mt-2 block text-center" style="color: black">No company found. Please create a new one.</span>
+    </li>
+    <div class="flex gap-2"> <button type="button" class="btn btn-primary btn-sm"
+            (click)="navigateToCompanyCreate()">CREATE COMPANY</button></div>
+</ul>
+<div class="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-3 xl:grid-cols-4" *ngIf="!isLoading && companyList.length > 0">
+    <div class="ml-5">
+        <div>
+            <label for="ctnSelect1">Select Company</label>
+            <ng-select class="custom-multiselect" [(ngModel)]="company" (change)="onCompanyChange($event)"
+                [ngModelOptions]="{ standalone: true }">
+                <ng-option value="">Select Company</ng-option>
+                <ng-option *ngFor="let comp of companyList" [value]="comp.companyId">{{ comp.companyName }}</ng-option>
+            </ng-select>
+        </div>
+        <div class="my-5 flex items-center justify-between">
+            <h5 class="text-lg font-semibold dark:text-white-light">Company</h5>
+            <div class="ml-auto flex gap-2">
+                <button type="button" class="btn btn-dark btn-sm" *ngIf="company"
+                    (click)="navigateToCompanyEdit()">EDIT</button>
+                <button type="button" class="btn btn-primary btn-sm" (click)="navigateToCompanyCreate()">CREATE</button>
+            </div>
+        </div>
+        <div class="mb-1 flex" *ngIf="company">
+            <div class="sortable-list">
+                <div class="relative">
+                    <img [src]="selectedCompany.companyLogoUrl" alt="images" class="h-20 w-full rounded-md"
+                        style="border: 1px solid #eee" />
+                    <button class="absolute right-0 top-0 rounded-full bg-red-400 p-1 text-white">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20.5001 6H3.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+                            <path
+                                d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+                            <path opacity="0.5" d="M9.5 11L10 16" stroke="#fff" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <path opacity="0.5" d="M14.5 11L14 16" stroke="#fff" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <path opacity="0.5"
+                                d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                stroke="#fff" stroke-width="1.5" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <ul class="m-auto mt-5 flex flex-col space-y-4 font-semibold text-white-dark" *ngIf="company">
+            <li class="flex items-center gap-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5"
+                        d="M14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4Z"
+                        fill="currentColor" />
+                    <path
+                        d="M13.25 9C13.25 8.58579 13.5858 8.25 14 8.25H19C19.4142 8.25 19.75 8.58579 19.75 9C19.75 9.41421 19.4142 9.75 19 9.75H14C13.5858 9.75 13.25 9.41421 13.25 9Z"
+                        fill="currentColor" />
+                    <path
+                        d="M14.25 12C14.25 11.5858 14.5858 11.25 15 11.25H19C19.4142 11.25 19.75 11.5858 19.75 12C19.75 12.4142 19.4142 12.75 19 12.75H15C14.5858 12.75 14.25 12.4142 14.25 12Z"
+                        fill="currentColor" />
+                    <path
+                        d="M15.25 15C15.25 14.5858 15.5858 14.25 16 14.25H19C19.4142 14.25 19.75 14.5858 19.75 15C19.75 15.4142 19.4142 15.75 19 15.75H16C15.5858 15.75 15.25 15.4142 15.25 15Z"
+                        fill="currentColor" />
+                    <path
+                        d="M9 11C10.1046 11 11 10.1046 11 9C11 7.89543 10.1046 7 9 7C7.89543 7 7 7.89543 7 9C7 10.1046 7.89543 11 9 11Z"
+                        fill="currentColor" />
+                    <path
+                        d="M9 17C13 17 13 16.1046 13 15C13 13.8954 11.2091 13 9 13C6.79086 13 5 13.8954 5 15C5 16.1046 5 17 9 17Z"
+                        fill="currentColor" />
+                </svg>
+                <h2 class="text-primary">{{ selectedCompany.companyName | uppercase }}</h2>
+            </li>
+            <li class="flex items-center gap-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5"
+                        d="M14.2 3H9.8C5.65164 3 3.57746 3 2.28873 4.31802C1 5.63604 1 7.75736 1 12C1 16.2426 1 18.364 2.28873 19.682C3.57746 21 5.65164 21 9.8 21H14.2C18.3484 21 20.4225 21 21.7113 19.682C23 18.364 23 16.2426 23 12C23 7.75736 23 5.63604 21.7113 4.31802C20.4225 3 18.3484 3 14.2 3Z"
+                        fill="currentColor" />
+                    <path
+                        d="M19.1284 8.03302C19.4784 7.74133 19.5257 7.22112 19.234 6.87109C18.9423 6.52106 18.4221 6.47377 18.0721 6.76546L15.6973 8.74444C14.671 9.59966 13.9585 10.1915 13.357 10.5784C12.7747 10.9529 12.3798 11.0786 12.0002 11.0786C11.6206 11.0786 11.2258 10.9529 10.6435 10.5784C10.0419 10.1915 9.32941 9.59966 8.30315 8.74444L5.92837 6.76546C5.57834 6.47377 5.05812 6.52106 4.76643 6.87109C4.47474 7.22112 4.52204 7.74133 4.87206 8.03302L7.28821 10.0465C8.2632 10.859 9.05344 11.5176 9.75091 11.9661C10.4775 12.4334 11.185 12.7286 12.0002 12.7286C12.8154 12.7286 13.523 12.4334 14.2495 11.9661C14.947 11.5176 15.7372 10.859 16.7122 10.0465L19.1284 8.03302Z"
+                        fill="currentColor" />
+                </svg>
+                {{ selectedCompany.companyContactEmail }}
+            </li>
+            <li class="flex items-center gap-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M6.94028 2C7.35614 2 7.69326 2.32421 7.69326 2.72414V4.18487C8.36117 4.17241 9.10983 4.17241 9.95219 4.17241H13.9681C14.8104 4.17241 15.5591 4.17241 16.227 4.18487V2.72414C16.227 2.32421 16.5641 2 16.98 2C17.3958 2 17.733 2.32421 17.733 2.72414V4.24894C19.178 4.36022 20.1267 4.63333 20.8236 5.30359C21.5206 5.97385 21.8046 6.88616 21.9203 8.27586L22 9H2.92456H2V8.27586C2.11571 6.88616 2.3997 5.97385 3.09665 5.30359C3.79361 4.63333 4.74226 4.36022 6.1873 4.24894V2.72414C6.1873 2.32421 6.52442 2 6.94028 2Z"
+                        fill="currentColor" />
+                    <path opacity="0.5"
+                        d="M21.9995 14.0001V12.0001C21.9995 11.161 21.9963 9.66527 21.9834 9H2.00917C1.99626 9.66527 1.99953 11.161 1.99953 12.0001V14.0001C1.99953 17.7713 1.99953 19.6569 3.1711 20.8285C4.34267 22.0001 6.22829 22.0001 9.99953 22.0001H13.9995C17.7708 22.0001 19.6564 22.0001 20.828 20.8285C21.9995 19.6569 21.9995 17.7713 21.9995 14.0001Z"
+                        fill="currentColor" />
+                    <path
+                        d="M18 17C18 17.5523 17.5523 18 17 18C16.4477 18 16 17.5523 16 17C16 16.4477 16.4477 16 17 16C17.5523 16 18 16.4477 18 17Z"
+                        fill="currentColor" />
+                    <path
+                        d="M18 13C18 13.5523 17.5523 14 17 14C16.4477 14 16 13.5523 16 13C16 12.4477 16.4477 12 17 12C17.5523 12 18 12.4477 18 13Z"
+                        fill="currentColor" />
+                    <path
+                        d="M13 17C13 17.5523 12.5523 18 12 18C11.4477 18 11 17.5523 11 17C11 16.4477 11.4477 16 12 16C12.5523 16 13 16.4477 13 17Z"
+                        fill="currentColor" />
+                    <path
+                        d="M13 13C13 13.5523 12.5523 14 12 14C11.4477 14 11 13.5523 11 13C11 12.4477 11.4477 12 12 12C12.5523 12 13 12.4477 13 13Z"
+                        fill="currentColor" />
+                    <path
+                        d="M8 17C8 17.5523 7.55228 18 7 18C6.44772 18 6 17.5523 6 17C6 16.4477 6.44772 16 7 16C7.55228 16 8 16.4477 8 17Z"
+                        fill="currentColor" />
+                    <path
+                        d="M8 13C8 13.5523 7.55228 14 7 14C6.44772 14 6 13.5523 6 13C6 12.4477 6.44772 12 7 12C7.55228 12 8 12.4477 8 13Z"
+                        fill="currentColor" />
+                </svg>
+                <p ngxTippy="Company Established On">{{ selectedCompany.companyEstablishedOn | date : 'dd/MM/yyyy' }}
+                </p>
+            </li>
+            <li class="flex items-center gap-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5"
+                        d="M15.5562 14.5477L15.1007 15.0272C15.1007 15.0272 14.0181 16.167 11.0631 13.0559C8.10812 9.94484 9.1907 8.80507 9.1907 8.80507L9.47752 8.50311C10.1841 7.75924 10.2507 6.56497 9.63424 5.6931L8.37326 3.90961C7.61028 2.8305 6.13596 2.68795 5.26145 3.60864L3.69185 5.26114C3.25823 5.71766 2.96765 6.30945 3.00289 6.96594C3.09304 8.64546 3.81071 12.259 7.81536 16.4752C12.0621 20.9462 16.0468 21.1239 17.6763 20.9631C18.1917 20.9122 18.6399 20.6343 19.0011 20.254L20.4217 18.7584C21.3806 17.7489 21.1102 16.0182 19.8833 15.312L17.9728 14.2123C17.1672 13.7486 16.1858 13.8848 15.5562 14.5477Z"
+                        fill="currentColor" />
+                    <path
+                        d="M13.2595 1.87983C13.3257 1.47094 13.7122 1.19357 14.1211 1.25976C14.1464 1.26461 14.2279 1.27983 14.2705 1.28933C14.3559 1.30834 14.4749 1.33759 14.6233 1.38082C14.9201 1.46726 15.3347 1.60967 15.8323 1.8378C16.8286 2.29456 18.1544 3.09356 19.5302 4.46936C20.906 5.84516 21.705 7.17097 22.1617 8.16725C22.3899 8.66487 22.5323 9.07947 22.6187 9.37625C22.6619 9.52466 22.6912 9.64369 22.7102 9.72901C22.7197 9.77168 22.7267 9.80594 22.7315 9.83125L22.7373 9.86245C22.8034 10.2713 22.5286 10.6739 22.1197 10.7401C21.712 10.8061 21.3279 10.53 21.2601 10.1231C21.258 10.1121 21.2522 10.0828 21.2461 10.0551C21.2337 9.9997 21.2124 9.91188 21.1786 9.79572C21.1109 9.56339 20.9934 9.21806 20.7982 8.79238C20.4084 7.94207 19.7074 6.76789 18.4695 5.53002C17.2317 4.29216 16.0575 3.59117 15.2072 3.20134C14.7815 3.00618 14.4362 2.88865 14.2038 2.82097C14.0877 2.78714 13.9417 2.75363 13.8863 2.7413C13.4793 2.67347 13.1935 2.28755 13.2595 1.87983Z"
+                        fill="currentColor" />
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M13.4857 5.3293C13.5995 4.93102 14.0146 4.7004 14.4129 4.81419L14.2069 5.53534C14.4129 4.81419 14.4129 4.81419 14.4129 4.81419L14.4144 4.81461L14.4159 4.81505L14.4192 4.81602L14.427 4.81834L14.4468 4.8245C14.4618 4.82932 14.4807 4.8356 14.5031 4.84357C14.548 4.85951 14.6074 4.88217 14.6802 4.91337C14.8259 4.97581 15.0249 5.07223 15.2695 5.21694C15.7589 5.50662 16.4271 5.9878 17.2121 6.77277C17.9971 7.55775 18.4782 8.22593 18.7679 8.7154C18.9126 8.95991 19.009 9.15897 19.0715 9.30466C19.1027 9.37746 19.1254 9.43682 19.1413 9.48173C19.1493 9.50418 19.1555 9.52301 19.1604 9.53809L19.1665 9.55788L19.1688 9.56563L19.1698 9.56896L19.1702 9.5705C19.1702 9.5705 19.1707 9.57194 18.4495 9.77798L19.1707 9.57194C19.2845 9.97021 19.0538 10.3853 18.6556 10.4991C18.2607 10.6119 17.8492 10.3862 17.7313 9.99413L17.7276 9.98335C17.7223 9.96832 17.7113 9.93874 17.6928 9.89554C17.6558 9.8092 17.5887 9.66797 17.4771 9.47938C17.2541 9.10264 16.8514 8.53339 16.1514 7.83343C15.4515 7.13348 14.8822 6.73078 14.5055 6.50781C14.3169 6.39619 14.1757 6.32909 14.0893 6.29209C14.0461 6.27358 14.0165 6.26254 14.0015 6.25721L13.9907 6.25352C13.5987 6.13564 13.3729 5.72419 13.4857 5.3293Z"
+                        fill="currentColor" />
+                </svg>
+                <span class="whitespace-nowrap" dir="ltr">{{ selectedCompany.companyCountryCode }} {{
+                    selectedCompany.companyContactNumber }}</span>
+            </li>
+            <li class="flex items-center gap-2" *ngIf="selectedCompany.companyWpNumber != ''">
+                <svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 256 258">
+                    <defs>
+                        <linearGradient id="logosWhatsappIcon0" x1="50%" x2="50%" y1="100%" y2="0%">
+                            <stop offset="0%" stop-color="#1faf38" />
+                            <stop offset="100%" stop-color="#60d669" />
+                        </linearGradient>
+                        <linearGradient id="logosWhatsappIcon1" x1="50%" x2="50%" y1="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f9f9f9" />
+                            <stop offset="100%" stop-color="#fff" />
+                        </linearGradient>
+                    </defs>
+                    <path fill="url(#logosWhatsappIcon0)"
+                        d="M5.463 127.456c-.006 21.677 5.658 42.843 16.428 61.499L4.433 252.697l65.232-17.104a123 123 0 0 0 58.8 14.97h.054c67.815 0 123.018-55.183 123.047-123.01c.013-32.867-12.775-63.773-36.009-87.025c-23.23-23.25-54.125-36.061-87.043-36.076c-67.823 0-123.022 55.18-123.05 123.004" />
+                    <path fill="url(#logosWhatsappIcon1)"
+                        d="M1.07 127.416c-.007 22.457 5.86 44.38 17.014 63.704L0 257.147l67.571-17.717c18.618 10.151 39.58 15.503 60.91 15.511h.055c70.248 0 127.434-57.168 127.464-127.423c.012-34.048-13.236-66.065-37.3-90.15C194.633 13.286 162.633.014 128.536 0C58.276 0 1.099 57.16 1.071 127.416m40.24 60.376l-2.523-4.005c-10.606-16.864-16.204-36.352-16.196-56.363C22.614 69.029 70.138 21.52 128.576 21.52c28.3.012 54.896 11.044 74.9 31.06c20.003 20.018 31.01 46.628 31.003 74.93c-.026 58.395-47.551 105.91-105.943 105.91h-.042c-19.013-.01-37.66-5.116-53.922-14.765l-3.87-2.295l-40.098 10.513z" />
+                    <path fill="#fff"
+                        d="M96.678 74.148c-2.386-5.303-4.897-5.41-7.166-5.503c-1.858-.08-3.982-.074-6.104-.074c-2.124 0-5.575.799-8.492 3.984c-2.92 3.188-11.148 10.892-11.148 26.561s11.413 30.813 13.004 32.94c1.593 2.123 22.033 35.307 54.405 48.073c26.904 10.609 32.379 8.499 38.218 7.967c5.84-.53 18.844-7.702 21.497-15.139c2.655-7.436 2.655-13.81 1.859-15.142c-.796-1.327-2.92-2.124-6.105-3.716s-18.844-9.298-21.763-10.361c-2.92-1.062-5.043-1.592-7.167 1.597c-2.124 3.184-8.223 10.356-10.082 12.48c-1.857 2.129-3.716 2.394-6.9.801c-3.187-1.598-13.444-4.957-25.613-15.806c-9.468-8.442-15.86-18.867-17.718-22.056c-1.858-3.184-.199-4.91 1.398-6.497c1.431-1.427 3.186-3.719 4.78-5.578c1.588-1.86 2.118-3.187 3.18-5.311c1.063-2.126.531-3.986-.264-5.579c-.798-1.593-6.987-17.343-9.819-23.64" />
+                </svg>
+                <span class="badge bg-success" style="cursor: pointer" (click)="openWhatsappChat()">{{
+                    selectedCompany.companyWbCountryCode }} {{ selectedCompany.companyWpNumber }}</span>
+            </li>
+            <hr class="my-4" />
+            <li class="flex items-center gap-2">
+                Industry:
+                <span class="whitespace-nowrap" dir="ltr">
+                    {{ selectedCompany.companyType === 1 ? 'Automobile' : 'Textile' }}
+                </span>
+            </li>
+            <li class="flex items-center gap-2">
+                License No:
+                <span class="whitespace-nowrap" dir="ltr">{{ selectedCompany.companyLicenseNumber }}</span>
+            </li>
+            <li class="flex items-center gap-2">
+                TRN No:
+                <span class="whitespace-nowrap" dir="ltr">{{ selectedCompany.companyTaxNumber }}</span>
+            </li>
+            <li class="flex items-center gap-2">
+                Website URL:
+                <span class="whitespace-nowrap" dir="ltr">{{ selectedCompany.companyWebUrl }}</span>
+            </li>
+            <hr class="my-4" />
+            <span><b>SMTP Settings</b></span>
+            <li class="flex items-center gap-2">
+                Host:
+                <span class="whitespace-nowrap" dir="ltr">{{ selectedCompany.companySmtpHost }}</span>
+            </li>
+            <li class="flex items-center gap-2">
+                Port:
+                <span class="whitespace-nowrap" dir="ltr">{{ selectedCompany.companySmtpPort }}</span>
+            </li>
+            <!-- <li class="flex items-center gap-2">
+                Email:
+                <span class="whitespace-nowrap" dir="ltr">{{ selectedCompany.companySmtpEmail }}</span>
+            </li>
+            <li class="flex items-center gap-2">
+                Name:
+                <span class="whitespace-nowrap" dir="ltr">{{ selectedCompany?.companySmtpName ? selectedCompany.companySmtpName : ' - ' }}</span>
+            </li> -->
+        </ul>
+        <ul class="mt-7 flex items-center justify-center gap-2" *ngIf="company">
+            <li *ngIf="selectedCompany.companyFbUrl">
+                <a class="btn btn-primary flex h-10 w-10 items-center justify-center rounded-full p-0"
+                    href="javascript:void(0);" (click)="navigateToFacebookPage()">
+                    <icon-facebook class="h-5 w-5"></icon-facebook>
+                </a>
+            </li>
+            <li *ngIf="selectedCompany.companyLinkedinUrl">
+                <a class="btn btn-info flex h-10 w-10 items-center justify-center rounded-full p-0" href="javascript:;"
+                    (click)="navigateToLinkedinPage()">
+                    <icon-linkedin />
+                </a>
+            </li>
+            <li *ngIf="selectedCompany.companyLinkedinUrl">
+                <a class="btn btn-dark flex h-10 w-10 items-center justify-center rounded-full p-0" href="javascript:;"
+                    (click)="navigateToTwitterPage()">
+                    <icon-twitter />
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="h-full xl:col-span-3">
+        <div class="mb-5 flex items-center justify-between dark:text-white-light">
+            <h5 class="text-lg font-semibold">Revenue</h5>
+            <div class="dropdown ltr:ml-auto rtl:mr-auto">
+                <div hlMenu>
+                    <a hlMenuButton href="javascript:;" class="align-middle">
+                        <icon-horizontal-dots class="text-black/70 hover:!text-primary dark:text-white/70" />
+                    </a>
+                    <ul *hlMenuItems @toggleAnimation class="ltr:right-0 rtl:left-0">
+                        <li>
+                            <a href="javascript:;" *hlMenuItem="let menuItem">Weekly</a>
+                        </li>
+                        <li>
+                            <a href="javascript:;" *hlMenuItem="let menuItem">Monthly</a>
+                        </li>
+                        <li>
+                            <a href="javascript:;" *hlMenuItem="let menuItem">Yearly</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="relative overflow-hidden">
+            <apx-chart [series]="companyChart.series" [chart]="companyChart.chart"
+                [dataLabels]="companyChart.dataLabels" [stroke]="companyChart.stroke" [colors]="companyChart.colors"
+                [markers]="companyChart.markers" [labels]="companyChart.labels" [xaxis]="companyChart.xaxis"
+                [yaxis]="companyChart.yaxis" [grid]="companyChart.grid" [legend]="companyChart.legend"
+                [tooltip]="companyChart.tooltip" [fill]="companyChart.fill" class="rounded-lg bg-white dark:bg-black">
+                <div
+                    class="grid min-h-[325px] place-content-center bg-white-light/30 dark:bg-dark dark:bg-opacity-[0.08]">
+                    <span
+                        class="inline-flex h-5 w-5 animate-spin rounded-full border-2 border-black !border-l-transparent dark:border-white"></span>
+                </div>
+            </apx-chart>
+        </div>
+        <div class="panel overflow-hidden" *ngIf="selectedCompany.companyBranches.length > 0">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="mr-4 text-lg font-bold">Branch wise performance analysis</div>
+                    <ng-select class="custom-multiselect" style="width: 200px" [(ngModel)]="branch"
+                        [ngModelOptions]="{ standalone: true }">
+                        <ng-option value="">Select Branch</ng-option>
+                        <ng-option *ngFor="let branch of selectedCompany.companyBranches" [value]="branch.branchId">{{
+                            branch.branchName }}</ng-option>
+                    </ng-select>
+                </div>
+                <div hlMenu class="dropdown">
+                    <button type="button" hlMenuButton>
+                        <icon-horizontal-dots class="opacity-70 hover:opacity-80" />
+                    </button>
+                    <ul *hlMenuItems @toggleAnimation class="ltr:right-0 rtl:left-0">
+                        <li>
+                            <a href="javascript:;" *hlMenuItem="let menuItem">View Report</a>
+                        </li>
+                        <li>
+                            <a href="javascript:;" *hlMenuItem="let menuItem">Edit Report</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="relative mt-10">
+                <div class="absolute -bottom-12 h-24 w-24 ltr:-right-12 rtl:-left-12">
+                    <icon-circle-check class="h-full w-full text-success opacity-20" />
+                </div>
+                <div class="grid grid-cols-5 gap-2 md:grid-cols-5" *ngIf="branch">
+                    <div>
+                        <div class="text-primary">Total Sales Amount</div>
+                        <div class="mt-2 text-xl font-semibold">AED 0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-primary">Total Gross Profit</div>
+                        <div class="mt-2 text-xl font-semibold">AED 0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-primary">Gross Profit Percentage</div>
+                        <div class="mt-2 text-xl font-semibold">0%</div>
+                    </div>
+                    <div>
+                        <div class="text-primary">Settled Amount</div>
+                        <div class="mt-2 text-xl font-semibold">AED 0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-primary">Outstanding Amount</div>
+                        <div class="mt-2 text-xl font-semibold">AED 2,00000.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

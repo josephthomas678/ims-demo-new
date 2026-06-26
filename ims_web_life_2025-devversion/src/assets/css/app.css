@@ -1,0 +1,5 @@
+@import 'tailwind.css';
+@import 'tippy.js/dist/tippy.css';
+@import '@ng-select/ng-select/themes/default.theme.css';
+@import 'quill/dist/quill.snow.css';
+@import 'flatpickr/dist/flatpickr.min.css';

@@ -1,0 +1,341 @@
+<div class="p-6 space-y-6 bg-gray-50 min-h-screen">
+
+  <!-- HEADER -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-800">RFQ Management</h1>
+      <p class="text-sm text-gray-500">Track supplier quotations and responses</p>
+    </div>
+
+    <!-- <button class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg shadow">
+      + New RFQ
+    </button> -->
+  </div>
+
+  <!-- KPI CARDS -->
+  <!-- <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+    <div class="bg-white p-4 rounded-xl shadow">
+      <p class="text-sm text-gray-500">Total RFQs</p>
+      <h2 class="text-xl font-bold text-gray-800">{{summary.total}}</h2>
+    </div>
+
+    <div class="bg-white p-4 rounded-xl shadow">
+      <p class="text-sm text-gray-500">Pending</p>
+      <h2 class="text-xl font-bold text-yellow-600">{{summary.pending}}</h2>
+    </div>
+
+    <div class="bg-white p-4 rounded-xl shadow">
+      <p class="text-sm text-gray-500">Partial</p>
+      <h2 class="text-xl font-bold text-blue-600">{{summary.partial}}</h2>
+    </div>
+
+    <div class="bg-white p-4 rounded-xl shadow">
+      <p class="text-sm text-gray-500">Completed</p>
+      <h2 class="text-xl font-bold text-green-600">{{summary.completed}}</h2>
+    </div>
+
+  </div> -->
+
+  <!-- FILTER BAR -->
+  <!-- <div class="bg-white p-4 rounded-xl shadow flex flex-wrap gap-4 items-center">
+
+    <input type="text"
+           placeholder="Search RFQ No..."
+           [(ngModel)]="filters.search"
+           class="border rounded-lg px-3 py-2 text-sm w-60"/>
+
+    <select [(ngModel)]="filters.status"
+            class="border rounded-lg px-3 py-2 text-sm">
+      <option value="">All Status</option>
+      <option value="PENDING">Pending</option>
+      <option value="PARTIAL">Partial</option>
+      <option value="COMPLETED">Completed</option>
+    </select>
+
+    <input type="date" [(ngModel)]="filters.fromDate"
+           class="border rounded-lg px-3 py-2 text-sm"/>
+
+    <input type="date" [(ngModel)]="filters.toDate"
+           class="border rounded-lg px-3 py-2 text-sm"/>
+
+    <button class="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm">
+      Apply
+    </button>
+
+    <button class="text-gray-500 text-sm underline">
+      Reset
+    </button>
+
+  </div> -->
+
+  <!-- TABLE -->
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+
+        <!-- HEADER -->
+        <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+          <tr>
+            <th class="p-3"><input type="checkbox"></th>
+            <th class="p-3 text-left">RFQ</th>
+            <th class="p-3">Date</th>
+            <th class="p-3">Company</th>
+            <th class="p-3 text-center">Items</th>
+            <th class="p-3 text-center">Suppliers</th>
+            <th class="p-3 text-center">Quoted</th>
+            <!-- <th class="p-3 text-center">Progress</th> -->
+            <th class="p-3 text-center">Status</th>
+            <th class="p-3 text-right">Actions</th>
+          </tr>
+        </thead>
+
+        <!-- BODY -->
+        <tbody>
+          <tr *ngFor="let rfq of rfqList"
+              class="border-t hover:bg-gray-50 transition">
+
+            <td class="p-3">
+              <input type="checkbox">
+            </td>
+
+            <!-- RFQ -->
+            <td class="p-3">
+              <div class="font-medium text-blue-600 cursor-pointer">
+                {{rfq.rfqNumber}}
+              </div>
+              <div class="text-xs text-gray-400">
+                {{rfq.createdOn | date:'dd MMM yyyy'}}
+              </div>
+            </td>
+
+            <td class="p-3 text-center">
+              {{rfq.rfqDate | date:'dd-MM-yyyy'}}
+            </td>
+
+            <td class="p-3 text-center">
+              {{rfq.companyName}}
+            </td>
+
+            <td class="p-3 text-center">
+              {{rfq.itemCount}}
+            </td>
+
+            <td class="p-3 text-center">
+              {{rfq.supplierCount}}
+            </td>
+
+            <td class="p-3 text-center font-medium">
+              {{rfq.quotedCount}}
+            </td>
+
+            <!-- PROGRESS BAR -->
+            <!-- <td class="p-3">
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-green-500 h-2 rounded-full"
+                     [style.width.%]="(rfq.quotedCount / rfq.supplierCount) * 100">
+                </div>
+              </div>
+            </td> -->
+
+            <!-- STATUS -->
+            <td class="p-3 text-center">
+              <span class="px-2 py-1 text-xs rounded-full font-medium"
+                [ngClass]="{
+                  'bg-gray-200 text-gray-700': rfq.status==='PENDING',
+                  'bg-yellow-100 text-yellow-700': rfq.status==='PARTIAL',
+                  'bg-green-100 text-green-700': rfq.status==='COMPLETED'
+                }">
+                {{rfq.status}}
+              </span>
+            </td>
+
+            <!-- ACTIONS -->
+            <td class="p-3 text-right space-x-2">
+              <button type="button" class="ml-2" ngxTippy="View"
+                        (click)="navigateToViewPage(rfq.rfqId);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                fill="currentColor" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                fill="currentColor" />
+                        </svg>
+              </button>
+              <button type="button" ngxTippy="View Vendors" (click)="viewVendors(rfq.rfqId);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M5.68436 11.9997C5.68436 12.5844 5.21309 13.0585 4.63173 13.0585C4.05038 13.0585 3.5791 12.5844 3.5791 11.9997C3.5791 11.4149 4.05038 10.9408 4.63173 10.9408C5.21309 10.9408 5.68436 11.4149 5.68436 11.9997Z"
+                                fill="currentColor" />
+                            <path
+                                d="M5.68436 18.3526C5.68436 18.9374 5.21309 19.4114 4.63173 19.4114C4.05038 19.4114 3.5791 18.9374 3.5791 18.3526C3.5791 17.7678 4.05038 17.2938 4.63173 17.2938C5.21309 17.2938 5.68436 17.7678 5.68436 18.3526Z"
+                                fill="currentColor" />
+                            <path
+                                d="M5.68436 5.64671C5.68436 6.23149 5.21309 6.70554 4.63173 6.70554C4.05038 6.70554 3.5791 6.23149 3.5791 5.64671C3.5791 5.06194 4.05038 4.58789 4.63173 4.58789C5.21309 4.58789 5.68436 5.06194 5.68436 5.64671Z"
+                                fill="currentColor" />
+                            <g opacity="0.5">
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M3.5155 15.7248C3.78702 15.7062 4.13391 15.7059 4.63158 15.7059H19.3684C19.8661 15.7059 20.213 15.7062 20.4845 15.7248C20.7513 15.7431 20.9067 15.7774 21.0253 15.8268C21.4122 15.988 21.7196 16.2972 21.8798 16.6863C21.9289 16.8056 21.963 16.9619 21.9812 17.2303C21.9997 17.5034 22 17.8523 22 18.3529C22 18.8535 21.9997 19.2025 21.9812 19.4756C21.963 19.744 21.9289 19.9002 21.8798 20.0196C21.7196 20.4087 21.4122 20.7179 21.0253 20.8791C20.9067 20.9285 20.7513 20.9628 20.4845 20.9811C20.213 20.9997 19.8661 21 19.3684 21H4.63158C4.13391 21 3.78702 20.9997 3.5155 20.9811C3.2487 20.9628 3.09333 20.9285 2.97471 20.8791C2.58782 20.7179 2.28044 20.4087 2.12019 20.0196C2.07105 19.9002 2.03701 19.744 2.01881 19.4756C2.00028 19.2025 2 18.8535 2 18.3529C2 17.8523 2.00028 17.5034 2.01881 17.2303C2.03701 16.9619 2.07105 16.8056 2.12019 16.6863C2.28044 16.2972 2.58782 15.988 2.97471 15.8268C3.09333 15.7774 3.2487 15.7431 3.5155 15.7248ZM4.63158 19.4118C5.21293 19.4118 5.68421 18.9377 5.68421 18.3529C5.68421 17.7682 5.21293 17.2941 4.63158 17.2941C4.05023 17.2941 3.57895 17.7682 3.57895 18.3529C3.57895 18.9377 4.05023 19.4118 4.63158 19.4118Z"
+                                    fill="currentColor" />
+                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                    d="M4.63158 8.29412C4.13391 8.29412 3.78702 8.29383 3.5155 8.2752C3.2487 8.25689 3.09333 8.22264 2.97471 8.17322C2.58782 8.01202 2.28044 7.70284 2.12019 7.31367C2.07105 7.19435 2.03701 7.03807 2.01881 6.7697C2.00028 6.49658 2 6.14765 2 5.64706C2 5.14647 2.00028 4.79753 2.01881 4.52441C2.03701 4.25605 2.07105 4.09977 2.12019 3.98044C2.28044 3.59128 2.58782 3.28209 2.97471 3.1209C3.09333 3.07147 3.2487 3.03723 3.5155 3.01892C3.78702 3.00029 4.13391 3 4.63158 3H19.3684C19.8661 3 20.213 3.00029 20.4845 3.01892C20.7513 3.03723 20.9067 3.07147 21.0253 3.1209C21.4122 3.28209 21.7196 3.59128 21.8798 3.98044C21.9289 4.09977 21.963 4.25605 21.9812 4.52441C21.9997 4.79753 22 5.14647 22 5.64706C22 6.14765 21.9997 6.49658 21.9812 6.7697C21.963 7.03807 21.9289 7.19435 21.8798 7.31367C21.7196 7.70284 21.4122 8.01202 21.0253 8.17322C20.9067 8.22264 20.7513 8.25689 20.4845 8.2752C20.213 8.29383 19.8661 8.29412 19.3684 8.29412H4.63158ZM4.63158 9.35294C4.13391 9.35294 3.78702 9.35323 3.5155 9.37186C3.2487 9.39017 3.09333 9.42441 2.97471 9.47384C2.58782 9.63504 2.28044 9.94422 2.12019 10.3334C2.07105 10.4527 2.03701 10.609 2.01881 10.8774C2.00028 11.1505 2 11.4994 2 12C2 12.5006 2.00028 12.8495 2.01881 13.1226C2.03701 13.391 2.07105 13.5473 2.12019 13.6666C2.28044 14.0558 2.58782 14.365 2.97471 14.5262C3.09333 14.5756 3.2487 14.6098 3.5155 14.6281C3.78702 14.6468 4.13391 14.6471 4.63158 14.6471H19.3684C19.8661 14.6471 20.213 14.6468 20.4845 14.6281C20.7513 14.6098 20.9067 14.5756 21.0253 14.5262C21.4122 14.365 21.7196 14.0558 21.8798 13.6666C21.9289 13.5473 21.963 13.391 21.9812 13.1226C21.9997 12.8495 22 12.5006 22 12C22 11.4994 21.9997 11.1505 21.9812 10.8774C21.963 10.609 21.9289 10.4527 21.8798 10.3334C21.7196 9.94422 21.4122 9.63504 21.0253 9.47384C20.9067 9.42441 20.7513 9.39017 20.4845 9.37186C20.213 9.35323 19.8661 9.35294 19.3684 9.35294H4.63158ZM5.68421 12C5.68421 12.5848 5.21293 13.0588 4.63158 13.0588C4.05023 13.0588 3.57895 12.5848 3.57895 12C3.57895 11.4152 4.05023 10.9412 4.63158 10.9412C5.21293 10.9412 5.68421 11.4152 5.68421 12ZM4.63158 6.70588C5.21293 6.70588 5.68421 6.23183 5.68421 5.64706C5.68421 5.06229 5.21293 4.58824 4.63158 4.58824C4.05023 4.58824 3.57895 5.06229 3.57895 5.64706C3.57895 6.23183 4.05023 6.70588 4.63158 6.70588Z"
+                                    fill="currentColor" />
+                            </g>
+                        </svg>
+                    </button>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="flex justify-between items-center text-sm text-gray-600">
+    <div>Showing {{1}} - {{2}} of {{15}}</div>
+
+    <div class="space-x-2">
+      <button class="px-3 py-1 border rounded">Prev</button>
+      <button class="px-3 py-1 border rounded bg-gray-200">1</button>
+      <button class="px-3 py-1 border rounded">2</button>
+      <button class="px-3 py-1 border rounded">Next</button>
+    </div>
+  </div>
+
+</div>
+<modal #VendorLinkModal 
+  class="modal-top animate animate-slide-in-down extra-large-modal call-view"
+  [closeOnOutsideClick]="false"
+  style="max-width: 950px;">
+
+  <!-- BODY -->
+  <ng-template #modalBody>
+
+    <div class="bg-white rounded-2xl shadow-xl flex flex-col max-h-[85vh] overflow-hidden">
+
+      <!-- Header -->
+      <div class="flex justify-between items-start p-6 border-b">
+        <div>
+          <h2 class="text-xl font-semibold text-gray-800">Vendor Quote Details</h2>
+          <p class="text-sm text-gray-500">Reorder Request – Vendor Quotations</p>
+        </div>
+        <button (click)="VendorLinkModal.close()" class="text-gray-400 hover:text-gray-600 text-xl">
+          &times;
+        </button>
+      </div>
+
+      <!-- Search + Copy -->
+      <div class="flex items-center gap-3 p-4 border-b">
+        <div class="flex items-center bg-gray-100 px-3 py-2 rounded-lg w-full">
+          <svg class="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor">
+            <path stroke-width="2" d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <input
+            [(ngModel)]="searchText"
+            (input)="onSearchChange()"
+            type="text"
+            placeholder="Search vendors..."
+            class="bg-transparent outline-none w-full text-sm"
+          />
+        </div>
+
+        <button (click)="copyAllLinks()"
+          class="flex items-center gap-2 px-4 py-2 border rounded-lg text-sm hover:bg-gray-100">
+          📋 Copy All Links
+        </button>
+      </div>
+
+      <!-- Vendor List -->
+      <div class="overflow-y-auto p-4 space-y-4">
+
+<div *ngFor="let vendor of filteredVendors"
+     class="border rounded-xl p-4 hover:shadow-sm transition">
+
+  <!-- Name -->
+  <h3 class="font-semibold text-gray-800">{{vendor.name}}</h3>
+
+  <!-- Status -->
+  <span
+    class="inline-block mt-1 text-xs px-3 py-1 rounded-full"
+    [ngClass]="{
+      'bg-green-100 text-green-700': vendor.status === 'Responded',
+      'bg-blue-100 text-blue-700': vendor.status === 'Viewed',
+      'bg-gray-100 text-gray-600': vendor.status === 'Pending',
+      'bg-red-100 text-red-600': vendor.status === 'Expired'
+    }">
+    {{vendor.status}}
+  </span>
+
+  <!-- Email -->
+  <div class="flex items-center gap-3 mt-4">
+    <div class="bg-gray-100 p-2 rounded-lg">✉️</div>
+    <div>
+      <p class="text-xs text-gray-500">Email Address</p>
+      <p class="text-blue-600 text-sm">{{vendor.email}}</p>
+    </div>
+  </div>
+
+  <!-- Link -->
+<!-- Link -->
+<div class="flex items-center justify-between mt-4">
+  <div>
+    <p class="text-xs text-gray-500">Quotation Link1</p>
+    <p class="text-blue-600 text-sm truncate max-w-[500px]">
+      {{vendor.link}}
+    </p>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex items-center gap-2">
+
+<button *ngIf="vendor.phone"
+  (click)="sendWhatsApp(vendor)"
+  class="p-2 rounded-lg hover:bg-green-100"
+  title="Send WhatsApp">
+
+  <svg xmlns="http://www.w3.org/2000/svg"
+       class="w-6 h-6 text-green-500"
+       fill="currentColor"
+       viewBox="0 0 24 24">
+
+    <path d="M20.52 3.48A11.86 11.86 0 0012.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.33-1.66a11.9 11.9 0 005.74 1.46h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.47-8.41zm-8.45 18.3a9.9 9.9 0 01-5.05-1.39l-.36-.21-3.76.99 1-3.66-.24-.38a9.88 9.88 0 01-1.52-5.22c0-5.47 4.45-9.92 9.93-9.92a9.86 9.86 0 017.03 2.91 9.85 9.85 0 012.9 7.01c0 5.47-4.45 9.92-9.93 9.92zm5.44-7.41c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.46-.89-.79-1.5-1.76-1.67-2.06-.18-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.08 2.9 1.23 3.1.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+  </svg>
+
+</button>
+
+    <!-- Copy Button -->
+    <button
+      (click)="copyLink(vendor.link)"
+      class="p-2 hover:bg-gray-100 rounded-lg"
+      title="Copy Link">
+      📋
+    </button>
+
+  </div>
+</div>
+
+</div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="flex justify-between items-center p-4 border-t">
+        <button class="flex items-center gap-2 px-4 py-2 border rounded-lg text-sm hover:bg-gray-100">
+          ✈️ Send Reminder
+        </button>
+
+        <button (click)="VendorLinkModal.close()"
+          class="bg-black text-white px-5 py-2 rounded-lg hover:bg-gray-800">
+          Done
+        </button>
+      </div>
+
+    </div>
+
+  </ng-template>
+</modal>

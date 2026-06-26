@@ -1,0 +1,11 @@
+.ng-select .ng-dropdown-panel {
+    position: absolute !important;
+    /* Ensure dropdown is not constrained inside the parent container */
+    z-index: 9999;
+    /* Raise z-index to ensure it appears above other content */
+}
+
+ng-scrollbar {
+    max-height: 300px;
+    overflow: auto;
+  }

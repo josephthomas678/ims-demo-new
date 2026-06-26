@@ -1,0 +1,56 @@
+.uppercase-input {
+    text-transform: uppercase;
+}
+
+.uppercase-input::placeholder {
+    text-transform: none;
+}
+
+.badge {
+    margin-top: 0rem !important;
+    margin-bottom: 0rem !important;
+}
+
+.table-container {
+    max-height: 75vh;
+    overflow-y: auto;
+    position: relative;
+    font-size: 13px !important;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+thead,
+tfoot {
+    position: sticky;
+    z-index: 2;
+}
+
+thead {
+    top: 0;
+    background-color: lightgrey;
+}
+
+tfoot {
+    bottom: 0;
+    background-color: #e9e9e9;
+}
+
+.stockcheck-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fdba74;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+

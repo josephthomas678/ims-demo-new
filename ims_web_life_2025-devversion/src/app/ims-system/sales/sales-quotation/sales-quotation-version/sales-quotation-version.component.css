@@ -1,0 +1,47 @@
+.borderRow {
+    padding: 1%;
+    border: 1px solid #00ab55;
+    border-radius: 5px;
+    margin-top: 1%;
+}
+
+::ng-deep .modal .modal-footer {
+    margin-top: 1rem;
+}
+
+#quote_table {
+    width: 100%;
+    border: 1px solid #d1d1d1;
+}
+
+#quote_table th {
+    border-right: 1px solid #d1d1d1;
+    border-bottom: 1px solid #d1d1d1;
+    padding: 6px 10px 6px 10px;
+}
+
+#quote_table tr td {
+    border-right: 1px solid #d1d1d1;
+    padding: 6px 10px 6px 10px;
+}
+
+#quote_table .border_tr {
+    border-bottom: 1px solid #d1d1d1;
+
+}
+
+#quote_table .odd_row {
+    background: #eee;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+#main_table tbody tr:hover {
+    background-color: #beb8b87c !important;
+}

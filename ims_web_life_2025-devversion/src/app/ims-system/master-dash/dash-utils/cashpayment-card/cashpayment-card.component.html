@@ -1,0 +1,125 @@
+<div class="panel h-full border border-danger" style="cursor: pointer" (click)="viewPendingInvoices()">
+    <div class="flex items-center justify-between">
+        <a href="javascript:;" class="flex font-semibold">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-danger text-white ltr:mr-4 rtl:ml-4">
+                <svg
+                *ngIf="!loadFlags.pendingCollection"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    [ngClass]="dashDataSet2.totalCashSalesPending > 0 ? 'shake-icon' : ''"
+                >
+                    <path
+                        d="M5.31171 10.7615C8.23007 5.58716 9.68925 3 12 3C14.3107 3 15.7699 5.58716 18.6883 10.7615L19.0519 11.4063C21.4771 15.7061 22.6897 17.856 21.5937 19.428C20.4978 21 17.7864 21 12.3637 21H11.6363C6.21356 21 3.50217 21 2.40626 19.428C1.31034 17.856 2.52291 15.7061 4.94805 11.4063L5.31171 10.7615Z"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                    />
+                    <path d="M12 8V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    <circle cx="12" cy="16" r="1" fill="currentColor" />
+                </svg>
+            </div>
+            <div>
+                <h6>Cash Payment Pending</h6>
+                <p class="mt-1 text-xs text-white-dark">Pending for more than 1 day</p>
+            </div>
+        </a>
+        <div *ngIf="!loadFlags.pendingCollection" hlMenu class="dropdown text-xl font-semibold" ngxTippy="From {{ dashDataSet2.totalCashSalesPending }} orders">
+            AED {{ dashDataSet2.totalCashSalesPendingAmount | number : '1.2-2' }} 
+        </div>
+        <div class=" text-xl" *ngIf="loadFlags.pendingCollection">
+            <span class="inline-block h-8 w-8 animate-spin rounded-full border-2 border-white border-l-primary align-middle"></span>
+        </div>
+    </div>
+</div>
+<modal
+    #cashSalesModal
+    class="modal-top animate animate-slide-in-down extra-large-modal call-view"
+    [closeOnOutsideClick]="false"
+    style="max-inline-size: 190vw; background-color: rgb(240, 241, 247)"
+>
+    <ng-template #modalHeader>
+        <div class="flex !font-medium">
+            <div class="ml-2 mr-2 h-6 w-6 overflow-hidden" style="cursor: pointer">
+                <img src="/assets/images/wallet.png" alt="image" class="h-full w-full object-cover" />
+            </div>
+            Pending Cash Transactions
+        </div>
+        <hr />
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="flex justify-center">
+            <p class="mr-2">Summary View</p>
+            <label class="relative h-6 w-12">
+                <input
+                    type="checkbox"
+                    [checked]="viewType"
+                    [(ngModel)]="viewType"
+                    (change)="viewTypeChange()"
+                    class="custom_switch peer absolute z-10 h-full w-full cursor-pointer opacity-0"
+                    id="custom_switch_checkbox3"
+                />
+                <span
+                    for="custom_switch_checkbox3"
+                    class="block h-full bg-[#ebedf2] before:absolute before:bottom-1 before:left-1 before:h-4 before:w-4 before:bg-white before:transition-all before:duration-300 peer-checked:bg-primary peer-checked:before:left-7 dark:bg-dark dark:before:bg-white-dark dark:peer-checked:before:bg-white"
+                ></span>
+            </label>
+            <p class="ml-2">Detailed View</p>
+        </div>
+        <div *ngIf="itemsLoad">
+            <div class="skeleton-loader" *ngFor="let item of [1, 2, 3, 4]"></div>
+        </div>
+        <div class="table-responsive table-container table-wrapper" *ngIf="!itemsLoad">
+            <table class="table-striped">
+                <thead>
+                    <tr>
+                        <th *ngIf="!viewType">Customer Id</th>
+                        <th *ngIf="viewType">Sale Invoice</th>
+                        <th>Customer Name</th>
+                        <th>First Trn. Days</th>
+                        <th>Created By</th>
+                        <th class="text-right">Pending Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="scrollable-tbody">
+                    <ng-container *ngIf="!viewType">
+                        <tr *ngFor="let transactions of groupedSales">
+                            <td>{{ transactions.customerId }}</td>
+                            <td>{{ transactions.customerName | titlecase }}</td>
+                            <td>{{ transactions.firstPendingDate | dateDifference }} day(s) ago</td>
+                            <td>{{ transactions.createdBy || 'N/A' }}</td>
+                            <td class="text-right">{{ transactions.totalSales | number : '1.2-2' }}</td>
+                        </tr>
+                    </ng-container>
+                    <ng-container *ngIf="viewType">
+                        <tr *ngFor="let transactions of pendingSales">
+                            <td class="text-primary">{{ transactions.salesorderInvoiceNumber }}</td>
+                            <td>
+                                {{
+                                    transactions.salesorderCustomer.customerCompanyName?.trim() || transactions.salesorderCustomer.customerContactName
+                                        | titlecase
+                                }}
+                            </td>
+                            <td>{{ transactions.salesorderApprovedeDate | dateDifference }} day(s) ago</td>
+                            <td>{{ transactions.salescreatedBy?.userName || 'N/A' }}</td>
+                            <td class="text-right">{{ transactions.salesorderTotal + transactions.salesorderVAT | number : '1.2-2' }}</td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-right">
+                            Total Pending Cash Sales: <b class="ml-2">AED {{ dashDataSet2.totalCashSalesPendingAmount | number : '1.2-2' }}</b>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="mt-4 flex items-center justify-end space-x-2" *ngIf="viewType && totalPages > 1">
+                <button class="rounded border px-3 py-1" (click)="goToPreviousPage()" [disabled]="currentPage === 1">Prev</button>
+                <span>Page {{ currentPage }} of {{ totalPages }}</span>
+                <button class="rounded border px-3 py-1" (click)="goToNextPage()" [disabled]="currentPage === totalPages">Next</button>
+            </div>
+        </div>
+    </ng-template>
+</modal>

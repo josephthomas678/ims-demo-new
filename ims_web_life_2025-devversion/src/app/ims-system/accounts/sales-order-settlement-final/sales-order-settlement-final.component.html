@@ -1,0 +1,303 @@
+<div class="breadcrumbs p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/accounts/sales-settlement']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Account</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/accounts/sales-settlement-final']"
+                class="text-primary">Sales-Settlement</a>
+        </li>
+    </ol>
+</div>
+<div class="mt-2 grid grid-cols-1 justify-between gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2">
+    <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+        <div class="flex items-center justify-between">
+            <div class="text-md"><b>Customer Info</b></div>
+            <button type="button" ngxTippy="Edit" class="ml-4">
+            </button>
+        </div>
+        <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+        <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Customer Name</label>
+                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b></b> </label>
+            </div>
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Contact Number</label>
+                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b></b></label>
+            </div>
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Email</label>
+                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b></b></label>
+            </div>
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2 text-primary">Date Range</label>
+                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2 text-primary">: <b></b></label>
+            </div>
+        </div>
+    </div>
+    <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+        <div class="flex items-center justify-between">
+            <div class="text-md">
+                <b>Payment Details</b>
+            </div>
+            <button type="button" ngxTippy="Edit" class="ml-4">
+            </button>
+        </div>
+        <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+        <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Payment Type</label>
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b></b>
+                </label>
+            </div>
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Net Receivable</label>
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b></b></label>
+            </div>
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Amount</label>
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b></b></label>
+            </div>
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Net Receivable</label>
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b></b></label>
+            </div>
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Total Receivable</label>
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b></b></label>
+            </div>
+            <div class="mt-1 flex items-center">
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Opening Balance</label>
+                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">: <b></b></label>
+            </div>
+        </div>
+    </div>
+</div>
+<hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+<!-- <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-2"> -->
+    <!-- <div class="panel ml-0 rounded-md p-2 pb-2 shadow dark:bg-white-dark/20">
+        <label class="mb-2"><b>All Invoiced From <span class="text-primary">01/01/2024 - 31/01/2024</span></b></label>
+        <div *ngFor="let invoice of invoiceList" class="panel ml-0 mb-2 rounded-md p-2 pb-2">
+            <div class="flex items-center justify-between py-1">
+                <h6 class="font-semibold text-[#515365] dark:text-white-dark">
+                    Invoice No: {{ invoice.invoiceNo }}
+                    <span class="block text-white-dark dark:text-white-dark">Invoice Date: {{ invoice.invoiceDate |
+                        date: 'dd-MM-yyyy' }}</span>
+                    <span class="block text-white-dark dark:text-white-dark">Ref Doc: {{ invoice.refDoc }}</span>
+                </h6>
+                <h6 class="ml-8 font-semibold text-[#515365] dark:text-white-dark">
+                    Sale Amount: {{ invoice.saleAmount }}
+                    <span class="block text-white-dark dark:text-white-dark">VAT: {{ invoice.vat }}%</span>
+                    <span class="block text-white-dark dark:text-white-dark">Total Amount: {{ invoice.totalAmount
+                        }}</span>
+                </h6>
+                <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                    <div class="flex flex-col items-start">
+                        <p
+                            class="flex items-center rounded-full bg-danger px-2 py-1 text-xs font-semibold text-white-light mt-1">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path opacity="0.5"
+                                    d="M2.08368 2.7512C2.22106 2.36044 2.64921 2.15503 3.03998 2.29242L3.34138 2.39838C3.95791 2.61511 4.48154 2.79919 4.89363 3.00139C5.33426 3.21759 5.71211 3.48393 5.99629 3.89979C6.27827 4.31243 6.39468 4.76515 6.44841 5.26153C6.47247 5.48373 6.48515 5.72967 6.49184 6H17.1301C18.815 6 20.3318 6 20.7757 6.57708C21.2197 7.15417 21.0461 8.02369 20.699 9.76275L20.1992 12.1875C19.8841 13.7164 19.7266 14.4808 19.1748 14.9304C18.6231 15.38 17.8426 15.38 16.2816 15.38H10.9787C8.18979 15.38 6.79534 15.38 5.92894 14.4662C5.06254 13.5523 4.9993 12.5816 4.9993 9.64L4.9993 7.03832C4.9993 6.29837 4.99828 5.80316 4.95712 5.42295C4.91779 5.0596 4.84809 4.87818 4.75783 4.74609C4.66977 4.61723 4.5361 4.4968 4.23288 4.34802C3.91003 4.18961 3.47128 4.03406 2.80367 3.79934L2.54246 3.7075C2.1517 3.57012 1.94629 3.14197 2.08368 2.7512Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M12.0303 8.96967C11.7374 8.67678 11.2626 8.67678 10.9697 8.96967C10.6768 9.26256 10.6768 9.73744 10.9697 10.0303L11.9393 11L10.9697 11.9697C10.6768 12.2626 10.6768 12.7374 10.9697 13.0303C11.2626 13.3232 11.7374 13.3232 12.0303 13.0303L13 12.0607L13.9697 13.0303C14.2626 13.3232 14.7374 13.3232 15.0303 13.0303C15.3232 12.7374 15.3232 12.2626 15.0303 11.9697L14.0607 11L15.0303 10.0303C15.3232 9.73744 15.3232 9.26256 15.0303 8.96967C14.7374 8.67678 14.2626 8.67678 13.9697 8.96967L13 9.93934L12.0303 8.96967Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z"
+                                    fill="currentColor" />
+                            </svg>&nbsp;
+                            Sales Return
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                    <div class="flex flex-col items-start">
+                        <input type="number" class="form-input py-1.5 w-20 sm:w-28" [(ngModel)]="invoice.nowPaying" />
+                    </div>
+                    <div class="mt-2 dropdown ltr:ml-4 rtl:mr-4 settosettle" (click)="makeSettlement(invoice)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5" fill-rule="evenodd" clip-rule="evenodd"
+                                d="M3.25 12C3.25 11.5858 3.58579 11.25 4 11.25H13.25V12.75H4C3.58579 12.75 3.25 12.4142 3.25 12Z"
+                                fill="currentColor" />
+                            <path
+                                d="M13.25 12.75V18C13.25 18.3034 13.4327 18.5768 13.713 18.6929C13.9932 18.809 14.3158 18.7449 14.5303 18.5304L20.5303 12.5304C20.671 12.3897 20.75 12.1989 20.75 12C20.75 11.8011 20.671 11.6103 20.5303 11.4697L14.5303 5.46969C14.3158 5.25519 13.9932 5.19103 13.713 5.30711C13.4327 5.4232 13.25 5.69668 13.25 6.00002V11.25V12.75Z"
+                                fill="currentColor" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> -->
+    <!-- <div class="panel ml-0 rounded-md p-2 pb-2 shadow dark:bg-white-dark/20">
+        <label class="mb-2"><b>Selected Invoice for Settlement</b></label>
+        <div *ngIf="selectedInvoices.length === 0" class="text-gray-500 text-center mt-10">No data found</div>
+        <div *ngFor="let invoice of selectedInvoices" class="panel ml-0 mb-2 rounded-md p-2 pb-2">
+            <div class="flex items-center justify-between py-1">
+                <h6 class="font-semibold text-[#515365] dark:text-white-dark">
+                    Invoice No: {{ invoice.invoiceNo }}
+                    <span class="block text-white-dark dark:text-white-dark">Invoice Date: {{ invoice.invoiceDate |
+                        date: 'dd-MM-yyyy' }}</span>
+                    <span class="block text-white-dark dark:text-white-dark">Ref Doc: {{ invoice.refDoc }}</span>
+                </h6>
+                <h6 class="ml-8 font-semibold text-[#515365] dark:text-white-dark">
+                    Sale Amount: {{ invoice.saleAmount }}
+                    <span class="block text-white-dark dark:text-white-dark">VAT: {{ invoice.vat }}%</span>
+                    <span class="block text-white-dark dark:text-white-dark">Total Amount: {{ invoice.totalAmount
+                        }}</span>
+                </h6>
+                <div class="flex items-start justify-between ltr:ml-auto rtl:mr-auto">
+                    <div class="flex flex-col items-start">
+                        <h6 class="font-semibold text-[#515365] dark:text-white-dark">
+                            Now Paying Amount: {{ invoice.totalAmount }}</h6>
+                        <h6 class="font-semibold text-[#515365] dark:text-white-dark">Balance Amount: {{ '0.00' }}
+                        </h6>
+                        <p
+                            class="flex items-center rounded-full bg-danger px-2 py-1 text-xs font-semibold text-white-light mt-1">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path opacity="0.5"
+                                    d="M2.08368 2.7512C2.22106 2.36044 2.64921 2.15503 3.03998 2.29242L3.34138 2.39838C3.95791 2.61511 4.48154 2.79919 4.89363 3.00139C5.33426 3.21759 5.71211 3.48393 5.99629 3.89979C6.27827 4.31243 6.39468 4.76515 6.44841 5.26153C6.47247 5.48373 6.48515 5.72967 6.49184 6H17.1301C18.815 6 20.3318 6 20.7757 6.57708C21.2197 7.15417 21.0461 8.02369 20.699 9.76275L20.1992 12.1875C19.8841 13.7164 19.7266 14.4808 19.1748 14.9304C18.6231 15.38 17.8426 15.38 16.2816 15.38H10.9787C8.18979 15.38 6.79534 15.38 5.92894 14.4662C5.06254 13.5523 4.9993 12.5816 4.9993 9.64L4.9993 7.03832C4.9993 6.29837 4.99828 5.80316 4.95712 5.42295C4.91779 5.0596 4.84809 4.87818 4.75783 4.74609C4.66977 4.61723 4.5361 4.4968 4.23288 4.34802C3.91003 4.18961 3.47128 4.03406 2.80367 3.79934L2.54246 3.7075C2.1517 3.57012 1.94629 3.14197 2.08368 2.7512Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M12.0303 8.96967C11.7374 8.67678 11.2626 8.67678 10.9697 8.96967C10.6768 9.26256 10.6768 9.73744 10.9697 10.0303L11.9393 11L10.9697 11.9697C10.6768 12.2626 10.6768 12.7374 10.9697 13.0303C11.2626 13.3232 11.7374 13.3232 12.0303 13.0303L13 12.0607L13.9697 13.0303C14.2626 13.3232 14.7374 13.3232 15.0303 13.0303C15.3232 12.7374 15.3232 12.2626 15.0303 11.9697L14.0607 11L15.0303 10.0303C15.3232 9.73744 15.3232 9.26256 15.0303 8.96967C14.7374 8.67678 14.2626 8.67678 13.9697 8.96967L13 9.93934L12.0303 8.96967Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"
+                                    fill="currentColor" />
+                                <path
+                                    d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z"
+                                    fill="currentColor" />
+                            </svg>&nbsp;
+                            Sales Return
+                        </p>
+                    </div>
+                    <div class="dropdown ltr:ml-4 rtl:mr-4 settosettle" (click)="makeSettlement(invoice)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                fill="currentColor" />
+                            <path
+                                d="M8.96967 8.96967C9.26256 8.67678 9.73744 8.67678 10.0303 8.96967L12 10.9394L13.9697 8.96969C14.2626 8.6768 14.7374 8.6768 15.0303 8.96969C15.3232 9.26258 15.3232 9.73746 15.0303 10.0304L13.0607 12L15.0303 13.9696C15.3232 14.2625 15.3232 14.7374 15.0303 15.0303C14.7374 15.3232 14.2625 15.3232 13.9696 15.0303L12 13.0607L10.0304 15.0303C9.73746 15.3232 9.26258 15.3232 8.96969 15.0303C8.6768 14.7374 8.6768 14.2626 8.96969 13.9697L10.9394 12L8.96967 10.0303C8.67678 9.73744 8.67678 9.26256 8.96967 8.96967Z"
+                                fill="currentColor" />
+                        </svg>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div> -->
+<!-- </div> -->
+
+<label class="ml-4"><b>All Invoiced From <span class="text-primary">01/01/2024 - 31/01/2024</span></b></label>
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th style="background-color: #d3d3d3;">Invoice No</th>
+                <th style="background-color: #d3d3d3;">Invoice Type</th>
+                <th style="background-color: #d3d3d3;">Invoice Date</th>
+                <th style="background-color: #d3d3d3;">Ref. Doc</th>
+                <th style="background-color: #d3d3d3;">Sale Amount</th>
+                <th style="background-color: #d3d3d3;">VAT</th>
+                <th style="background-color: #d3d3d3;">Total Amount</th>
+                <th style="background-color: #d3d3d3;" class="ltr:text-right rtl:text-left flex items-center gap-2">
+                    <input type="checkbox" class="custom_switch cursor-pointer peer" id="markAll"
+                        (change)="toggleAllCheckboxes($event)" />
+                    <label for="markAll" class="cursor-pointer mt-2">Mark All</label>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let item of invoiceList" [ngClass]="{'selected-row': item.selected}">
+                <td>{{ item.invoiceNo }}</td>
+                <td>{{ item.invoiceType }}</td>
+                <td>{{ item.invoiceDate | date }}</td>
+                <td>{{ item.refDoc }}</td>
+                <td>{{ item.saleAmount | currency }}</td>
+                <td>{{ item.vat | currency }}</td>
+                <td>{{ item.totalAmount | currency }}</td>
+                <td class="ltr:text-right rtl:text-left flex items-center gap-2">
+                    <input type="checkbox" class="custom_switch cursor-pointer peer" [(ngModel)]="item.selected" />
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+<label class="ml-4"><b>Selected Invoice for Settlement</b></label>
+<div class="table-responsive mt-1">
+    <table class="table-striped">
+        <thead>
+            <tr>
+                <th style="background-color: #d3d3d3;">Invoice No</th>
+                <th style="background-color: #d3d3d3;">Invoice Type</th>
+                <th style="background-color: #d3d3d3;">Invoice Date</th>
+                <th style="background-color: #d3d3d3;">Ref. Doc</th>
+                <th style="background-color: #d3d3d3;">Sale Amount</th>
+                <th style="background-color: #d3d3d3;">VAT</th>
+                <th style="background-color: #d3d3d3;">Total Amount</th>
+                <th style="background-color: #d3d3d3;">Now Paying</th>
+                <th style="background-color: #d3d3d3;">Balance</th>
+                <th style="background-color: #d3d3d3;">Remove</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let item of invoiceList">
+                <td>{{ item.invoiceNo }}</td>
+                <td>{{ item.invoiceType }}</td>
+                <td>{{ item.invoiceDate | date }}</td>
+                <td>{{ item.refDoc }}</td>
+                <td>{{ item.saleAmount | currency }}</td>
+                <td>{{ item.vat | currency }}</td>
+                <td>{{ item.totalAmount | currency }}</td>
+                <td>{{ item.nowPaying | currency }}</td>
+                <td>{{ item.balance | currency }}</td>
+                <td class="ltr:text-right rtl:text-left flex items-center gap-2">
+                    <button type="button" ngxTippy="Delete">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20.5001 6H3.5" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                            <path
+                                d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                            <path opacity="0.5" d="M9.5 11L10 16" stroke="#1C274C" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <path opacity="0.5" d="M14.5 11L14 16" stroke="#1C274C" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <path opacity="0.5"
+                                d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                stroke="#1C274C" stroke-width="1.5" />
+                        </svg>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5"></td>
+                <td class="p-2">{{ "1000.00" | currency }}</td>
+                <td class="p-4">{{ "1000.00" | currency }}</td>
+                <td class="p-4">{{ "1000.00" | currency }}</td>
+                <td class="p-4">{{ "1000.00" | currency }}</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<div class="button flex items-center justify-end p-4">
+    <button type="button" (click)="onDiscard()" class="btn btn-outline-danger btn-sm">DISCARD</button>
+    <button type="button" (click)="onSubmit()" class="btn btn-outline-primary btn-sm ltr:ml-4 rtl:mr-4">
+        CREATE
+    </button>
+</div>

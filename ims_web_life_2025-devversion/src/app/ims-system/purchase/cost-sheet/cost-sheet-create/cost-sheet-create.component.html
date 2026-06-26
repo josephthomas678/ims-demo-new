@@ -1,0 +1,1061 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/cost-sheet-list']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Purchases</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/cost-sheet-list']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Cost Sheet List</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/purchase/cost-sheet-list/cost-sheet-create']" class="text-primary">Cost Sheet Create</a>
+        </li>
+    </ol>
+</div>
+<div>
+    <form [formGroup]="costSheetForm" class="text-sm" (ngSubmit)="saveCostSheet()" (keydown)="onKeyDown($event)" ngNativeValidate>
+        <div class="panel">
+            <div class="mb-1 flex items-center justify-between">
+                <h5 class="text-lg font-semibold dark:text-white-light">Cost Sheet</h5>
+            </div>
+            <hr class="my-1 dark:border-[#191e3a]" />
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="text-md"><b>Vendor Info</b></div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-1">
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Company</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >:
+                                <b>{{ this.costSheetForm.value.companyName }}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Branch</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >:
+                                <b>{{ this.costSheetForm.value.branchName }}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Vendor Name</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >:
+                                <b
+                                    >{{ this.costSheetForm.value.supplierName | titlecase }} ({{ this.costSheetForm.value.supplierCountryCode
+                                    }}{{ this.costSheetForm.value.supplierContactNumber }})</b
+                                >
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Vendor Email Id</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >:
+                                <b>{{ this.costSheetForm.value.supplierEmail || '-' }}</b>
+                            </label>
+                        </div>
+                        <!-- <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Type</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2">: <b>{{
+                                this.costSheetForm.value.supplierCreditType || '' }}</b></label>
+                        </div> -->
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Available</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >: <b>{{ this.costSheetForm.value.supplierCreditAvailable || '' }}</b></label
+                            >
+                        </div>
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Credit Period</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >: <b>{{ this.costSheetForm.value.supplierCreditPeriod || '' }}</b></label
+                            >
+                        </div>
+                    </div>
+                </div>
+                <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="text-md"><b>Purchase Info</b></div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-1">
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">PO Number</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >:
+                                <a
+                                    href="#"
+                                    (click)="openPurchaseOrderPage($event, this.costSheetForm.value.purchaseorderId)"
+                                    class="po-number"
+                                    style="text-transform: uppercase"
+                                    ><b>{{ this.costSheetForm.value.purchaseorderNumber }}</b></a
+                                >
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Purchase Type</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >:
+                                <b>{{ this.costSheetForm.value.purchaseorderType }}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center" *ngIf="costSheetForm.controls['purchaseorderTransactionType'].value === 0">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Type</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >: <b>{{ 'Credit' }}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center" *ngIf="costSheetForm.controls['purchaseorderTransactionType'].value === 1">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Type</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >: <b>{{ 'Cash' }}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center" *ngIf="costSheetForm.controls['isCustomer'].value">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Customer Name</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2" style="text-transform: capitalize"
+                                >:
+                                <b>{{ costSheetForm.get('customerName')?.value || '' }}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center" *ngIf="costSheetForm.controls['isSalesman'].value">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Sale Person Name</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >: <b>{{ costSheetForm.get('salesName')?.value || '' }}</b>
+                            </label>
+                        </div>
+                        <div class="mt-1 flex items-center">
+                            <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Purchase Date</label>
+                            <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                >:
+                                <b>{{ this.costSheetForm.value.purchaseorderDate | date : 'dd-MM-yyyy' }}</b>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel ml-0 rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="text-md"><b>Invoice Info</b></div>
+                    <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                    <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-1">
+                        <div class="w-full">
+                            <div class="mt-1 flex items-center">
+                                <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Reference No</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                    >:
+                                    <b>{{ this.costSheetForm.value.purchaseorderReference | uppercase }}</b>
+                                </label>
+                            </div>
+                            <div class="mt-1 flex items-center" *ngIf="costSheetForm.controls['isAdvancerequired'].value">
+                                <label for="acno" class="mb-0 w-1/3 text-primary ltr:mr-2 rtl:ml-2">Advance Required</label>
+                                <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                                    >: <b>The purchase order request a {{ costSheetForm.controls['advancePercentage'].value }}% advance payment. </b></label
+                                >
+                            </div>
+                            <div class="flex items-center">
+                                <label for="number" class="mb-0 flex-1 ltr:mr-2 rtl:ml-2">Vendor Invoice:<span style="color: red">*</span></label>
+                                <input
+                                    type="text"
+                                    formControlName="costsheetSupplierInvoiceNumber"
+                                    style="text-transform: uppercase"
+                                    class="form-input w-2/3 lg:w-[285px]"
+                                    placeholder="Invoice Number"
+                                    maxlength="30"
+                                    (blur)="onBlurInvoice()"
+                                    (keydown.enter)="onEnterpress($event)"
+                                />
+                            </div>
+                            <ng-container *ngIf="isSubmitForm && costSheetForm.controls['costsheetSupplierInvoiceNumber'].errors">
+                                <p class="mt-1 text-danger" style="text-align: end">Please fill invoice number</p>
+                            </ng-container>
+                            <div class="mt-1 flex items-center">
+                                <label for="invoiceLabel" class="mb-0 flex-1 ltr:mr-2 rtl:ml-2">Vendor Bill Date:<span style="color: red">*</span></label>
+                                <input
+                                    id="invoiceLabel"
+                                    type="date"
+                                    [max]="maxDate"
+                                    formControlName="costsheetSupplierInvoiceDate"
+                                    class="form-input w-2/3 lg:w-[285px]"
+                                />
+                            </div>
+                            <ng-container *ngIf="isSubmitForm && costSheetForm.controls['costsheetSupplierInvoiceDate'].errors">
+                                <p class="mt-1 text-danger" style="text-align: end">Please select invoice date</p>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+            <ng-container>
+                <div class="table-responsive table-container">
+                    <div formArrayName="costsheetItems">
+                        <div class="mb-3 flex flex-wrap gap-4 text-xs">
+                            <div class="flex items-center gap-1">
+                                🟢 <span><b>Core Stock</b> — Fast moving & profitable</span>
+                            </div>
+
+                            <div class="flex items-center gap-1">
+                                🔵 <span><b>Controlled Stock</b> — Needs monitoring</span>
+                            </div>
+
+                            <div class="flex items-center gap-1">
+                                🟡 <span><b>At-Risk Stock</b> — Slow moving / capital blocking</span>
+                            </div>
+
+                            <div class="flex items-center gap-1">
+                                🔴 <span><b>High Risk</b> — No movement in last year</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                🟣 <span><b>New Stock</b></span>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="padding-left: 0.5rem; padding-right: 0.1rem; width: 16.5%">Item Number</th>
+                                    <!-- <th style="padding-left: 0.5rem; padding-right: 0.1rem; width: 16.5%">Item Name</th> -->
+                                    <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 16.5%">Brand</th>
+                                    <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 17%">Type</th>
+                                    <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 8.5%">Purchase Qty.</th>
+                                    <th style="padding-left: 0.1rem; padding-right: 0.1rem; width: 8.5%">Unit Cost</th>
+                                    <th class="text-right">Sub Total</th>
+                                    <th class="text-right">VAT</th>
+                                    <th class="text-right">Total Amount</th>
+                                    <th class="text-right">Landing Cost</th>
+                                    <th class="text-center text-xs">Cur Avg</th>
+                                    <th class="text-center text-xs">New Avg</th>
+                                    <th class="text-center text-xs">Var</th>
+                                    <th class="text-center text-xs">Cur./New Stock</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of costsheetItems.controls; let i = index" [formGroupName]="i">
+                                    <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                        <ng-select
+                                            class="custom-multiselect w-full"
+                                            [items]="itemList"
+                                            appendTo="body"
+                                            bindLabel="itemasterNumber"
+                                            dropdownPosition="bottom"
+                                            (input)="onItemChange($event, i)"
+                                            (change)="onPOItemChange($event, i, true)"
+                                            bindValue="itemasterId"
+                                            formControlName="purchaseorderitem"
+                                        >
+                                            <ng-template ng-option-tmp let-item1="item">
+                                                <div class="flex items-center gap-2">
+                                                    <!-- Classification Icon -->
+                                                    <span
+                                                        class="text-sm"
+                                                        [style.color]="getClassInfo(item1.itemasterStockClass).color"
+                                                        ngxTippy="{{ getClassInfo(item1.itemasterStockClass).label }}"
+                                                    >
+                                                        {{ getClassInfo(item1.itemasterStockClass).icon }}
+                                                    </span>
+
+                                                    <!-- Item number -->
+                                                    <div ngxTippy="{{ item1.itemasterNumber | uppercase }}">
+                                                        <span>Item No: </span>
+                                                        <span
+                                                            ><b>{{ item1.itemasterNumber | uppercase }}</b></span
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                                <small ngxTippy="{{ item1.itemasterUnitId.unitName | uppercase }}">
+                                                    Unit: <b>{{ item1.itemasterUnitId.unitName | uppercase }}</b>
+                                                </small>
+                                                |
+
+                                                <span class="text-xs" ngxTippy="{{ item1.itemasterName }}">
+                                                    <b>{{ item1.itemasterName }}</b>
+                                                </span>
+                                            </ng-template>
+                                        </ng-select>
+<div
+    *ngIf="item.value.purchaseorderitemId?.itemasterStockClass || item.value.purchaseitemName"
+    class="flex items-center justify-between gap-2 text-xs mt-1"
+>
+    <!-- Left side -->
+    <div
+        *ngIf="item.value.purchaseorderitemId?.itemasterStockClass"
+        class="flex items-center gap-2 min-w-0"
+    >
+        <span
+            [style.color]="getClassInfo(item.value.purchaseorderitemId.itemasterStockClass).color"
+            ngxTippy="{{ getClassInfo(item.value.purchaseorderitemId.itemasterStockClass).label }}"
+        >
+            {{ getClassInfo(item.value.purchaseorderitemId.itemasterStockClass).icon }}
+        </span>
+
+        <span
+            class="text-gray-500 truncate"
+            ngxTippy="{{ item.get('purchaseitemName')?.value }}"
+        >
+            {{ item.get('purchaseitemName')?.value }}
+        </span>
+    </div>
+
+    <!-- Right side -->
+    <button
+        ngxTippy="Copy Item"
+        type="button"
+        *ngIf="item.value.purchaseitemName"
+        (click)="copyToClipboard(item.value.itemMasterNumber)"
+        class="shrink-0"
+    >
+        📋
+    </button>
+</div>
+                                        <ng-container
+                                            *ngIf="item.get('purchaseorderitem')?.invalid && (item.get('purchaseorderitem')?.touched || isSubmitForm)"
+                                        >
+                                            <p class="mt-1 text-danger" style="text-align: end">Part Number is required</p>
+                                        </ng-container>
+                                    </td>
+                                    <!-- <td class="text-left"
+                                        style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                        <input type="text" readonly style="background: #f9f9f9"
+                                            formControlName="purchaseitemName"
+                                            [ngxTippy]="item.get('purchaseitemName')?.value"
+                                            placeholder="Selected Item Name" class="form-input" />
+                                    </td> -->
+                                    <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                        <ng-select
+                                            class="custom-multiselect w-full"
+                                            appendTo="body"
+                                            (change)="onBrandChange($event, i, item.get('purchaseorderitem')?.value)"
+                                            dropdownPosition="bottom"
+                                            formControlName="purchaseitembrand"
+                                        >
+                                            <ng-option value="">Select Brand</ng-option>
+                                            <ng-option *ngFor="let brand of brandList" [value]="brand.brandId">{{ brand.brandName | uppercase }}</ng-option>
+                                        </ng-select>
+                                        <ng-container
+                                            *ngIf="item.get('purchaseitembrand')?.invalid && (item.get('purchaseitembrand')?.touched || isSubmitForm)"
+                                        >
+                                            <p class="mt-1 text-danger" style="text-align: end">Brand is required</p>
+                                        </ng-container>
+                                    </td>
+                                    <!-- <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                        <ng-container *ngFor="let attribute of attributeList; let index = index">
+                                            <ng-select class="custom-multiselect w-full" appendTo="body"
+                                                dropdownPosition="bottom" formControlName="purchaseitemValueId">
+                                                <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+                                                <ng-option *ngFor="let option of attribute.attributeValueItems"
+                                                    [value]="option.attributevalueId">
+                                                    {{ option.attributevalueContent | uppercase }}
+                                          
+                                                </ng-option>
+                                            </ng-select>
+                                        </ng-container>
+                                    </td> -->
+                                    <td style="padding-left: 0.1rem; width: 80px; padding-right: 0.1rem; vertical-align: top">
+                                        <ng-container
+                                            *ngIf="
+                                                (costsheetItems.controls[i].get('attributeList')?.value &&
+                                                    costsheetItems.controls[i].get('attributeList')?.value.length == 0) ||
+                                                (costsheetItems.controls[i].get('attributeList')?.value &&
+                                                    costsheetItems.controls[i].get('attributeList')?.value.length == null)
+                                            "
+                                        >
+                                            <ng-select
+                                                class="custom-multiselect w-full"
+                                                placeholder="Select Type"
+                                                appendTo="body"
+                                                formControlName="purchaseitemValueId"
+                                            >
+                                                <ng-option value="">Select Item Type</ng-option>
+                                            </ng-select>
+                                            <ng-container
+                                                *ngIf="item.get('purchaseitemValueId')?.invalid && (item.get('purchaseitemValueId')?.touched || isSubmitForm)"
+                                            >
+                                                <p class="mt-1 text-danger" style="text-align: end">Item Type Is Required</p>
+                                            </ng-container>
+                                        </ng-container>
+                                        <ng-container
+                                            *ngIf="
+                                                costsheetItems.controls[i].get('attributeList')?.value &&
+                                                costsheetItems.controls[i].get('attributeList')?.value.length > 0
+                                            "
+                                        >
+                                            <ng-container *ngFor="let attribute of costsheetItems.controls[i].get('attributeList')?.value; let index = index">
+                                                <ng-select
+                                                    class="custom-multiselect w-full"
+                                                    appendTo="body"
+                                                    placeholder="{{ attribute.attributePlaceholder }}"
+                                                    (change)="onCustomFieldValueChange(item, attribute.attributeId, i)"
+                                                    formControlName="purchaseitemValueId"
+                                                >
+                                                    <ng-option value="">{{ attribute.attributePlaceholder }}</ng-option>
+                                                    <ng-option *ngFor="let option of attribute.attributeValueItems" [value]="option.attributevalueId">
+                                                        {{ option.attributevalueContent | uppercase }}
+                                                    </ng-option>
+                                                </ng-select>
+                                                <ng-container
+                                                    *ngIf="
+                                                        attribute.attributeIsmandatory &&
+                                                        costsheetItems.controls[i].get('purchaseitemValueId')?.invalid &&
+                                                        (costsheetItems.controls[i].get('purchaseitemValueId')?.touched || isSubmitForm)
+                                                    "
+                                                >
+                                                    <p class="mt-1 text-danger" style="text-align: end">{{ attribute.attributeName }} is required</p>
+                                                </ng-container>
+                                            </ng-container>
+                                        </ng-container>
+                                    </td>
+                                    <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                        <input
+                                            type="number"
+                                            onKeyPress="if(this.value.length==4) return false;"
+                                            placeholder="Enter Quantity"
+                                            class="form-input"
+                                            min="0"
+                                            (keydown)="preventInvalidInput($event)"
+                                            (wheel)="onMouseWheel($event)"
+                                            formControlName="costsheetItemQuantity"
+                                            (input)="onCostChange(item, i)"
+                                            step=".01"
+                                        />
+                                        <ng-container
+                                            *ngIf="item.get('costsheetItemQuantity')?.invalid && (item.get('costsheetItemQuantity')?.touched || isSubmitForm)"
+                                        >
+                                            <p class="mt-1 text-danger" style="text-align: end">Quantity is required</p>
+                                        </ng-container>
+                                    </td>
+                                    <td style="padding-left: 0.1rem; padding-right: 0.1rem; vertical-align: top">
+                                        <input
+                                            type="text"
+                                            placeholder="Enter Unit Cost"
+                                            (change)="onCostChange(item, i)"
+                                            (keydown)="preventInvalidInputUnit($event)"
+                                            (input)="sanitizeInput($event)"
+                                            (paste)="blockNonNumericPaste($event)"
+                                            class="form-input"
+                                            formControlName="costsheetItemUnitcostview"
+                                            onKeyPress="if(this.value.length === 10) return false;"
+                                        />
+                                        <ng-container
+                                            *ngIf="item.get('costsheetItemUnitcost')?.invalid && (item.get('costsheetItemUnitcost')?.touched || isSubmitForm)"
+                                        >
+                                            <p class="mt-1 text-danger" style="text-align: end">Unit Price is required</p>
+                                        </ng-container>
+                                    </td>
+                                    <td class="text-right">
+                                        {{ getSubTotal(item) }}
+                                    </td>
+                                    <td class="text-right">
+                                        {{ item.get('costsheetItemVATView')?.value }}
+                                    </td>
+                                    <td class="text-right">
+                                        {{ item.get('amountView')?.value }}
+                                    </td>
+                                    <td class="text-right">
+                                        {{ item.get('costsheetItemLandedCostview')?.value }}
+                                    </td>
+                                    <!-- Current Avg Cost -->
+                                    <td class="text-center align-middle" style="background-color: #eee !important">
+                                        <div class="text-xs leading-4">
+                                            <span class="font-semibold text-gray-700">
+                                                {{ item.get('currentAverageCost')?.value || '0.00' }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <!-- New Avg Cost -->
+                                    <td class="text-center align-middle" style="background-color: #eee !important">
+                                        <div class="text-xs leading-4">
+                                            <span class="font-semibold text-primary">
+                                                {{ (item.get('costsheetItemAveragePrice')?.value || '0.00') | number : '1.2-2' }}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <!-- Variance -->
+                                    <td
+                                        style="background-color: #eee !important"
+                                        class="text-right align-middle"
+                                        [ngClass]="[item.get('variance')?.value < 0 ? 'text-success' : 'text-danger']"
+                                    >
+                                        <div
+                                            class="flex items-center justify-end"
+                                            *ngIf="item.get('variance')?.value != 0 && item.get('noofPurchases')?.value > 0"
+                                        >
+                                            <span>
+                                                <svg
+                                                    width="24"
+                                                    height="24"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    class="h-4 w-4"
+                                                    [ngClass]="{
+                                                        'rotate-180': item.get('variance')?.value > 0
+                                                    }"
+                                                >
+                                                    <path
+                                                        d="M12 4L12 20M12 20L18 14M12 20L6 14"
+                                                        stroke="currentColor"
+                                                        stroke-width="1.5"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                    />
+                                                </svg>
+                                            </span>
+
+                                            <div class="text-sm font-medium">
+                                                {{ item.get('variance')?.value | number : '1.2-2' }}
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="flex items-center justify-end"
+                                            *ngIf="item.get('variance')?.value == 0 || item.get('noofPurchases')?.value == 0"
+                                        >
+                                            --
+                                        </div>
+                                    </td>
+
+                                    <!-- Stock -->
+                                    <td class="text-center align-middle" style="background-color: #eee !important">
+                                        <div class="flex items-center justify-center text-xs">
+                                            <span class="font-semibold text-orange-600" ngxTippy="Current Stock">
+                                                {{ item.get('currentStock')?.value || 0 }}
+                                            </span>
+
+                                            <span class="mx-1 font-medium text-gray-500">/</span>
+
+                                            <span class="font-semibold text-purple-600" ngxTippy="New Stock">
+                                                {{ item.get('newStock')?.value || 0 }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td style="display: inline-flex">
+                                        <button
+                                            type="button"
+                                            *ngIf="
+                                                costsheetItems.length > 1 &&
+                                                (costSheetForm.controls['costsheetStatus'].value == '0' ||
+                                                    costSheetForm.controls['costsheetStatus'].value == '3')
+                                            "
+                                            class="btn btn-dark h-7 w-7 rounded-full p-0"
+                                            (click)="removePurchaseRow(item, i)"
+                                            ngxTippy="Delete"
+                                        >
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                <path
+                                                    d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.5"
+                                                    stroke-linecap="round"
+                                                />
+                                                <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                                <path
+                                                    opacity="0.5"
+                                                    d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.5"
+                                                />
+                                            </svg>
+                                        </button>
+                                        &nbsp;
+                                        <button
+                                            type="button"
+                                            ngxTippy="View History"
+                                            class="btn btn-primary mx-auto h-7 w-7 rounded-full p-0"
+                                            (click)="togglePreviousHistoryModal(item, i)"
+                                        >
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path
+                                                    opacity="0.5"
+                                                    d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                                    fill="currentColor"
+                                                />
+                                                <path
+                                                    fill-rule="evenodd"
+                                                    clip-rule="evenodd"
+                                                    d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                                    fill="#4361ee"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </ng-container>
+            <hr class="my-4 dark:border-[#191e3a]" />
+            <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6">
+                <div class="md:col-span-2 xl:col-span-2"></div>
+                <div class="md:col-span-2 xl:col-span-2">
+                    <div class="pb-2">
+                        <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+                            <div class="flex flex-col">
+                                <b class="mb-2">Expense Details</b>
+                            </div>
+                            <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto">
+                                <button type="button" class="btn btn-primary btn-sm" (click)="toggleExpenseModal()">ADD EXPENSE</button>
+                            </div>
+                        </div>
+                        <div class="flex items-start justify-between">
+                            <table class="whitespace-nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>SI NO</th>
+                                        <th>Expense Type</th>
+                                        <th>Amount</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="dark:text-white-dark">
+                                    <tr *ngIf="!expenseList?.length">
+                                        <td colspan="4" class="text-center">No Data Found</td>
+                                    </tr>
+                                    <tr *ngFor="let expense of expenseList">
+                                        <td>{{ expense.index }}</td>
+                                        <td>{{ expense.expenseTypeName }}</td>
+                                        <td>{{ expense.csexpenseCost | number : '1.2-2' }}</td>
+                                        <td class="text-center">
+                                            <button type="button" ngxTippy="Delete" (click)="deleteExpense(expense)">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M20.5001 6H3.5" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                                                    <path
+                                                        d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                        stroke="#1C274C"
+                                                        stroke-width="1.5"
+                                                        stroke-linecap="round"
+                                                    />
+                                                    <path opacity="0.5" d="M9.5 11L10 16" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                                                    <path opacity="0.5" d="M14.5 11L14 16" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                                                    <path
+                                                        opacity="0.5"
+                                                        d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                        stroke="#1C274C"
+                                                        stroke-width="1.5"
+                                                    />
+                                                </svg>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="space-y-1 rounded-md bg-[#f0f8ff] p-2 pb-4 shadow dark:bg-white-dark/20 md:col-span-2 xl:col-span-2"
+                    style="width: 65%; justify-self: flex-end; text-align: end"
+                >
+                    <div class="flex items-center">
+                        <div class="flex-1">Total Amount:</div>
+                        <div class="w-[37%]">{{ costSheetForm.get('costsheetTotalView')?.value }}</div>
+                    </div>
+                    <!-- <div class="flex items-center">
+                        <div class="flex-1">Discount:</div>
+                        <div class="w-[37%]">{{ costSheetForm.get('costsheetDiscountView')?.value}}</div>
+                    </div> -->
+                    <div class="flex items-center">
+                        <div class="flex-1">VAT:</div>
+                        <div class="w-[37%]">{{ costSheetForm.get('costsheetVATView')?.value }}</div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="flex-1">Total Expense:</div>
+                        <div class="w-[37%]">{{ costSheetForm.get('expenseTotalView')?.value }}</div>
+                    </div>
+                    <div class="flex items-center" *ngIf="costSheetForm.controls['isAdvancerequired'].value">
+                        <div class="flex-1"><b>Advance:</b></div>
+                        <div class="w-[37%]">
+                            {{ costSheetForm.get('costsheetAdvanceAmountView')?.value }}
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="flex-1">NET Amount:</div>
+                        <div class="w-[37%]">
+                            {{ costSheetForm.get('costsheetNetAmountView')?.value }}
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="flex-1">Roundoff:</div>
+                        <div class="w-[37%]">
+                            {{ costSheetForm.get('purchaseorderRoundoff')?.value || '0.00' | number : '1.2-2' }}
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="flex-1"><b>Final Net Amount:</b></div>
+                        <div class="w-[37%]">
+                            <b>{{ costSheetForm.get('finalNetAmountView')?.value }}</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-4 lg:justify-end" *ngIf="costsheetItems.controls.length > 0">
+                <!-- <button type="submit" class="btn btn-outline-success btn-sm gap-2" (click)="testFunction(0)">SAVE AS
+                    DRAFT</button> -->
+                <button type="button" class="btn btn-outline-dark btn-sm gap-2" (click)="onDiscard()">DISCARD</button>
+                <!-- <button type="submit"
+                    *ngIf="this.costSheetForm.value.totalPurchaseCost == this.costSheetForm.value.totalCostsheetAmount && !isAdminApproval"
+                    class="btn btn-outline-info btn-sm gap-2" (click)="testFunction(3)">
+                    ADD TO STOCK
+                </button> -->
+                <button
+                    type="submit"
+                    *ngIf="this.costSheetForm.value.totalPurchaseCost !== this.costSheetForm.value.totalCostsheetAmount || isAdminApproval"
+                    class="btn btn-outline-danger btn-sm gap-2"
+                    (click)="testFunction(1)"
+                >
+                    SEND TO ADMIN APPROVAL
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Previous History - Modal -->
+<modal #PreviousHistoryModal class="modal-top animate animate-slide-in-down extra-large-modal call-view" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Item History</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="mb-1">
+            <div class="flex flex-wrap gap-2">
+                <a
+                    href="javascript:;"
+                    class="flex items-center rounded p-3.5 px-4 py-2 !outline-none transition duration-300 hover:bg-info hover:text-white"
+                    [ngClass]="{ '!bg-info text-white': tab.toLowerCase() === 'purchase' }"
+                    (click)="changeTab('purchase')"
+                >
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            fill-rule="evenodd"
+                            clip-rule="evenodd"
+                            d="M1.28869 2.76279C1.41968 2.36983 1.84442 2.15746 2.23737 2.28845L2.50229 2.37675C2.51549 2.38115 2.52864 2.38554 2.54176 2.38991C3.16813 2.59867 3.69746 2.7751 4.11369 2.96873C4.55613 3.17456 4.94002 3.42965 5.23112 3.83352C5.52221 4.2374 5.64282 4.68226 5.69817 5.16708C5.75025 5.62318 5.75023 6.18114 5.7502 6.84139L5.7502 9.49996C5.7502 10.9354 5.7518 11.9365 5.85335 12.6918C5.952 13.4256 6.13245 13.8142 6.40921 14.091C6.68598 14.3677 7.07455 14.5482 7.80832 14.6468C8.56367 14.7484 9.56479 14.75 11.0002 14.75H18.0002C18.4144 14.75 18.7502 15.0857 18.7502 15.5C18.7502 15.9142 18.4144 16.25 18.0002 16.25H10.9453C9.57774 16.25 8.47542 16.25 7.60845 16.1334C6.70834 16.0124 5.95047 15.7535 5.34855 15.1516C4.74664 14.5497 4.48774 13.7918 4.36673 12.8917C4.25017 12.0247 4.25018 10.9224 4.2502 9.55484L4.2502 6.883C4.2502 6.17 4.24907 5.69823 4.20785 5.33722C4.16883 4.99538 4.10068 4.83049 4.01426 4.71059C3.92784 4.59069 3.79296 4.47389 3.481 4.32877C3.15155 4.17551 2.70435 4.02524 2.02794 3.79978L1.76303 3.71147C1.37008 3.58049 1.15771 3.15575 1.28869 2.76279Z"
+                            fill="currentColor"
+                        />
+                        <path
+                            opacity="0.5"
+                            d="M5.74512 6C5.75008 6.25912 5.75008 6.53957 5.75007 6.8414L5.75006 9.5C5.75006 10.9354 5.75166 11.9365 5.85321 12.6919C5.86803 12.8021 5.8847 12.9046 5.90326 13H16.0221C16.9815 13 17.4612 13 17.8369 12.7523C18.2126 12.5045 18.4016 12.0636 18.7795 11.1818L19.2081 10.1818C20.0176 8.29294 20.4223 7.34853 19.9777 6.67426C19.5331 6 18.5056 6 16.4507 6H5.74512Z"
+                            fill="currentColor"
+                        />
+                        <path
+                            d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"
+                            fill="currentColor"
+                        />
+                        <path
+                            d="M18 19.5001C18 18.6716 17.3284 18.0001 16.5 18.0001C15.6716 18.0001 15 18.6716 15 19.5001C15 20.3285 15.6716 21.0001 16.5 21.0001C17.3284 21.0001 18 20.3285 18 19.5001Z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    Purchase History
+                </a>
+                <a
+                    href="javascript:;"
+                    class="flex items-center rounded p-3.5 py-2 !outline-none transition duration-300 hover:bg-info hover:text-white"
+                    [ngClass]="{ '!bg-info text-white': tab.toLowerCase() === 'sales' }"
+                    (click)="changeTab('sales')"
+                >
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            opacity="0.5"
+                            d="M2.08368 2.7512C2.22106 2.36044 2.64921 2.15503 3.03998 2.29242L3.34138 2.39838C3.95791 2.61511 4.48154 2.79919 4.89363 3.00139C5.33426 3.21759 5.71211 3.48393 5.99629 3.89979C6.27827 4.31243 6.39468 4.76515 6.44841 5.26153C6.47247 5.48373 6.48515 5.72967 6.49184 6H17.1301C18.815 6 20.3318 6 20.7757 6.57708C21.2197 7.15417 21.0461 8.02369 20.699 9.76275L20.1992 12.1875C19.8841 13.7164 19.7266 14.4808 19.1748 14.9304C18.6231 15.38 17.8426 15.38 16.2816 15.38H10.9787C8.18979 15.38 6.79534 15.38 5.92894 14.4662C5.06254 13.5523 4.9993 12.5816 4.9993 9.64L4.9993 7.03832C4.9993 6.29837 4.99828 5.80316 4.95712 5.42295C4.91779 5.0596 4.84809 4.87818 4.75783 4.74609C4.66977 4.61723 4.5361 4.4968 4.23288 4.34802C3.91003 4.18961 3.47128 4.03406 2.80367 3.79934L2.54246 3.7075C2.1517 3.57012 1.94629 3.14197 2.08368 2.7512Z"
+                            fill="currentColor"
+                        />
+                        <path
+                            d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"
+                            fill="currentColor"
+                        />
+                        <path
+                            d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z"
+                            fill="currentColor"
+                        />
+                        <path
+                            d="M15.5421 9.51724C15.8278 9.2173 15.8162 8.74256 15.5163 8.4569C15.2163 8.17123 14.7416 8.18281 14.4559 8.48276L12.1419 10.9125L11.5421 10.2828C11.2565 9.98281 10.7817 9.97123 10.4818 10.2569C10.1818 10.5426 10.1703 11.0173 10.4559 11.3172L11.5988 12.5172C11.7403 12.6659 11.9366 12.75 12.1419 12.75C12.3471 12.75 12.5434 12.6659 12.685 12.5172L15.5421 9.51724Z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    Sales History
+                </a>
+            </div>
+            <div class="flex-1 pt-2 text-sm">
+                <div *ngIf="tab.toLowerCase() === 'purchase'">
+                    <h5 class="mb-2 text-lg font-semibold" style="align-items: center; display: flex">
+                        {{ partnumber | uppercase }} - {{ brandname }}
+                        <span *ngIf="purchaseHistoryList.length > 0" class="badge badge-outline-primary ml-2"
+                            >Unit : {{ purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemasterUnitId.unitName }}</span
+                        >
+                        <ng-container *ngIf="purchaseHistoryList.length > 0">
+                            <ng-container *ngFor="let attr of purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemAttribute">
+                                <span class="badge badge-outline-secondary ml-2"
+                                    >{{ attr.itemattributeParentId.attributeName }}: {{ attr.itemattributeValueId.attributevalueCode }}</span
+                                >
+                            </ng-container>
+                            &nbsp;<ng-container>
+                                Unit Cost :
+                                {{
+                                    (purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemasterAverageprice
+                                        ? purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemasterAverageprice
+                                        : 0
+                                    ) | number : '1.2-2'
+                                }}
+                            </ng-container>
+                        </ng-container>
+                    </h5>
+                    <ng-container *ngIf="isLoading">
+                        <div class="flex flex-wrap items-center justify-center" style="height: 100%">
+                            <span
+                                class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"
+                            ></span>
+                        </div>
+                    </ng-container>
+                    <ng-container *ngIf="!isLoading">
+                        <div class="datatable">
+                            <ng-datatable
+                                [rows]="purchaseHistoryList"
+                                [columns]="purchaseHistorycols"
+                                [sortable]="true"
+                                [search]="search"
+                                skin="bh-table-compact bh-table-striped compact-table"
+                                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                            >
+                                <ng-template slot="costsheetItems" let-row="data">
+                                    <label style="text-align: center">{{ row.Qty | number : '1.2-2' }}</label>
+                                </ng-template>
+                                <ng-template slot="costsheetItemLandedCost" let-row="data">
+                                    <label style="text-align: right" *ngIf="row.type == 0">
+                                        {{ row.costsheetItems[0].costsheetItemLandedCost | number : '1.2-2' }}</label
+                                    >
+                                    <label style="text-align: right" *ngIf="row.type == 1"> -</label>
+                                </ng-template>
+                                <ng-template slot="itemMasterFob" let-row="data">
+                                    <label style="text-align: right" *ngIf="row.type == 0">
+                                        {{
+                                            row.costsheetItems[0].costsheetItemUnitcost * row.costsheetItems[0].costsheetItemQuantity | number : '1.2-2'
+                                        }}</label
+                                    >
+                                    <label style="text-align: right" *ngIf="row.type == 1"> -</label>
+                                </ng-template>
+                            </ng-datatable>
+                        </div>
+                        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-6 xl:grid-cols-6">
+                            <div class="md:col-span-2 xl:col-span-2"></div>
+                            <div class="md:col-span-2 xl:col-span-2"></div>
+                            <div class="w-100 mt-1 md:col-span-2 xl:col-span-2">
+                                <table class="table-striped" style="border-spacing: 0; border-collapse: collapse">
+                                    <thead style="background: lightgrey">
+                                        <tr>
+                                            <th style="padding: 4px; font-size: 14px"></th>
+                                            <th style="padding: 4px; font-size: 14px">Present Value</th>
+                                            <th style="padding: 4px; font-size: 14px">New Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 4px; font-size: 14px">Total Stock</td>
+                                            <td style="padding: 2px">
+                                                <input
+                                                    type="text"
+                                                    placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    [(ngModel)]="presentStock"
+                                                    style="background: lightgrey; height: 24px; padding: 2px; font-size: 13px; text-align: center"
+                                                />
+                                            </td>
+                                            <td style="padding: 2px">
+                                                <input
+                                                    type="text"
+                                                    placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    [(ngModel)]="newStock"
+                                                    style="background: #efffc6; height: 24px; padding: 2px; font-size: 13px; text-align: center"
+                                                />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px; font-size: 14px">Average Cost</td>
+                                            <td style="padding: 2px">
+                                                <input
+                                                    type="text"
+                                                    placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    [(ngModel)]="presentAvgcost"
+                                                    style="background: lightgrey; height: 24px; padding: 2px; font-size: 13px; text-align: center"
+                                                />
+                                            </td>
+                                            <td style="padding: 2px">
+                                                <input
+                                                    type="text"
+                                                    [(ngModel)]="newAvgcost"
+                                                    placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    style="background: #efffc6; height: 24px; padding: 2px; font-size: 13px; text-align: center"
+                                                />
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px; font-size: 14px">RSP</td>
+                                            <td style="padding: 2px">
+                                                <input
+                                                    type="text"
+                                                    [(ngModel)]="presentRSP"
+                                                    placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    style="background: lightgrey; height: 24px; padding: 2px; font-size: 13px; text-align: center"
+                                                />
+                                            </td>
+                                            <td style="padding: 2px">
+                                                <input
+                                                    type="text"
+                                                    [(ngModel)]="newRSP"
+                                                    placeholder="0.00"
+                                                    class="form-input w-24"
+                                                    style="background: #efffc6; height: 24px; padding: 2px; font-size: 13px; text-align: center"
+                                                />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+                <div *ngIf="tab.toLowerCase() === 'sales'">
+                    <ng-container *ngIf="isLoading">
+                        <div class="flex flex-wrap items-center justify-center" style="height: 100%">
+                            <span
+                                class="m-auto mb-10 mt-10 inline-block h-10 w-10 animate-[spin_2s_linear_infinite] rounded-full border-8 border-[#f1f2f3] border-l-primary border-r-primary align-middle"
+                            ></span>
+                        </div>
+                    </ng-container>
+                    <ng-container *ngIf="!isLoading">
+                        <h5 class="mb-2 text-lg font-semibold">
+                            {{ partnumber | uppercase }} - {{ brandname }}
+                            <span *ngIf="purchaseHistoryList.length > 0" class="badge badge-outline-primary ml-2"
+                                >Unit : {{ purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemasterUnitId.unitName }}</span
+                            >
+                            <ng-container *ngIf="purchaseHistoryList.length > 0">
+                                <ng-container *ngFor="let attr of purchaseHistoryList[0].costsheetItems[0].costsheetItemsId.itemAttribute">
+                                    <span *ngIf="purchaseHistoryList.length > 0" class="badge badge-outline-secondary ml-2"
+                                        >{{ attr.itemattributeParentId.attributeName }}: {{ attr.itemattributeValueId.attributevalueCode }}</span
+                                    >
+                                </ng-container>
+                            </ng-container>
+                        </h5>
+                        <div class="datatable">
+                            <ng-datatable
+                                [rows]="salesHistoryList"
+                                [columns]="salesHistorycols"
+                                [sortable]="true"
+                                [search]="search"
+                                skin="bh-table-compact bh-table-striped compact-table"
+                                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                            >
+                                <ng-template slot="salesItemQuantity" let-row="data">
+                                    <label style="text-align: right"> {{ row.salesItems[0].salesitemQuantity | number : '1.2-2' }}</label>
+                                </ng-template>
+                                <ng-template slot="salesItemUnitprice" let-row="data">
+                                    <label style="text-align: right"> {{ row.salesItems[0].salesitemUnitcost | number : '1.2-2' }}</label>
+                                </ng-template>
+                                <ng-template slot="salesItemNetprice" let-row="data">
+                                    <label style="text-align: right">
+                                        {{ row.salesItems[0].salesitemUnitcost * row.salesItems[0].salesitemQuantity | number : '1.2-2' }}</label
+                                    >
+                                </ng-template>
+                            </ng-datatable>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+        <div class="mt-8 flex items-center justify-end">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="PreviousHistoryModal.close()">CLOSE</button>
+        </div>
+    </ng-template>
+</modal>
+
+<!-- Add Expense Modal -->
+<modal #ExpenseModal class="no-footer" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Add Expense</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="expenseParams" (ngSubmit)="addExpense()" ngNativeValidate>
+            <div class="mb-5" [ngClass]="isExpenseSubmitForm ? (expenseParams.controls['expenseId'].errors ? 'has-error' : 'has-success') : ''">
+                <label>Expense Type<span style="color: red">*</span></label>
+                <ng-select class="custom-multiselect w-full" formControlName="expenseId">
+                    <ng-option value="" disabled>Select Expense</ng-option>
+                    <ng-option *ngFor="let expense of expenseTypeList" [value]="expense.expenseTypeId">
+                        {{ expense.expenseTypeName }}
+                    </ng-option>
+                </ng-select>
+                <ng-container *ngIf="isExpenseSubmitForm && expenseParams.controls['expenseId'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Choose expense type</p>
+                </ng-container>
+            </div>
+            <div class="mb-5" [ngClass]="isExpenseSubmitForm ? (expenseParams.controls['csexpenseCost'].errors ? 'has-error' : 'has-success') : ''">
+                <label>Expense Amount<span style="color: red">*</span></label>
+                <input
+                    type="number"
+                    placeholder="Enter Expense Amount"
+                    class="form-input"
+                    (wheel)="onMouseWheel($event)"
+                    onKeyPress="if(this.value.length==6) return false;"
+                    formControlName="csexpenseCost"
+                    min="0"
+                    (keydown)="preventInvalidInput($event)"
+                    step=".01"
+                />
+                <ng-container *ngIf="isExpenseSubmitForm && expenseParams.controls['csexpenseCost'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Enter expense amount</p>
+                </ng-container>
+            </div>
+            <div class="mb-5" [ngClass]="isExpenseSubmitForm ? (expenseParams.controls['expenseDescription'].errors ? 'has-error' : 'has-success') : ''">
+                <label for="expenseDescription">Description</label>
+                <textarea
+                    rows="3"
+                    class="form-textarea py-1.5"
+                    formControlName="expenseDescription"
+                    maxlength="80"
+                    style="text-transform: capitalize"
+                ></textarea>
+            </div>
+            <div class="mt-8 flex items-center justify-end">
+                <button type="button" class="btn btn-outline-danger" (click)="reset_form(); ExpenseModal.close()">DISCARD</button>
+                <button type="submit" class="btn btn-primary ltr:ml-4 rtl:mr-4" [disabled]="is_btn_active">
+                    <ng-container *ngIf="is_btn_active">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="24"
+                            height="24"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2"
+                        >
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </ng-container>
+                    CREATE
+                </button>
+            </div>
+        </form>
+    </ng-template>
+</modal>

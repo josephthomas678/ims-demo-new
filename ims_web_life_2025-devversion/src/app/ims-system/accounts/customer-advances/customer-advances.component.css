@@ -1,0 +1,13 @@
+.custom-multiselect-small ::ng-deep .ng-select-container {
+    min-height: 38px !important;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.custom-multiselect-small ::ng-deep .ng-option {
+    padding: 8px 12px !important;
+}
+
+.custom-multiselect-small ::ng-deep .ng-placeholder {
+    color: #6c757d !important;
+}

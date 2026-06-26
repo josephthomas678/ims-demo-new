@@ -1,0 +1,45 @@
+<div class="panel p-2">
+    <div class="flex items-center justify-center">
+        <div class="ml-2">
+            <ng-select
+                class="custom-multiselect-small"
+                placeholder="Select Company"
+                [clearable]="false"
+                style="width: 200px"
+                [items]="companyList"
+                (change)="onCompanyChange($event)"
+                bindLabel="companyName"
+                bindValue="companyId"
+                [(ngModel)]="selectedCompany"
+                ngxTippy="Company"
+            >
+            </ng-select>
+        </div>
+        <div class="ml-2">
+            <ng-select
+                class="custom-multiselect-small"
+                style="width: 200px"
+                placeholder="Select Branch"
+                [clearable]="false"
+                [items]="branchList"
+                bindLabel="branchName"
+                bindValue="branchId"
+                [(ngModel)]="selectedBranch"
+                ngxTippy="Branch"
+                (change)="onBranchChange($event)"
+            >
+            </ng-select>
+        </div>
+    </div>
+</div>
+<div *ngIf="isLoading">
+    <div class="skeleton-loader" *ngFor="let item of [1, 2, 3, 4, 5, 6]"></div>
+</div>
+<div class="mt-2">
+    <app-stock-card
+        *ngIf="companyStock != null"
+        [companyStock]="companyStock"
+        [selectedBranchDetails]="selectedBranchDetails"
+        [loadFlags]="loadFlags"
+    ></app-stock-card>
+</div>

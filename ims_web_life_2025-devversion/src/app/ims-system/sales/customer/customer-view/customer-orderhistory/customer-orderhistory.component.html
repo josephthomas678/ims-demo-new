@@ -1,0 +1,45 @@
+<div class="datatable mt-1">
+    <ng-datatable [rows]="customerOrderHistory" [totalRows]="salesOrderTotal" [columns]="cols" [columnFilter]="false"
+        [isServerMode]="true" [page]="salesOrderPage" [loading]="isLoading" 
+        [pageSize]="salesOrderSize" paginationInfo="{0} to {1} of {2}" (changeServer)="onPageChange($event)"
+        skin="bh-table-compact bh-table-striped compact-table"
+        firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+        lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+        previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+        nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+        <ng-template slot="orderStatus" let-row="data">
+            <div class="mt-1">
+                <div class="flex flex-wrap gap-3" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                    <span class="badge badge-outline-primary" *ngIf="row.orderStatus == '0'">Draft</span>
+                    <span class="badge badge-outline-secondary" *ngIf="row.orderStatus == '1'">Pending
+                        Approval</span>
+                    <span class="badge badge-outline-success" *ngIf="row.orderStatus == '2'">Approved</span>
+                    <span class="badge badge-outline-danger" *ngIf="row.orderStatus == '3'">Rejected</span>
+                    <span class="badge badge-outline-info" *ngIf="row.orderStatus == '4'">Invoiced</span>
+                    <span class="badge badge-outline-info" *ngIf="row.orderStatus == '8'"> Settled</span>
+                    <span class="badge badge-outline-info" *ngIf="row.orderStatus == '9'">Partially
+                        Settled</span>
+                    <span class="badge badge-outline-success" *ngIf="row.orderStatus == '5'">Completed</span>
+                    <span class="badge badge-outline-warning" *ngIf="row.orderStatus == '6'">Re-Reviewing</span>
+                    <span class="badge badge-outline-warning" *ngIf="row.orderStatus == '10'">Payment
+                        Pending</span>
+                </div>
+            </div>
+        </ng-template>
+        <ng-template slot="action" let-value="data">
+            <div class="text-center">
+                <button type="button" class="ml-2" ngxTippy="View" (click)="viewSalesOrderInvoice(value)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path opacity="0.5"
+                            d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                            fill="currentColor" />
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                            fill="currentColor" />
+                    </svg>
+                </button>
+            </div>
+        </ng-template>
+    </ng-datatable>
+</div>

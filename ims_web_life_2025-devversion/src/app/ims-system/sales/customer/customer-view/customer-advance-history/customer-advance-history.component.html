@@ -1,0 +1,49 @@
+<div *ngIf="advanceHistory.length > 0; else noData">
+  <table class="table table-bordered table-sm">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Module</th>
+        <th>Reference INV#</th>
+        <th>Used Amount (AED)</th>
+        <th>Balance After (AED)</th>
+        <th>Used On</th>
+        <th>Used By</th>
+        <th>Type</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let log of advanceHistory; let i = index;">
+        <td>{{ i + 1 }}</td>
+
+        <td>
+          {{ getModuleName(log?.advanceUsedModule) }}
+        </td>
+
+        <td>{{ log?.invoiceNumber }}</td>
+
+        <td>{{ log?.advanceUsedAmount | number:'1.2-2' }}</td>
+
+        <td>{{ log?.advanceBalanceAfterUse | number:'1.2-2' }}</td>
+
+        <td>{{ log?.advanceUsedOn | date:'dd-MM-yyyy HH:mm' }}</td>
+
+        <td>{{ log?.advanceUsedByObj?.userName || '-' }}</td>
+
+        <td>
+          <span [ngClass]="{
+            'text-success fw-bold': log?.advanceType == 1,
+            'text-danger fw-bold': log?.advanceType == 0
+          }">
+            {{ log?.advanceType == 1 ? 'Credit' : 'Debit' }}
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #noData>
+  <p class="text-muted">(No advance history found)</p>
+</ng-template>

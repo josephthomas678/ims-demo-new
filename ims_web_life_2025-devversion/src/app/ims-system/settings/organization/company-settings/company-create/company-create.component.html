@@ -1,0 +1,526 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/organization-settings']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Settings</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/organization-settings']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Organization</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/settings/organization/company-settings/company-create']"
+                class="text-primary">Company - Create</a>
+        </li>
+    </ol>
+</div>
+<div class="panel p-2">
+    <div class="mb-1 flex items-center justify-between">
+        <h5 class="text-lg font-semibold dark:text-white-light">Create Company</h5>
+    </div>
+    <hr class="my-1 dark:border-[#191e3a]" />
+    <form [formGroup]="createCompanyParams" class="text-sm" (ngSubmit)="createCompany()" ngNativeValidate>
+        <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+            <div class="mb-1 md:col-span-2 xl:col-span-2">
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Company Name<span style="color: red;">*</span>
+                        </div>
+                        <input type="text" placeholder="Enter Company Name" formControlName="companyName" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createCompanyParams.controls['companyName'].errors,
+                                'border-green-500': isSubmitForm && !createCompanyParams.controls['companyName'].errors
+                            }" class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                            style="text-transform: capitalize" maxlength="60" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyName'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end">Please enter the company name</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Currency<span style="color: red;">*</span>
+                        </div>
+                        <ng-select formControlName="companyCurrencyId" [searchable]="true" [clearable]="true"
+                            placeholder="Select Currency" class="custom-multiselect" fullWidth appendTo="body"
+                            style="width: 100%" (change)="onCurrencyChange($event)">
+                            <ng-option value="">Select Currency</ng-option>
+                            <ng-option *ngFor="let item of currencyList" value="{{ item.currencyId }}">{{
+                                item.currencyName }}({{ item.currencyCode }})</ng-option>
+                        </ng-select>
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyCurrencyId'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end">Please choose currency</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 39%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Industry<span style="color: red;">*</span>
+                        </div>
+                        <ng-select class="custom-multiselect" style="width: 100%" formControlName="companyType"
+                            [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createCompanyParams.controls['companyType'].errors,
+                                'border-green-500': isSubmitForm && !createCompanyParams.controls['companyType'].errors
+                            }">
+                            <ng-option value="">Select Industry</ng-option>
+                            <ng-option value="1">Automobile</ng-option>
+                            <ng-option value="2">Textile</ng-option>
+                        </ng-select>
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyType'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end">Please choose industry</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="relative flex">
+                        <div style="width: 29%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Contact No<span style="color: red;">*</span>
+                        </div>
+                        <div style="width: 100px">
+                            <ng-select placeholder="Select Country Code" id="companyCountryCode" [items]="countryCodes"
+                                bindLabel="label" bindValue="value" formControlName="companyCountryCode"
+                                [searchable]="true" [clearable]="false">
+                            </ng-select>
+                        </div>
+                        <input type="number" placeholder="Enter Contact Number" (wheel)="onMouseWheel($event)"
+                            formControlName="companyContactNumber" (keydown)="limitInput($event)" [ngClass]="{'border-red-500 placeholder-red-500':
+                                isSubmitForm &&
+                                createCompanyParams.controls['companyContactNumber'].errors,
+                                'border-green-500':
+                                isSubmitForm &&
+                                !createCompanyParams.controls['companyContactNumber'].errors
+                            }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" min="0" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyContactNumber'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="createCompanyParams.controls['companyContactNumber'].errors['required']">
+                            Please enter mobile number
+                        </p>
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="createCompanyParams.controls['companyContactNumber'].errors['pattern']">
+                            Please enter valid mobile number
+                        </p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="relative flex">
+                        <div style="width: 29%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Whatsapp No
+                        </div>
+                        <select id="companyWbCountryCode" style="width: 15%" formControlName="companyWbCountryCode"
+                            class="form-select rounded-none text-white-dark focus:!border-l focus:!border-r ltr:border-r-0 rtl:border-l-0"
+                            required>
+                            <option value="971">+971</option>
+                            <option value="91">+91</option>
+                        </select>
+                        <input type="tel" placeholder="Enter Whatsapp Number"
+                            *ngIf="createCompanyParams.value.companyWbCountryCode == '971'"
+                            formControlName="companyWpNumber" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createCompanyParams.controls['companyWpNumber'].errors,
+                                'border-green-500': isSubmitForm && !createCompanyParams.controls['companyWpNumber'].errors
+                            }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" maxlength="9" />
+                        <input type="tel" placeholder="Enter Whatsapp Number"
+                            *ngIf="createCompanyParams.value.companyWbCountryCode == '91'"
+                            formControlName="companyWpNumber" [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createCompanyParams.controls['companyWpNumber'].errors,
+                                'border-green-500': isSubmitForm && !createCompanyParams.controls['companyWpNumber'].errors
+                            }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" maxlength="10" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyWpNumber'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="createCompanyParams.controls['companyWpNumber'].errors['pattern']">
+                            Please enter valid whatsapp number
+                        </p>
+                    </ng-container>
+                </div>
+
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Company Email
+                        </div>
+                        <input type="email" placeholder="Enter Company Email" formControlName="companyContactEmail"
+                            [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createCompanyParams.controls['companyContactEmail'].errors,
+                                'border-green-500': isSubmitForm && !createCompanyParams.controls['companyContactEmail'].errors
+                            }" class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                            maxlength="" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyContactEmail'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="createCompanyParams.controls['companyContactEmail'].errors['required']">
+                            Please enter company email id
+                        </p>
+                        <p class="mt-1 text-danger" style="text-align: end"
+                            *ngIf="createCompanyParams.controls['companyContactEmail'].errors['pattern']">
+                            Please enter valid company email id
+                        </p>
+                    </ng-container>
+                </div>
+
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Established On
+                        </div>
+                        <input type="date" class="form-input" formControlName="companyEstablishedOn" [max]="maxDate"
+                            [ngClass]="{
+                                'border-red-500 placeholder-red-500': isSubmitForm && createCompanyParams.controls['companyEstablishedOn'].errors,
+                                'border-green-500': isSubmitForm && !createCompanyParams.controls['companyEstablishedOn'].errors
+                            }" />
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            License No
+                        </div>
+                        <input type="tel" placeholder="Enter License Number" formControlName="companyLicenseNumber"
+                            class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none uppercase"
+                            maxlength="20" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyLicenseNumber'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end">Please enter valid License Number</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            TRN No
+                        </div>
+                        <input type="tel" placeholder="Enter TRN Number" formControlName="companyTaxNumber"
+                            class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none uppercase"
+                            maxlength="15" />
+                    </div>
+                    <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyTaxNumber'].errors">
+                        <p class="mt-1 text-danger" style="text-align: end">Please enter valid TRN number</p>
+                    </ng-container>
+                </div>
+                <div class="mb-1">
+                    <div class="flex">
+                        <div style="width: 40%"
+                            class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                            Website URL:
+                        </div>
+                        <input type="text" placeholder="Enter Website URL" formControlName="companyWebUrl"
+                            class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none" maxlength="50" />
+                    </div>
+                </div>
+            </div>
+            <div class="mb-1 md:col-span-2 xl:col-span-1">
+                <div class="mb-3 ml-5 flex flex-wrap items-center justify-center space-y-1 rounded-md bg-[#f4f4f4] p-2 pb-2 shadow dark:bg-white-dark/20"
+                    style="height: 100%">
+                    <div class="flex flex-col items-center">
+                        <div class="flex flex-col items-center justify-center">
+                            <b class="mb-5">Company Logo</b>
+                            <img [src]="companyLogoUrl" alt="" class="mb-5 h-24 w-24 rounded-full object-cover" />
+                            <button type="button" class="btn btn-outline-primary" (click)="file.click()">
+                                {{ hasLogo ? 'CHANGE LOGO' : 'UPLOAD LOGO' }}
+                            </button>
+                            <input id="file-input" type="file" #file style="display: none"
+                                (change)="onFileChanged($event)" />
+                            <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyLogo'].errors">
+                                <p class="mt-1 text-danger" style="text-align: end"
+                                    *ngIf="createCompanyParams.controls['companyLogo'].errors['invalidFileType']">
+                                    Invalid file type. Only JPEG and PNG are allowed.
+                                </p>
+                                <p class="mt-1 text-danger" style="text-align: end"
+                                    *ngIf="isSubmitForm && createCompanyParams.controls['companyLogo'].errors['invalidFileSize']">
+                                    File size exceeds the 5 MB limit.
+                                </p>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="mb-3 space-y-1 rounded-md bg-[#f4f4f4] p-2 pb-2 shadow dark:bg-white-dark/20">
+                    <div class="text-base font-medium">Theme Color</div>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="label col-form-label">Primary Color</label>
+                            <input type="color" name="pkg_color1" id="head" value="#e66465" class="form-control">
+                        </div>
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="label col-form-label">Secondary Color</label>
+                            <input type="color" name="pkg_color2" id="head" value="#103CEA" class="form-control">
+                        </div>
+                    </div>
+                </div> -->
+            </div>
+        </div>
+        <div class="mt-3 flex flex-wrap border-b border-white-light dark:border-[#191e3a]">
+            <a href="javascript:;"
+                class="-mb-[1px] flex items-center border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:text-primary"
+                [ngClass]="{
+                    '!border-white-light !border-b-white text-primary dark:!border-[#191e3a] dark:!border-b-black': selectedTab.toLowerCase() === 'address'
+                }" (click)="selectedTab = 'address'">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22Z"
+                        stroke="#1C274C" stroke-width="1.5" />
+                    <path opacity="0.5"
+                        d="M5.5 8.75732C5.5 6.95835 7.067 5.5 9 5.5C10.933 5.5 12.5 6.95835 12.5 8.75732C12.5 10.5422 11.3829 12.625 9.64003 13.3698C9.23374 13.5434 8.76626 13.5434 8.35997 13.3698C6.61708 12.625 5.5 10.5422 5.5 8.75732Z"
+                        stroke="#1C274C" stroke-width="1.5" />
+                    <path opacity="0.5"
+                        d="M14.0004 13.9993L20.5004 20.4993M14.0004 13.9993L6.39453 21.6053M14.0004 13.9993L21.6072 6.39258"
+                        stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
+                    <path opacity="0.5"
+                        d="M10 9C10 9.55228 9.55228 10 9 10C8.44772 10 8 9.55228 8 9C8 8.44772 8.44772 8 9 8C9.55228 8 10 8.44772 10 9Z"
+                        fill="#1C274C" />
+                </svg>
+                Address Settings
+            </a>
+            <a href="javascript:;"
+                class="-mb-[1px] flex items-center border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:text-primary"
+                [ngClass]="{
+                    '!border-white-light !border-b-white text-primary dark:!border-[#191e3a] dark:!border-b-black': selectedTab.toLowerCase() === 'smtpsettings'
+                }" (click)="selectedTab = 'smtpsettings'">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5"
+                        d="M3.46447 20.5355C4.92893 22 7.28595 22 12 22C16.714 22 19.0711 22 20.5355 20.5355C22 19.0711 22 16.714 22 12C22 7.28595 22 4.92893 20.5355 3.46447C19.0711 2 16.714 2 12 2C7.28595 2 4.92893 2 3.46447 3.46447C2 4.92893 2 7.28595 2 12C2 16.714 2 19.0711 3.46447 20.5355Z"
+                        fill="#1C274C" />
+                    <path
+                        d="M5 8.49982V7.5C5 6.67157 5.67157 6 6.5 6H17.5C18.3284 6 19 6.67157 19 7.5V8.49982C18.5822 8.18597 18.0628 8 17.5 8H6.5C5.9372 8 5.41783 8.18597 5 8.49982Z"
+                        fill="#1C274C" />
+                    <path
+                        d="M5 11.4998V10.5C5 9.67157 5.67157 9 6.5 9H17.5C18.3284 9 19 9.67157 19 10.5V11.4998C18.5822 11.186 18.0628 11 17.5 11H6.5C5.9372 11 5.41783 11.186 5 11.4998Z"
+                        fill="#1C274C" />
+                    <path
+                        d="M20.75 15C20.75 14.5858 20.4142 14.25 20 14.25H18.9793V13.2503C18.8604 12.5407 18.2434 12 17.5 12H6.5C5.75663 12 5.13956 12.5407 5.02068 13.2503V14.25H4C3.58579 14.25 3.25 14.5858 3.25 15C3.25 15.4142 3.58579 15.75 4 15.75H6.30147C7.17044 15.75 7.39887 15.7629 7.59386 15.8423C7.6145 15.8507 7.63492 15.8597 7.65508 15.8692C7.84554 15.9589 8.00971 16.1183 8.59805 16.7578L8.63351 16.7963L8.70937 16.8789C9.14654 17.3549 9.49191 17.731 9.94463 17.9581C10.0289 18.0004 10.1153 18.0383 10.2035 18.0717C10.6771 18.2511 11.1877 18.2506 11.834 18.2501L11.9462 18.25L12.052 18.2501C12.6634 18.2506 13.1464 18.251 13.5987 18.089C13.683 18.0588 13.7658 18.0245 13.8467 17.9863C14.2811 17.781 14.6223 17.4392 15.0543 17.0065L15.1291 16.9316L15.3588 16.7019C15.9801 16.0806 16.1524 15.927 16.3501 15.8452C16.5477 15.7633 16.7782 15.75 17.6569 15.75H20C20.4142 15.75 20.75 15.4142 20.75 15Z"
+                        fill="#1C274C" />
+                </svg>
+
+                SMTP Settings
+            </a>
+            <a href="javascript:;"
+                class="-mb-[1px] flex items-center border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:text-primary"
+                [ngClass]="{
+                    '!border-white-light !border-b-white text-primary dark:!border-[#191e3a] dark:!border-b-black': selectedTab.toLowerCase() === 'socialmedia'
+                }" (click)="selectedTab = 'socialmedia'">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path opacity="0.5"
+                        d="M3.46447 3.46447C2 4.92893 2 7.28595 2 12C2 16.714 2 19.0711 3.46447 20.5355C4.92893 22 7.28595 22 12 22C16.714 22 19.0711 22 20.5355 20.5355C22 19.0711 22 16.714 22 12C22 7.28595 22 4.92893 20.5355 3.46447C19.0711 2 16.714 2 12 2C7.28595 2 4.92893 2 3.46447 3.46447Z"
+                        fill="#1C274C" />
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M12 6.75C9.1005 6.75 6.75 9.1005 6.75 12C6.75 14.8995 9.1005 17.25 12 17.25C12.4142 17.25 12.75 17.5858 12.75 18C12.75 18.4142 12.4142 18.75 12 18.75C8.27208 18.75 5.25 15.7279 5.25 12C5.25 8.27208 8.27208 5.25 12 5.25C15.7279 5.25 18.75 8.27208 18.75 12C18.75 12.8103 18.6069 13.5889 18.3439 14.3108C18.211 14.6756 17.9855 14.9732 17.7354 15.204L17.6548 15.2783C16.8451 16.0252 15.6294 16.121 14.7127 15.5099C14.3431 15.2635 14.0557 14.9233 13.8735 14.5325C13.3499 14.9205 12.7017 15.15 12 15.15C10.2603 15.15 8.85 13.7397 8.85 12C8.85 10.2603 10.2603 8.85 12 8.85C13.7397 8.85 15.15 10.2603 15.15 12V13.5241C15.15 13.8206 15.2981 14.0974 15.5448 14.2618C15.8853 14.4888 16.3369 14.4533 16.6377 14.1758L16.7183 14.1015C16.8295 13.9989 16.8991 13.8944 16.9345 13.7973C17.1384 13.2376 17.25 12.6327 17.25 12C17.25 9.1005 14.8995 6.75 12 6.75ZM12 10.35C12.9113 10.35 13.65 11.0887 13.65 12C13.65 12.9113 12.9113 13.65 12 13.65C11.0887 13.65 10.35 12.9113 10.35 12C10.35 11.0887 11.0887 10.35 12 10.35Z"
+                        fill="#1C274C" />
+                </svg>
+                Social Media Settings
+            </a>
+        </div>
+        <div class="flex-1 border border-t-0 border-white-light p-4 text-sm dark:border-[#191e3a]">
+            <div *ngIf="selectedTab.toLowerCase() === 'address'">
+                <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+                    <div class="mb-1 md:col-span-2 xl:col-span-2">
+                        <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 39%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    Country<span style="color: red;">*</span>
+                                </div>
+                                <ng-select formControlName="companyCountry" [searchable]="true" [clearable]="true"
+                                    placeholder="Select Country" class="custom-multiselect" fullWidth appendTo="body"
+                                    style="width: 100%" (change)="onCountryChange($event)">
+                                    <ng-option value="">Select Country</ng-option>
+                                    <ng-option *ngFor="let country of countryList" [value]="country.countryId">
+                                        {{ country.countryName }} ({{ country.countryCode }})
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyCountry'].errors">
+                                <p class="mt-1 text-danger" style="text-align: end">Please choose country</p>
+                            </ng-container>
+                        </div>
+                        <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 39%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    State<span style="color: red;">*</span>
+                                </div>
+                                <ng-select formControlName="companyState" [searchable]="true" [clearable]="true"
+                                    placeholder="Select State" class="custom-multiselect" fullWidth appendTo="body"
+                                    style="width: 100%" (change)="onStateChange($event)">
+                                    <ng-option value="">Select State</ng-option>
+                                    <ng-option *ngFor="let state of stateList" [value]="state.stateId">
+                                        {{ state.stateCode }} - {{ state.stateName }}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyState'].errors">
+                                <p class="mt-1 text-danger" style="text-align: end">Please choose state</p>
+                            </ng-container>
+                        </div>
+                        <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 39%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    City<span style="color: red;">*</span>
+                                </div>
+                                <ng-select formControlName="companyCityId" [searchable]="true" [clearable]="true"
+                                    placeholder="Select City" class="custom-multiselect" fullWidth appendTo="body"
+                                    style="width: 100%" (change)="onCityChange($event)">
+                                    <ng-option value="">Select City</ng-option>
+                                    <ng-option *ngFor="let city of cityList" [value]="city.cityId">
+                                        {{ city.cityName }}
+                                    </ng-option>
+                                </ng-select>
+                            </div>
+                            <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyCityId'].errors">
+                                <p class="mt-1 text-danger" style="text-align: end">Please choose city</p>
+                            </ng-container>
+                        </div>
+                        <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 40%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    Address<span style="color: red;">*</span>
+                                </div>
+                                <textarea rows="3"
+                                    class="form-input flex-grow py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                    style="text-transform: capitalize" formControlName="companyAddress"></textarea>
+                            </div>
+                            <ng-container *ngIf="isSubmitForm && createCompanyParams.controls['companyAddress'].errors">
+                                <p class="mt-1 text-danger" style="text-align: end">Please enter valid address</p>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="selectedTab.toLowerCase() === 'smtpsettings'">
+                <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+                    <div class="mb-1 md:col-span-2 xl:col-span-2">
+                        <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 39%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    Host Name<span style="color: red;">*</span>
+                                </div>
+                                <input type="text" placeholder="Enter Host Name"
+                                    class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                    formControlName="companySmtpHost" />
+                            </div>
+                        </div>
+                        <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 39%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    Port<span style="color: red;">*</span>
+                                </div>
+                                <input type="text" placeholder="Enter Port"
+                                    class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                    formControlName="companySmtpPort" />
+                            </div>
+                        </div>
+                        <!-- <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 39%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    Email<span style="color: red;">*</span>
+                                </div>
+                                <input type="email" placeholder="Enter Sender Email"
+                                    class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                    formControlName="companySenderEmail" />
+                            </div>
+                        </div> -->
+                        <!-- <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 39%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    Password<span style="color: red;">*</span>
+                                </div>
+                                <input type="password" placeholder="Enter Sender Password"
+                                    class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                    formControlName="companySenderPassword" />
+                            </div>
+                        </div> -->
+                        <!-- <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 39%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    Name
+                                </div>
+                                <input type="text" placeholder="Enter Sender Name"
+                                    class="form-input py-1.5 ltr:rounded-l-none rtl:rounded-r-none"
+                                    formControlName="companySenderName" />
+                            </div>
+                        </div> -->
+                        <!-- <div class="mb-1">
+                            <div class="flex">
+                                <div style="width: 29%"
+                                    class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                    Signature
+                                </div>
+                            </div>
+                        </div> -->
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="selectedTab.toLowerCase() === 'socialmedia'">
+                <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+                    <div class="mb-1 md:col-span-2 xl:col-span-2">
+                        <div class="mb-1 flex">
+                            <div style="width: 10%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                <icon-facebook class="h-5 w-5" />
+                            </div>
+                            <input type="text" placeholder="Enter Facebook Link" formControlName="companyFbUrl"
+                                class="form-input flex-1 rounded-bl-none rounded-tl-none" />
+                        </div>
+                        <div class="mb-1 flex">
+                            <div style="width: 10%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                <icon-linkedin class="h-5 w-5" />
+                            </div>
+                            <input type="text" placeholder="Enter Linkedin Link" formControlName="companyLinkedinUrl"
+                                class="form-input flex-1 rounded-bl-none rounded-tl-none" />
+                        </div>
+                        <div class="mb-1 flex">
+                            <div style="width: 10%"
+                                class="flex items-center border border-[#e0e6ed] bg-[#eee] px-3 font-semibold dark:border-[#17263c] dark:bg-[#1b2e4b] ltr:rounded-l-md ltr:border-r-0 rtl:rounded-r-md rtl:border-l-0">
+                                <icon-twitter class="h-5 w-5" />
+                            </div>
+                            <input type="text" placeholder="Enter Twitter Link" formControlName="companyTwitterUrl"
+                                class="form-input flex-1 rounded-bl-none rounded-tl-none" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr class="my-1 dark:border-[#191e3a]" />
+        <div class="ng-tns-c23-4 mt-1 flex flex-col items-end justify-end gap-6 sm:flex-row">
+            <button type="button" class="btn btn-outline-danger" (click)="onBack()">BACK</button>
+            <button type="submit" class="btn btn-success ltr:ml-4 rtl:mr-4" [disabled]="isSubmit">
+                <svg *ngIf="isSubmit" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
+                    stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                    class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2">
+                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                </svg>
+                SAVE COMPANY
+            </button>
+        </div>
+    </form>
+</div>

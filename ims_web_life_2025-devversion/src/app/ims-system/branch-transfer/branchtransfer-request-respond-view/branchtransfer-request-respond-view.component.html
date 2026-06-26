@@ -1,0 +1,256 @@
+<div class="p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/branch-transfer-request-list']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Inventory</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/branch-transfer-request-list']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Branch Transfer</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Branch Transfer Details</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <form [formGroup]="branchTransfer" class="text-sm" ngNativeValidate>
+        <div class="mb-1 flex items-center justify-between">
+            <h5 class="text-lg font-semibold dark:text-white-light">
+                Branch Transfer Request Details - <span style="color: blue">{{ bTransferNumber }}</span>
+            </h5>
+        </div>
+        <hr class="my-1 dark:border-[#191e3a]" />
+        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3" *ngIf="loadingFlag">
+            <div class="panel rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                <div class="flex items-center justify-between">
+                    <div class="text-md"><b>Branch Details</b></div>
+                </div>
+                <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-1">
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Branch Name</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                            >: <b class="uppercase-text">{{ this.branchTransfer.value.branchDetails.branchName }}</b></label
+                        >
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Requested By</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                            >: <b class="uppercase-text">{{ this.branchTransfer.value.bTransferRequestedBy?.userName }}</b></label
+                        >
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Requested Date</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                            >:
+                            <b>{{
+                                this.branchTransfer.controls['bTransferRequestedOn'].value
+                                    | date
+                                        : 'dd-MMM-yyyy hh:mm
+                                a'
+                                    | uppercase
+                            }}</b></label
+                        >
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Contact Number</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                            >:
+                            <b class="uppercase-text"
+                                >+{{ this.branchTransfer.value.bTransferRequestedBy?.userPhoneCode }}-{{
+                                    this.branchTransfer.value.bTransferRequestedBy?.userPhone
+                                }}</b
+                            ></label
+                        >
+                    </div>
+                </div>
+            </div>
+            <div class="panel rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                <div class="flex items-center justify-between">
+                    <div class="text-md"><b>Customer Details</b></div>
+                </div>
+                <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-1">
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Name</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2" *ngIf="this.branchTransfer.value.bTransferCustomer?.customerType == 1"
+                            >: <b>{{ this.branchTransfer.value.bTransferCustomer?.customerCompanyName | titlecase }}</b></label
+                        >
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2" *ngIf="this.branchTransfer.value.bTransferCustomer?.customerType == 2"
+                            >: <b>{{ this.branchTransfer.value.bTransferCustomer?.customerContactName | titlecase }}</b></label
+                        >
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Transaction Type</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                            >:
+                            <b *ngIf="this.branchTransfer.value.bTransferCustomer?.customerIscredit === true">Credit</b>
+                            <b *ngIf="this.branchTransfer.value.bTransferCustomer?.customerIscredit === false">Cash</b>
+                        </label>
+                    </div>
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Email</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                            >: <b>{{ this.branchTransfer.value.bTransferCustomer?.customerContactEmail || '-' }}</b></label
+                        >
+                    </div>
+                </div>
+            </div>
+            <div class="panel rounded-md bg-[#f0f8ff] p-2 pb-2 shadow dark:bg-white-dark/20">
+                <div class="flex items-center justify-between">
+                    <div class="text-md">
+                        <b>Delivery & Other Details</b>
+                    </div>
+                </div>
+                <hr class="my-3 border-[#e0e6ed] dark:border-[#1b2e4b]" />
+                <div class="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-1">
+                    <div class="mt-1 flex items-center">
+                        <label for="acno" class="mb-0 w-1/3 ltr:mr-2 rtl:ml-2">Delivery Address</label>
+                        <label for="acno" class="mb-0 w-2/3 ltr:mr-2 rtl:ml-2"
+                            >:
+                            <b
+                                >{{ this.branchTransfer.value.branchDetails.branchAddress }},
+                                {{ this.branchTransfer.value.branchDetails.branchCity?.cityName }}
+                                {{ this.branchTransfer.value.branchDetails.branchCity?.cityState?.stateName }}
+                                {{ this.branchTransfer.value.branchDetails.branchCity?.cityState?.stateCountry?.countryName }}
+                            </b></label
+                        >
+                    </div>
+                    <div class="mt-1 flex items-center"></div>
+                </div>
+            </div>
+        </div>
+        <hr class="my-2 dark:border-[#191e3a]" />
+        <div class="flex-container">
+            <label><b>List of Particulars</b></label>
+        </div>
+        <hr class="my-2 dark:border-[#191e3a]" />
+        <div formArrayName="branchItems">
+            <div class="mt-2 grid grid-cols-1 gap-1 md:grid-cols-12" *ngFor="let item of branchItems.controls; let i = index" [formGroupName]="i">
+                <div class="col-span-2 mb-1 md:col-span-2">
+                    <label for="partNumber" style="color: #5c5353">Part Number</label>
+                    <label for="partNumber">{{item.value?.partNumber}}</label>
+                </div>
+                <div class="col-span-2 mb-1 md:col-span-2">
+                    <label for="partName" style="color: #5c5353">Part Name</label>
+                    <label for="partName">{{item.value?.partName}}</label>
+                </div>
+                <div class="col-span-1 mb-1 md:col-span-2">
+                    <label for="salesitembrandName" style="color: #5c5353">Brand</label>
+                    <label for="partName">{{item.value?.brandName}}</label>
+                </div>
+                <div class="col-span-1 mb-1 md:col-span-1">
+                    <label for="salesitemType" style="color: #5c5353">Type</label>
+                    <label for="partName">{{item.value?.typeName}}</label>
+                </div>
+                <div class="col-span-1 mb-1 md:col-span-1">
+                    <label for="salesitemQuantity" style="color: #5c5353" *ngIf="this.branchTransfer.value.bTransferType==0">Rqsted Qty</label>
+                    <label for="salesitemQuantity" style="color: #5c5353" *ngIf="this.branchTransfer.value.bTransferType==1">Transfered Qty</label>
+                    <label for="partName">{{item.value?.bItemrequestedquantity}}</label>
+                </div>
+                <div class="col-span-1 mb-1 md:col-span-1">
+                    <label for="branchitemStockQuantity" style="color: #5c5353">Stock In Hand</label>
+                    <label for="partName">{{item.value?.branchitemStockQuantity}}</label>
+                </div>
+                <div class="col-span-1 mb-1 md:col-span-1" style="color: #5c5353">
+                    <label for="reservedStockQuantity">Reserved Qty</label>
+                    <label for="partName">{{item.value?.reservedStockQuantity}}</label>
+                </div>
+                <div class="col-span-1 mb-1 md:col-span-1">
+                    <label for="intransistStockQuantity" style="color: #5c5353">In transist Qty</label>
+                    <label for="partName">{{item.value?.intransistStockQuantity}}</label>
+                </div>
+                <div class="col-span-1 mb-1 md:col-span-1" *ngIf="this.branchTransfer.value.bTransferType==0">
+                    <label>No of Qty</label>
+                    <input
+                        type="number"
+                        onKeyPress="if(this.value.length==12) return false;"
+                        (keydown)="preventInvalidInput($event)"
+                        (input)="onSupplyQuantityChange(item.value, i); preventNegativeValue($event)"
+                        (keydown)="handleInput($event); preventInvalidQuanity($event)"
+                        placeholder="No of Qty"
+                        class="form-input flex-grow py-1.5"
+                        formControlName="bItemtransferedquantity"
+                        step=".01"
+                    />
+                </div>
+            </div>
+        </div>
+        <div class="button mt-8 flex items-center justify-end">
+            <!-- <button type="button"  (click)="Discard()" class="btn btn-outline-danger btn-sm">DISCARD</button> -->
+            <button
+                type="button"
+                [disabled]="isButtonDisabled"
+                *ngIf="this.branchTransfer.value.bTransferStatus == 0"
+                (click)="branchTransaferRejected()"
+                class="btn btn-outline-danger btn-sm"
+            >
+                REJECT REQUEST
+            </button>
+            <!-- <button
+                type="submit"
+                [disabled]="isButtonDisabled"
+                *ngIf="this.branchTransfer.value.bTransferStatus == 0"
+                (click)="branchTransaferApproved(1)"
+                type="button"
+                class="btn btn-outline-success btn-sm ltr:ml-4 rtl:mr-4"
+            >
+                ACCEPT REQUEST
+            </button> -->
+            <button
+                type="submit"
+                [disabled]="isButtonDisabled"
+                *ngIf="this.branchTransfer.value.bTransferStatus == 0"
+                (click)="branchTransafer()"
+                type="button"
+                class="btn btn-outline-info btn-sm ltr:ml-4 rtl:mr-4"
+            >
+                ACCEPT & TRANSFER
+            </button>
+            <button
+                type="submit"
+                [disabled]="isButtonDisabled"
+                *ngIf="this.branchTransfer.value.bTransferStatus == 1"
+                (click)="branchTransafer()"
+                type="button"
+                class="btn btn-outline-info btn-sm ltr:ml-4 rtl:mr-4"
+            >
+                TRANSFER
+            </button>
+        </div>
+    </form>
+</div>
+
+<modal #AssigneeModal class="modal-top animate animate-slide-in-down large-modal call-view" [closeOnOutsideClick]="false" style="max-width: 190vw">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Select Assigne</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="justify-center px-4 sm:grid-cols-1 md:grid-cols-1 xl:grid-cols-1">
+            <form>
+                <div class="mb-1">
+                    <div class="mb-5 px-2 md:mb-4 lg:mb-4">
+                        <label for="assigneeName">Select Assignee<span style="color: red">*</span></label>
+                        <ng-select
+                            id="assignedUser"
+                            appendTo="body"
+                            class="custom-multiselect w-full"
+                            [(ngModel)]="assignedUser"
+                            (change)="onUserChange($event)"
+                            name="assigneeName"
+                        >
+                            <ng-option value="" disabled>Select Assignee</ng-option>
+                            <ng-option *ngFor="let user of userList" [value]="user.userId"> {{ user.userName }} </ng-option>
+                        </ng-select>
+                    </div>
+                    <div class="mt-8 flex items-center justify-end">
+                        <button type="button" class="btn btn-outline-danger" (click)="discardModal()">DISCARD</button>
+                        <button type="submit" (click)="TransferNow()" class="btn btn-primary ltr:ml-4 rtl:mr-4">TRANSFER NOW</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </ng-template>
+</modal>

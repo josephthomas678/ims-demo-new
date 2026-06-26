@@ -1,0 +1,1108 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-query-list']" class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Inventory</a>
+        </li>
+        <li class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/inventory/item-query-list']" class="text-primary">Item-Query</a>
+        </li>
+    </ol>
+</div>
+<div class="flex flex-wrap border-b border-white-light dark:border-[#191e3a]">
+    <a
+        href="javascript:;"
+        class="relative -mb-[1px] flex items-center p-5 !outline-none transition duration-300 before:absolute before:bottom-0 before:left-0 before:right-0 before:m-auto before:h-[1px] before:w-0 before:bg-secondary before:transition-all before:duration-700 hover:text-secondary hover:before:w-full"
+        [ngClass]="{ 'text-secondary before:!w-full': tab1.toLowerCase() === 'normal' }"
+        (click)="tab1 = 'normal'"
+    >
+        Normal View
+    </a>
+    <a
+        href="javascript:;"
+        class="relative -mb-[1px] flex items-center p-5 !outline-none transition duration-300 before:absolute before:bottom-0 before:left-0 before:right-0 before:m-auto before:h-[1px] before:w-0 before:bg-secondary before:transition-all before:duration-700 hover:text-secondary hover:before:w-full"
+        [ngClass]="{ 'text-secondary before:!w-full': tab1.toLowerCase() === 'advance' }"
+        (click)="tab1 = 'advance'"
+    >
+        Advance View
+    </a>
+</div>
+<div class="flex-1 text-sm">
+    <div *ngIf="tab1.toLowerCase() === 'normal'">
+        <div class="panel">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <h5 class="text-lg font-semibold dark:text-white-light">Item Query Management</h5>
+                <div class="flex items-center gap-5 ltr:ml-auto rtl:mr-auto">
+                    <button type="button" class="btn btn-primary btn-sm" (click)="navigateToAdvanceSearch($event)">ADVANCE SEARCH</button>
+                </div>
+            </div>
+            <div class="mb-2 mt-2 flex items-center gap-2 ltr:mr-auto rtl:ml-auto">
+                <!-- <ng-select *ngIf="userRoleLevel != 5" class="custom-multiselect-small flex-1" (change)="onCompanyChange($event)"
+            placeholder="Select Company" [(ngModel)]="companyId" style="text-transform: capitalize" [clearable]="false">
+            <ng-option value="0" disabled>Select Company</ng-option>
+            <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                {{ company.companyName | titlecase }}
+            </ng-option>
+        </ng-select> -->
+                <ng-select
+                    class="custom-multiselect-small flex-1"
+                    *ngIf="userRoleLevel != 5"
+                    placeholder="Select Branch"
+                    [(ngModel)]="branchId"
+                    style="text-transform: capitalize"
+                    [clearable]="false"
+                >
+                    <ng-option value="0" disabled>Select Branch</ng-option>
+                    <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                        {{ branch.branchName | titlecase }}
+                    </ng-option>
+                </ng-select>
+                <ng-select
+                    class="custom-multiselect-small flex-1"
+                    placeholder="Select Brand"
+                    [(ngModel)]="selectedBrandId"
+                    (change)="onBrandSelectionChange($event)"
+                    [clearable]="false"
+                >
+                    <ng-option value="">Select Brand</ng-option>
+                    <ng-option *ngFor="let brand of brandList" [value]="brand.brandId">
+                        {{ brand.brandName | titlecase }}
+                    </ng-option>
+                </ng-select>
+                <ng-container *ngFor="let attribute of lockedList; let index = index">
+                    <ng-select
+                        class="custom-multiselect-small flex-1"
+                        placeholder="{{ attribute.attributePlaceholder }}"
+                        (change)="onCustomFieldValueChange(attribute.attributeId, attribute.attributevalueId, index)"
+                        name="attributeValue_{{ index }}"
+                        [(ngModel)]="attribute.attributevalueId"
+                        [ngModelOptions]="{ standalone: true }"
+                    >
+                        <ng-option selected value="">{{ attribute.attributePlaceholder | titlecase }}</ng-option>
+                        <ng-option *ngFor="let option of attribute.attributeValueItems" [value]="option.attributevalueId">
+                            {{ option.attributevalueContent | titlecase }} ({{ option.attributevalueCode | titlecase }})
+                        </ng-option>
+                    </ng-select>
+                </ng-container>
+                <input
+                    [(ngModel)]="searchItemName"
+                    type="text"
+                    class="form-input flex-1 text-xs"
+                    placeholder="Search Item Name"
+                    (keydown.enter)="searchSpares()"
+                />
+                <input
+                    [(ngModel)]="searchItemCode"
+                    type="text"
+                    class="form-input flex-1 text-xs"
+                    placeholder="Search Item Number/ Code..."
+                    (keydown.enter)="searchSpares()"
+                />
+                <input
+                    type="checkbox"
+                    [(ngModel)]="isWildcardSearch"
+                    ngxTippy="Wild card search"
+                    class="custom_switch peer cursor-pointer"
+                    id="detailView"
+                    [ngModelOptions]="{ standalone: true }"
+                />
+                <button style="max-width: fit-content" type="button" class="btn btn-outline-info btn-sm flex-1" (click)="searchSpares()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            opacity="0.5"
+                            d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                            fill="currentColor"
+                        />
+                        <path
+                            d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    style="max-width: fit-content"
+                    ngxTippy="Reset Search"
+                    class="btn btn-outline-danger btn-sm flex-1"
+                    (click)="clearsearch()"
+                >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            fill-rule="evenodd"
+                            clip-rule="evenodd"
+                            d="M9.53033 2.46967C9.23744 2.17678 8.76256 2.17678 8.46967 2.46967C8.17678 2.76256 8.17678 3.23744 8.46967 3.53033L9.18934 4.25H9C4.71979 4.25 1.25 7.71979 1.25 12C1.25 16.2802 4.72011 19.75 9.00028 19.75H9.5C9.91421 19.75 10.25 19.4142 10.25 19C10.25 18.5858 9.91421 18.25 9.5 18.25H9.00028C5.54846 18.25 2.75 15.4517 2.75 12C2.75 8.54822 5.54822 5.75 9 5.75H11C11.3033 5.75 11.5768 5.56727 11.6929 5.28701C11.809 5.00676 11.7448 4.68417 11.5303 4.46967L9.53033 2.46967Z"
+                            fill="currentColor"
+                        />
+                        <path
+                            opacity="0.5"
+                            d="M14.5 4.25C14.0858 4.25 13.75 4.58579 13.75 5C13.75 5.41421 14.0858 5.75 14.5 5.75H15C18.4518 5.75 21.25 8.54822 21.25 12C21.25 15.4518 18.4518 18.25 15 18.25H13C12.6967 18.25 12.4232 18.4327 12.3071 18.713C12.191 18.9932 12.2552 19.3158 12.4697 19.5303L14.4697 21.5303C14.7626 21.8232 15.2375 21.8232 15.5304 21.5303C15.8232 21.2374 15.8232 20.7626 15.5304 20.4697L14.8107 19.75H15C19.2802 19.75 22.75 16.2802 22.75 12C22.75 7.71979 19.2802 4.25 15 4.25H14.5Z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </button>
+            </div>
+            <div class="table-responsive table-container">
+                <div class="mb-3 flex flex-wrap gap-4 text-xs">
+                    <div class="flex items-center gap-1">
+                        🟢 <span><b>Core Stock</b> — Fast moving & profitable</span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        🔵 <span><b>Controlled Stock</b> — Needs monitoring</span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        🟡 <span><b>At-Risk Stock</b> — Slow moving / capital blocking</span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        🔴 <span><b>High Risk</b> — No movement in last year</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        🟣 <span><b>New Stock</b></span>
+                    </div>
+                </div>
+
+                <table class="table-striped">
+                    <thead>
+                        <tr>
+                            <th>Item Number/ Item Code</th>
+                            <!-- <th>SKU</th> -->
+                            <th>Item Name</th>
+                            <th>Brand</th>
+                            <th>Attributes</th>
+                            <th>Unit</th>
+                            <th *ngIf="userRoleLevel == 5">Branch Stock</th>
+                            <th *ngIf="userRoleLevel == 5">Bin</th>
+                            <th>Total Stock</th>
+                            <th>Total Reserved</th>
+                            <th>Average Cost</th>
+                            <th>Retail Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ng-container *ngIf="!itemsLoad && itemmasterList.length; else noDataTemplate">
+                            <tr *ngFor="let item of itemmasterList">
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <!-- <span style="display: flex; align-items: center; gap: 6px">
+                                        <span
+                                            *ngIf="getClassInfo(item.itemasterStockClass).icon"
+                                            style="font-size: 14px; cursor: help"
+                                            ngxTippy="{{ item.itemasterStockClass }}"
+                                        >
+                                            {{ getClassInfo(item.itemasterStockClass).icon }}
+                                        </span>
+
+                                        <span>
+                                            {{ item.itemasterNumber }}
+                                        </span>
+                                    </span> -->
+                                    <span style="display: flex; align-items: center; gap: 6px">
+    <span
+        *ngIf="getClassInfo(item.itemasterStockClass).icon"
+        style="font-size: 14px; cursor: help"
+        ngxTippy="{{ item.itemasterStockClass }}"
+    >
+        {{ getClassInfo(item.itemasterStockClass).icon }}
+    </span>
+
+    <span>
+        {{ item.itemasterNumber }}
+    </span>
+
+    <!-- Ongoing stockcheck indicator -->
+    <span
+        *ngIf="item.hasOngoingStockCheck"
+        class="stockcheck-badge"
+        ngxTippy="This item is currently in an ongoing stock check"
+    >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path
+                d="M12 2L1 21H23L12 2Z"
+                fill="currentColor"
+                opacity="0.15"
+            />
+            <path
+                d="M12 8V13"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+            <circle cx="12" cy="17" r="1.2" fill="currentColor" />
+        </svg>
+        Stock Check
+    </span>
+</span>
+                                </td>
+
+                                <!-- <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ item.itemasterSKU }}</td> -->
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ item.itemasterName | titlecase }}</td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ item.brandName | titlecase }}</td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <ng-container *ngFor="let attr of item.itemAttribute">
+                                        <span
+                                            class="badge badge-outline-secondary mr-1 rounded-full"
+                                            ngxTippy="{{ attr.itemattributeParentId.attributeName | titlecase }}"
+                                            >{{ attr.itemattributeValueId.attributevalueContent | titlecase }}</span
+                                        >
+                                    </ng-container>
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ item.itemasterUnitId.unitName | titlecase }}</td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" *ngIf="userRoleLevel == 5">{{ item.itemBranchstock }}</td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" *ngIf="userRoleLevel == 5">{{ item.itemBinloc }}</td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <span style="display: inline-flex; align-items: center">
+                                        <svg
+                                            (click)="toggleBranchStockModal(item.itemMasterId)"
+                                            style="cursor: pointer"
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                            <path
+                                                opacity="0.5"
+                                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                                fill="#4361ee"
+                                            />
+                                            <path
+                                                d="M12 17.75C12.4142 17.75 12.75 17.4142 12.75 17V11C12.75 10.5858 12.4142 10.25 12 10.25C11.5858 10.25 11.25 10.5858 11.25 11V17C11.25 17.4142 11.5858 17.75 12 17.75Z"
+                                                fill="#4361ee"
+                                            />
+                                            <path
+                                                d="M12 7C12.5523 7 13 7.44771 13 8C13 8.55229 12.5523 9 12 9C11.4477 9 11 8.55229 11 8C11 7.44771 11.4477 7 12 7Z"
+                                                fill="#4361ee"
+                                            />
+                                        </svg>
+                                        &nbsp; {{ item.itemStock }}
+                                    </span>
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <span style="display: inline-flex; align-items: center">
+                                        <svg
+                                            (click)="toggleReservedStockModal(item.itemMasterId)"
+                                            style="cursor: pointer"
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                            <path
+                                                opacity="0.5"
+                                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                                fill="#4361ee"
+                                            />
+                                            <path
+                                                d="M12 17.75C12.4142 17.75 12.75 17.4142 12.75 17V11C12.75 10.5858 12.4142 10.25 12 10.25C11.5858 10.25 11.25 10.5858 11.25 11V17C11.25 17.4142 11.5858 17.75 12 17.75Z"
+                                                fill="#4361ee"
+                                            />
+                                            <path
+                                                d="M12 7C12.5523 7 13 7.44771 13 8C13 8.55229 12.5523 9 12 9C11.4477 9 11 8.55229 11 8C11 7.44771 11.4477 7 12 7Z"
+                                                fill="#4361ee"
+                                            />
+                                        </svg>
+                                        &nbsp; {{ item.totalReservedQuantity }}
+                                    </span>
+                                </td>
+                                <td
+                                    style="padding-top: 0.1rem; padding-bottom: 0.1rem"
+                                    [ngStyle]="{ 'background-color': item.type == 1 ? '#fcfc005e' : 'transparent' }"
+                                >
+                                    {{ formatPrice(item.itemasterAverageprice) }}
+                                </td>
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ formatPrice(item.itemRetailPrice) }}</td>
+
+                                <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                    <button ngxTippy="View" type="button" (click)="toggleDetailsModal(item, false)">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                opacity="0.5"
+                                                d="M2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12Z"
+                                                fill="currentColor"
+                                            />
+                                            <path
+                                                fill-rule="evenodd"
+                                                clip-rule="evenodd"
+                                                d="M8.25 12C8.25 9.92893 9.92893 8.25 12 8.25C14.0711 8.25 15.75 9.92893 15.75 12C15.75 14.0711 14.0711 15.75 12 15.75C9.92893 15.75 8.25 14.0711 8.25 12ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z"
+                                                fill="currentColor"
+                                            />
+                                        </svg>
+                                    </button>
+                                    <button ngxTippy="Superseded parts" *ngIf="item.hasSuperseeded" type="button" (click)="toggleSupersededPartsModal(item)">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                opacity="0.5"
+                                                d="M14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 11.5581 2.00188 10.392 2.00377 10H22C22.0019 10.392 22 11.5581 22 12C22 12.6595 22 13.2613 21.9937 13.8118L20.591 12.409C19.7123 11.5303 18.2877 11.5303 17.409 12.409L15.409 14.409C14.5303 15.2877 14.5303 16.7123 15.409 17.591C15.7847 17.9666 16.2601 18.1817 16.75 18.2362V19.9743C15.964 20 15.0559 20 14 20Z"
+                                                fill="currentColor"
+                                            />
+                                            <path
+                                                fill-rule="evenodd"
+                                                clip-rule="evenodd"
+                                                d="M18.4697 13.4697C18.7626 13.1768 19.2374 13.1768 19.5303 13.4697L21.5303 15.4697C21.8232 15.7626 21.8232 16.2374 21.5303 16.5303C21.2374 16.8232 20.7626 16.8232 20.4697 16.5303L19.75 15.8107V20C19.75 20.4142 19.4142 20.75 19 20.75C18.5858 20.75 18.25 20.4142 18.25 20V15.8107L17.5303 16.5303C17.2374 16.8232 16.7626 16.8232 16.4697 16.5303C16.1768 16.2374 16.1768 15.7626 16.4697 15.4697L18.4697 13.4697Z"
+                                                fill="currentColor"
+                                            />
+                                            <path
+                                                d="M12.5 15.25C12.0858 15.25 11.75 15.5858 11.75 16C11.75 16.4142 12.0858 16.75 12.5 16.75H14C14.4142 16.75 14.75 16.4142 14.75 16C14.75 15.5858 14.4142 15.25 14 15.25H12.5Z"
+                                                fill="currentColor"
+                                            />
+                                            <path
+                                                d="M6 15.25C5.58579 15.25 5.25 15.5858 5.25 16C5.25 16.4142 5.58579 16.75 6 16.75H10C10.4142 16.75 10.75 16.4142 10.75 16C10.75 15.5858 10.4142 15.25 10 15.25H6Z"
+                                                fill="currentColor"
+                                            />
+                                            <path
+                                                d="M9.99484 4H14.0052C17.7861 4 19.6766 4 20.8512 5.11578C21.6969 5.91916 21.9337 7.07507 22 9V10H2V9C2.0663 7.07507 2.3031 5.91916 3.14881 5.11578C4.3234 4 6.21388 4 9.99484 4Z"
+                                                fill="currentColor"
+                                            />
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <ng-container *ngIf="itemsLoad">
+                            <tr>
+                                <td colspan="11" style="text-align: center">
+                                    <span
+                                        class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"
+                                    ></span>
+                                </td>
+                            </tr>
+                        </ng-container>
+                    </tbody>
+                </table>
+                <ng-template #noDataTemplate>
+                    <tr *ngIf="!itemsLoad">
+                        <td colspan="11" class="text-center">No data found.</td>
+                    </tr>
+                </ng-template>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="tab1.toLowerCase() === 'advance'">
+        <app-item-search-advanced-filter></app-item-search-advanced-filter>
+    </div>
+</div>
+
+<!-- DetailsModal -->
+<modal #DetailsModal class="no-footer" [closeOnOutsideClick]="false" class="modal-top animate animate-slide-in-down xxl-modal call-view">
+    <ng-template #modalHeader>
+        <div class="flex flex-col gap-5 md:flex-row md:items-center">
+            <h5 class="font-semibold text-primary">
+                Item details - {{ this.ItemDetails.itemasterNumber | uppercase }} | {{ this.ItemDetails.itemasterBrandId.brandName | uppercase }} |
+                {{ this.ItemDetails.itemasterName | uppercase }}
+                <span class="badge badge-outline-primary ml-2">UNIT : {{ this.ItemDetails.itemasterUnitId.unitName | uppercase }}</span>
+                <ng-container *ngIf="purchaseHistoryList.length > 0">
+                    <ng-container *ngFor="let attr of ItemDetails.itemAttribute">
+                        <span class="badge badge-outline-secondary ml-2"
+                            >{{ attr.itemattributeParentId.attributeName | uppercase }}: {{ attr.itemattributeValueId.attributevalueCode | uppercase }}</span
+                        >
+                    </ng-container>
+                </ng-container>
+            </h5>
+        </div>
+        <div class="flex items-center justify-between">
+            <div class="flex flex-col gap-5 md:flex-row">
+                <li class="flex items-center gap-2" style="font-size: smaller">
+                    <h2>Category:</h2>
+                    | <span style="color: blue" *ngIf="this.ItemDetails.itemasterCategoryId">{{ this.ItemDetails.itemasterCategoryId.categoryName }}</span
+                    ><span style="color: blue" *ngIf="!this.ItemDetails.itemasterCategoryId">NILL</span>
+                </li>
+                <li class="flex items-center gap-2" style="font-size: smaller">
+                    <h2>Sub Category:</h2>
+                    |
+                    <span style="color: blue" *ngIf="this.ItemDetails.itemasterSubCategoryId">{{
+                        this.ItemDetails.itemasterSubCategoryId.subCategoryName
+                    }}</span>
+                    <span style="color: blue" *ngIf="!this.ItemDetails.itemasterCategoryId">NILL</span>
+                </li>
+            </div>
+        </div>
+        <div class="flex flex-col gap-5 md:flex-row">
+            <li class="flex items-center gap-2" style="font-size: smaller">
+                <h2>Created By:</h2>
+                | {{ this.ItemDetails.createdby }}<span style="color: blue"></span>
+            </li>
+            <li class="flex items-center gap-2" style="font-size: smaller">
+                <h2>Created On:</h2>
+                | <span style="color: blue">{{ this.ItemDetails.itemasterCreatedOn | date : 'dd/MM/yyyy' }}</span>
+            </li>
+            <li class="flex items-center gap-2" style="font-size: smaller">
+                <h2>Modified By:</h2>
+                | {{ this.ItemDetails.updatedby }}<span style="color: blue"></span>
+            </li>
+            <li class="flex items-center gap-2" style="font-size: smaller">
+                <h2>Modified On:</h2>
+                | <span style="color: blue">{{ this.ItemDetails.itemasterUpdatedOn | date : 'dd/MM/yyyy' }}</span>
+            </li>
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="mb-5">
+            <div class="flex flex-wrap border-b border-white-light dark:border-[#191e3a]">
+                <a
+                    href="javascript:;"
+                    class="-mb-[1px] flex items-center border-transparent p-5 py-3 !outline-none transition duration-300 hover:border-b hover:!border-secondary hover:text-secondary"
+                    [ngClass]="{ 'border-b !border-secondary text-secondary': tab.toLowerCase() === 'purchase' }"
+                    (click)="tab = 'purchase'"
+                >
+                    Purchase Details
+                </a>
+                <a
+                    href="javascript:;"
+                    class="-mb-[1px] flex items-center border-transparent p-5 py-3 !outline-none transition duration-300 hover:border-b hover:!border-secondary hover:text-secondary"
+                    [ngClass]="{ 'border-b !border-secondary text-secondary': tab.toLowerCase() === 'sales' }"
+                    (click)="tab = 'sales'"
+                >
+                    Sales Details
+                </a>
+                <a
+                    href="javascript:;"
+                    class="-mb-[1px] flex items-center border-transparent p-5 py-3 !outline-none transition duration-300 hover:border-b hover:!border-secondary hover:text-secondary"
+                    [ngClass]="{ 'border-b !border-secondary text-secondary': tab.toLowerCase() === 'transfer' }"
+                    (click)="tab = 'transfer'"
+                >
+                    Transfer Details
+                </a>
+                <a
+                    href="javascript:;"
+                    class="-mb-[1px] flex items-center border-transparent p-5 py-3 !outline-none transition duration-300 hover:border-b hover:!border-secondary hover:text-secondary"
+                    [ngClass]="{ 'border-b !border-secondary text-secondary': tab.toLowerCase() === 'stock' }"
+                    (click)="tab = 'stock'"
+                >
+                    Stock Details
+                </a>
+            </div>
+            <div class="flex-1 text-sm">
+                <div *ngIf="tab.toLowerCase() === 'transfer'">
+                    <!-- <div class="table-responsive table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Item Number</th>
+                                    <th>DOC #</th>
+                                    <th>Transfered On</th>
+                                    <th>Sent From</th>
+                                    <th>Sent Qty</th>
+                                    <th>RCVD At</th>
+                                    <th>RCVD Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody *ngIf="transferHistoryList && transferHistoryList.length > 0; else noData">
+                                <tr *ngFor="let item of transferHistoryList; let i = index">
+                                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ i + 1 }}</td>
+                                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"></td>
+                                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"></td>
+                                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"></td>
+                                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"></td>
+                                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"></td>
+                                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"></td>
+                                    <td style="padding-top: 0.1rem; padding-bottom: 0.1rem"></td>
+                                </tr>
+                            </tbody>
+                            <ng-template #noData>
+                                <tr>
+                                    <td colspan="8" style="text-align: center">No data found</td>
+                                </tr>
+                            </ng-template>
+                        </table>
+                    </div> -->
+                    <div class="table-responsive table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Transfer No. #</th>
+                                    <th>From Branch</th>
+                                    <th>Qty</th>
+                                    <th>To Branch</th>
+                                    <th>Initiated Date</th>
+                                    <th>Initiated By</th>
+                                    <th>Received Date</th>
+                                    <th>Received By</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngIf="!poHistory">
+                                    <tr *ngFor="let item of transferHistoryList; let i = index">
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ i + 1 }}</td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ item.bTransferNumber }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ item.fromBranchName | titlecase }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ item.bItemquantity | number : '1.2-2' }}</td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ item.toBranchName | titlecase }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ item.iniDate }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ item.iniBy | titlecase }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ item.recDate }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ item.recBy | titlecase }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            <span class="badge rounded-none bg-info" *ngIf="item.bTransferStatus == '3'">In Transist</span>
+                                            <span class="badge rounded-none bg-success" *ngIf="item.bTransferStatus == '5'">Received</span>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                                <ng-container *ngIf="!poHistory && transferHistoryList.length === 0">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: 1rem">No data found</td>
+                                    </tr>
+                                </ng-container>
+                                <ng-container *ngIf="poHistory">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center">
+                                            <span
+                                                class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"
+                                            ></span>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 2%; display: flex; justify-content: space-between; align-items: center">
+                        <div class="align-center flex-row" style="display: flex; align-items: center">
+                            <span>Rows per page:</span>
+                            <ng-select
+                                class="custom-multiselect-small w-24"
+                                [(ngModel)]="pageSizeTransfer"
+                                (change)="onPageSizeTransferChange(this.ItemDetails)"
+                                style="margin-left: 8px"
+                            >
+                                <ng-option value="10">10</ng-option>
+                                <ng-option value="20">20</ng-option>
+                                <ng-option value="30">30</ng-option>
+                                <ng-option value="40">40</ng-option>
+                                <ng-option value="50">50</ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="align-center flex-row" style="display: flex; align-items: center">
+                            <button
+                                class="btn btn-sm btn-outline-secondary"
+                                (click)="changeTransferPage(currentSalesPage - 1, this.ItemDetails)"
+                                [disabled]="currentSalesPage === 0"
+                            >
+                                &lsaquo;
+                            </button>
+                            <span class="mx-2">Page {{ currentSalesPage + 1 }} of {{ totalSalesPages }}</span>
+                            <button
+                                class="btn btn-sm btn-outline-secondary"
+                                (click)="changeTransferPage(currentSalesPage + 1, this.ItemDetails)"
+                                [disabled]="currentSalesPage + 1 >= totalSalesPages"
+                            >
+                                &rsaquo;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="tab.toLowerCase() === 'sales'">
+                    <div class="table-responsive table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Invoice #</th>
+                                    <th>Sale Date</th>
+                                    <th>Customer Name</th>
+                                    <th style="text-align: right">Qty</th>
+                                    <th style="text-align: right">Unit Price</th>
+                                    <th style="text-align: right">Net Amount</th>
+                                    <th style="text-align: right">Sold/Returned By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngIf="!poHistory">
+                                    <tr *ngFor="let item of salesHistoryList; let i = index">
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" [ngClass]="item.type == 1 ? 'text-danger' : ''">{{ i + 1 }}</td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" [ngClass]="item.type == 1 ? 'text-danger' : ''">
+                                            {{ item.salesorderInvoiceNumber }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" [ngClass]="item.type == 1 ? 'text-danger' : ''">
+                                            {{ item.salesorderInvoiceDate }}
+                                        </td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" [ngClass]="item.type == 1 ? 'text-danger' : ''">
+                                            <!-- <ng-container
+                                            *ngIf="item.salesorderCustomer?.customerType==1">{{item.salesorderCustomer?.customerCompanyName}}</ng-container>
+                                        <ng-container
+                                            *ngIf="item.salesorderCustomer?.customerType==2">{{item.salesorderCustomer?.customerContactName}}</ng-container> -->
+                                            {{ item.customerName | titlecase }}
+                                        </td>
+                                        <td
+                                            style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem"
+                                            [ngClass]="item.type == 1 ? 'text-danger' : ''"
+                                        >
+                                            {{ item.salesitemQuantity | number : '1.2-2' }}
+                                        </td>
+                                        <td
+                                            style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem"
+                                            [ngClass]="item.type == 1 ? 'text-danger' : ''"
+                                        >
+                                            {{ item.salesitemUnitcost | number : '1.2-2' }}
+                                        </td>
+                                        <td
+                                            style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem"
+                                            [ngClass]="item.type == 1 ? 'text-danger' : ''"
+                                        >
+                                            {{ (item.salesitemUnitcost * item.salesitemQuantity).toFixed(2) | number : '1.2-2' }}
+                                        </td>
+                                        <td style="text-align: right">
+                                            <span class="badge badge-outline-warning">{{ item.salesCreatedBy |titlecase }}</span>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                                <ng-container *ngIf="!poHistory && salesHistoryList.length === 0">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: 1rem">No data found</td>
+                                    </tr>
+                                </ng-container>
+                                <ng-container *ngIf="poHistory">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center">
+                                            <span
+                                                class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"
+                                            ></span>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                            <tfoot *ngIf="salesHistoryList && salesHistoryList.length > 0">
+                                <!-- <tr style="font-weight: bold">
+                                    <td colspan="5" style="text-align: right">Totalsss:</td>
+                                    <td style="text-align: right; padding-right: 1rem">{{ getTotalSalesQuantity() |
+                                        number : '1.2-2' }}</td>
+                                    <td></td>
+                                </tr>
+                                <tr style="font-weight: bold">
+                                    <td colspan="5" style="text-align: right">Sales Item Total Amount:</td>
+                                    <td style="text-align: right; padding-right: 1rem">{{ salesTotal |
+                                        number : '1.2-2' }}</td>
+                                    <td></td>
+                                </tr> -->
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div style="margin-top: 2%; display: flex; justify-content: space-between; align-items: center">
+                        <div class="align-center flex-row" style="display: flex; align-items: center">
+                            <span>Rows per page:</span>
+                            <ng-select
+                                class="custom-multiselect-small w-24"
+                                [(ngModel)]="pageSizeSales"
+                                (change)="onPageSizeSalesChange(this.ItemDetails)"
+                                style="margin-left: 8px"
+                            >
+                                <ng-option value="10">10</ng-option>
+                                <ng-option value="20">20</ng-option>
+                                <ng-option value="30">30</ng-option>
+                                <ng-option value="40">40</ng-option>
+                                <ng-option value="50">50</ng-option>
+                            </ng-select>
+                        </div>
+                        <div class="align-center flex-row" style="display: flex; align-items: center">
+                            <button
+                                class="btn btn-sm btn-outline-secondary"
+                                (click)="changeSalesPage(currentSalesPage - 1, this.ItemDetails)"
+                                [disabled]="currentSalesPage === 0"
+                            >
+                                &lsaquo;
+                            </button>
+                            <span class="mx-2">Page {{ currentSalesPage + 1 }} of {{ totalSalesPages }}</span>
+                            <button
+                                class="btn btn-sm btn-outline-secondary"
+                                (click)="changeSalesPage(currentSalesPage + 1, this.ItemDetails)"
+                                [disabled]="currentSalesPage + 1 >= totalSalesPages"
+                            >
+                                &rsaquo;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 pt-2 text-sm">
+                    <div *ngIf="tab.toLowerCase() === 'purchase'">
+                        <div class="table-responsive table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Vendor Name</th>
+                                        <th>Bill No</th>
+                                        <th>Order Type</th>
+                                        <th class="text-center">Reference No</th>
+                                        <th>PO Type</th>
+                                        <th>Stock Date</th>
+                                        <th style="text-align: right">Quantity</th>
+                                        <th style="text-align: right">Unit Cost</th>
+                                        <th style="text-align: right">Landed Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ng-container *ngIf="!poHistory">
+                                        <tr *ngFor="let item of purchaseHistoryList; let i = index">
+                                            <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" [ngClass]="item.type == 1 ? 'text-danger' : ''">
+                                                {{ i + 1 }}
+                                            </td>
+                                            <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" [ngClass]="item.type == 1 ? 'text-danger' : ''">
+                                                {{ item.supplierName | titlecase }}
+                                            </td>
+                                            <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" [ngClass]="item.type == 1 ? 'text-danger' : ''">
+                                                {{ item.costsheetInvoiceNumber }}
+                                            </td>
+                                            <td>
+                                                <span class="badge rounded-full bg-primary" *ngIf="item.purchaseorderTransactionType">Cash</span>
+                                                <span class="badge rounded-full bg-secondary" *ngIf="!item.purchaseorderTransactionType">Credit</span>
+                                            </td>
+                                            <td
+                                                style="padding-top: 0.1rem; padding-bottom: 0.1rem; text-align: center"
+                                                [ngClass]="item.type == 1 ? 'text-danger' : ''"
+                                            >
+                                                {{ item.costsheetSupplierInvoiceNumber }}
+                                            </td>
+                                            <td>
+                                                <span class="badge rounded-full bg-info" *ngIf="item.poType">Cash</span>
+                                            </td>
+                                            <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" [ngClass]="item.type == 1 ? 'text-danger' : ''">
+                                                {{ item.costsheetUpdatedOn }}
+                                            </td>
+                                            <td
+                                                style="padding-top: 0.1rem; padding-bottom: 0.1rem; text-align: right"
+                                                [ngClass]="item.type == 1 ? 'text-danger' : ''"
+                                            >
+                                                {{ item.costsheetItemQuantity | number : '1.2-2' }}
+                                            </td>
+                                            <td
+                                                style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem"
+                                                [ngClass]="item.type == 1 ? 'text-danger' : ''"
+                                            >
+                                                {{ item.costsheetItemUnitcost | number : '1.2-2' }}
+                                            </td>
+                                            <td
+                                                style="text-align: right; padding-top: 0.1rem; padding-bottom: 0.1rem"
+                                                [ngClass]="item.type == 1 ? 'text-danger' : ''"
+                                            >
+                                                {{ item.costsheetItemLandedCost | number : '1.2-2' }}
+                                            </td>
+                                        </tr>
+                                    </ng-container>
+                                    <ng-container *ngIf="!poHistory && purchaseHistoryList.length === 0">
+                                        <tr>
+                                            <td colspan="8" style="text-align: center; padding: 1rem">No data found</td>
+                                        </tr>
+                                    </ng-container>
+                                    <ng-container *ngIf="poHistory">
+                                        <tr>
+                                            <td colspan="8" style="text-align: center">
+                                                <span
+                                                    class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"
+                                                ></span>
+                                            </td>
+                                        </tr>
+                                    </ng-container>
+                                </tbody>
+                                <tfoot *ngIf="purchaseHistoryList && purchaseHistoryList.length > 0">
+                                    <!-- <tr style="font-weight: bold">
+                                        <td colspan="8" style="text-align: right">Totalsss:</td>
+                                        <td style="text-align: right; padding-right: 1rem">{{ getTotalPurchaseQuantity()
+                                            | number : '1.2-2' }}</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr style="font-weight: bold">
+                                        <td colspan="8" style="text-align: right">Purchase Item Total Amount:</td>
+                                        <td style="text-align: right; padding-right: 1rem">{{ purchaseTotal
+                                            | number : '1.2-2' }}</td>
+                                        <td></td>
+                                    </tr> -->
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div style="margin-top: 2%; display: flex; justify-content: space-between; align-items: center">
+                            <div class="align-center flex-row" style="display: flex; align-items: center">
+                                <span>Rows per page:</span>
+                                <ng-select
+                                    class="custom-multiselect-small w-24"
+                                    [(ngModel)]="pageSize"
+                                    (change)="onPageSizeChange(this.ItemDetails)"
+                                    style="margin-left: 8px"
+                                >
+                                    <ng-option value="10">10</ng-option>
+                                    <ng-option value="20">20</ng-option>
+                                    <ng-option value="30">30</ng-option>
+                                    <ng-option value="40">40</ng-option>
+                                    <ng-option value="50">50</ng-option>
+                                </ng-select>
+                            </div>
+                            <div class="align-center flex-row" style="display: flex; align-items: center">
+                                <button
+                                    class="btn btn-sm btn-outline-secondary"
+                                    (click)="changePage(currentPage - 1, this.ItemDetails)"
+                                    [disabled]="currentPage === 0"
+                                >
+                                    &lsaquo;
+                                </button>
+                                <span class="mx-2">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+                                <button
+                                    class="btn btn-sm btn-outline-secondary"
+                                    (click)="changePage(currentPage + 1, this.ItemDetails)"
+                                    [disabled]="currentPage + 1 >= totalPages"
+                                >
+                                    &rsaquo;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="tab.toLowerCase() === 'stock'">
+                    <div class="table-responsive table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Branch</th>
+                                    <th class="text-right">Current-Stock Quantity</th>
+                                    <th class="text-right">Total Purchased</th>
+                                    <th class="text-right">Total Sold</th>
+                                    <th class="text-right">Total Purchased Returned</th>
+                                    <th class="text-right">Total Sold Returned</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngIf="!poHistory">
+                                    <tr *ngFor="let stock of stockHistoryList; let i = index">
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ i + 1 }}</td>
+                                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ stock.branch }}</td>
+                                        <td class="text-right" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ stock.currentStock }}
+                                        </td>
+                                        <td class="text-right" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ stock.totalPurchased }}
+                                        </td>
+                                        <td class="text-right" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ stock.totalSold }}
+                                        </td>
+                                        <td class="text-right" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ stock.totalPurchaseReturned }}
+                                        </td>
+                                        <td class="text-right" style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                                            {{ stock.totalSoldReturned }}
+                                        </td>
+                                    </tr> </ng-container
+                                ><ng-container *ngIf="!poHistory && stockHistoryList.length === 0">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: 1rem">No data found</td>
+                                    </tr>
+                                </ng-container>
+                                <ng-container *ngIf="poHistory">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center">
+                                            <span
+                                                class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"
+                                            ></span>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</modal>
+
+<modal #showBranchStockModal class="modal-top animate animate-slide-in-down xxl-modal call-view no-footer" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Branch Stock</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="table-responsive table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL.No</th>
+                        <th>Branch</th>
+                        <th>Cur. Stock</th>
+                        <th>Res. Stock</th>
+                        <th>Bin</th>
+                        <th>Tot. Purchased</th>
+                        <th>Tot. Purchase Ret</th>
+                        <th>Tot Sold</th>
+                        <th>Tot Sold Ret</th>
+                        <th>Stock Adj In</th>
+                        <th>Stock Adj Out</th>
+                        <th>Stock Chk In</th>
+                        <th>Stock Chk Out</th>
+                        <th>Trns In</th>
+                        <th>Trns Out</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let eachstock of stockDetails; let index = index">
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ index + 1 }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.branchName | titlecase }}</td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.stock }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.reservedStock }}</td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            {{ eachstock.iteminventoryIsle }} - {{ eachstock.iteminventoryRack }}
+                        </td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            {{ eachstock.purchased }}
+                        </td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            {{ eachstock.purchaseFReturn }}
+                        </td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.sold }}</td>
+                        <td style="text-align: center; padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            {{ eachstock.soldReturn }}
+                        </td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.totalstockAdjustIn }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.totalstockAdjustOut }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.totalstockCheckIn }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.totalstockCheckOut }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.totalstockTransIn }}</td>
+                        <td class="text-center" style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachstock.totalstockTransOut }}</td>
+                    </tr>
+                    <ng-template #noDataTemplate>
+                        <tr>
+                            <td colspan="10" class="text-center">No data found.</td>
+                        </tr>
+                    </ng-template>
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+</modal>
+
+<modal #supersessionModal class="no-footer extra-large-modal">
+    <ng-template #modalHeader>
+        <div class="!font-medium">
+            Superseded and Substitute Part Details -
+            <span
+                ><b>{{ ItemDetails?.itemasterNumber }}</b></span
+            >
+        </div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="table-responsive table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL.No</th>
+                        <th>Superseded/substitute</th>
+                        <th>Part number</th>
+                        <th>Part Name</th>
+                        <th>Brand</th>
+                        <th>Type</th>
+                        <th>Unit</th>
+                        <th *ngIf="userRoleLevel == 5">Branch Stock</th>
+                        <th>In Stock Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let eachsessionPart of supersessionList; let index = index">
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ index + 1 }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">
+                            <span class="badge badge-outline-primary" *ngIf="eachsessionPart.superitemNumber != null"> Superseded </span
+                            ><span class="badge badge-outline-info" *ngIf="eachsessionPart.superitemNumber == null"> Substitute </span>
+                        </td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachsessionPart.itemasterNumber }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachsessionPart.itemasterName }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachsessionPart.brandName }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachsessionPart.typeName }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachsessionPart?.itemasterUnitId?.unitName }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem" *ngIf="userRoleLevel == 5">
+                            {{ eachsessionPart?.itemBranchstock | number : '1.2-2' }}
+                        </td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ eachsessionPart?.itemStock | number : '1.2-2' }}</td>
+                    </tr>
+
+                    <tr *ngIf="supersessionList.length == 0">
+                        <td colspan="10" class="text-center">No data found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+</modal>
+
+<modal #reservestockModal class="no-footer extra-large-modal">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Reserved Stock Details</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="table-responsive table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL.No</th>
+                        <th>Type</th>
+                        <th>Order No# / Transfer#</th>
+                        <th>Date</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of reservestockDetails; let index = index">
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ index + 1 }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.Type }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.Invoice }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.assignedDate | date : 'dd-MM-yyyy' }}</td>
+                        <td style="padding-top: 0.1rem; padding-bottom: 0.1rem">{{ row.quantity }}</td>
+                        <td *ngIf="row.stockReserveStatus == 0">
+                            <span class="badge badge-outline-primary" *ngIf="row.status == '0'">Draft</span>
+                            <span class="badge badge-outline-secondary" *ngIf="row.status == '1'">Pending Approval</span>
+                            <span class="badge badge-outline-success" *ngIf="row.status == '2'">Approved</span>
+                            <span class="badge badge-outline-danger" *ngIf="row.status == '3'">Rejected</span>
+                            <span class="badge badge-outline-info" *ngIf="row.status == '4'">Invoiced</span>
+                            <span class="badge badge-outline-info" *ngIf="row.status == '8'"> Settled</span>
+                            <span class="badge badge-outline-info" *ngIf="row.status == '9'"> Partially Settled</span>
+                            <span class="badge badge-outline-success" *ngIf="row.status == '5'">Completed</span>
+                            <span class="badge badge-outline-warning" *ngIf="row.status == '6'">Re-Reviewing </span>
+                            <span class="badge badge-outline-warning" *ngIf="row.status == '10'">Payment Pending</span>
+                        </td>
+                        <td *ngIf="row.stockReserveStatus != 0">
+                            <span class="badge badge-outline-primary" *ngIf="row.status == '0'">Pending</span>
+                            <span class="badge badge-outline-success" *ngIf="row.status == '1'">Approved</span>
+                            <span class="badge badge-outline-danger" *ngIf="row.status == '2'">Rejected</span>
+                            <span class="badge badge-outline-info" *ngIf="row.status == '3'">In Transist</span>
+                            <span class="badge badge-outline-danger" *ngIf="row.status == '4'"> Returned</span>
+                            <span class="badge badge-outline-success" *ngIf="row.status == '5'">Completed</span>
+                        </td>
+                    </tr>
+
+                    <tr *ngIf="reservestockDetails.length == 0">
+                        <td colspan="10" class="text-center">No data found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+</modal>
+
+<div class="flex-1 text-sm">
+    <div *ngIf="tab1.toLowerCase() === 'normal'">
+        <app-item-query-list-filter
+            [companyList]="companyList"
+            [brandList]="brandList"
+            [lockedList]="lockedList"
+            [userRoleLevel]="userRoleLevel"
+            [branchList]="branchList"
+            (handleFilterItemQuery)="handleFilterItemQuery($event)"
+        >
+        </app-item-query-list-filter>
+    </div>
+</div>

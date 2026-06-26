@@ -1,0 +1,64 @@
+<div class="panel p-2">
+    <div class="flex items-center justify-center">
+        <!-- <div class="relative ml-2 inline-flex align-middle">
+            <button type="button" [class.btn-success]="selectedPeriod === 'day'"
+                [class.btn-dark]="selectedPeriod !== 'day'" class="btn btn-sm ltr:rounded-r-none rtl:rounded-l-none"
+                (click)="selectedPeriod = 'day'; getCompanyBranchStockReport()">
+                Today
+            </button>
+            <button type="button" [class.btn-success]="selectedPeriod === 'month'"
+                [class.btn-dark]="selectedPeriod !== 'month'" class="btn btn-sm rounded-none"
+                (click)="selectedPeriod = 'month'; getCompanyBranchStockReport()">
+                Month
+            </button>
+            <button [class.btn-success]="selectedPeriod === 'year'" [class.btn-dark]="selectedPeriod !== 'year'"
+                type="button" class="btn btn-sm ltr:rounded-l-none rtl:rounded-r-none"
+                (click)="selectedPeriod = 'year'; getCompanyBranchStockReport()">
+                Year
+            </button>
+        </div> -->
+        <div class="ml-2">
+            <ng-select class="custom-multiselect-small" style="width: 200px" placeholder="Select Branch"
+                [clearable]="false" [items]="branchList" bindLabel="branchName" bindValue="branchId"
+                [(ngModel)]="selectedBranch" ngxTippy="Branch" (change)="onBranchChange($event)">
+            </ng-select>
+        </div>
+        <div class="relative ml-2 inline-flex align-middle">
+            <div class="flex w-full flex-wrap justify-around gap-7">
+                <div class="dropdown inline-flex">
+                    <button type="button" class="btn btn-primary ltr:rounded-r-none rtl:rounded-l-none btn-sm">
+                        {{ periodLabels[selectedPeriod] }}
+                    </button>
+                    <div hlMenu class="!flex">
+                        <button type="button" hlMenuButton
+                            class="btn dropdown-toggle btn-primary  btn-sm h-full border-l-[#4468fd] before:inline-block before:border-[5px] before:border-b-0 before:border-l-transparent before:border-r-transparent before:border-t-inherit before:border-t-white-light ltr:rounded-l-none rtl:rounded-r-none">
+                            <span class="sr-only">Toggle dropdown</span>
+                        </button>
+                        <ul *hlMenuItems @toggleAnimation class="top-full whitespace-nowrap ltr:right-0 rtl:left-0">
+                            <li><a href="javascript:;" *hlMenuItem (click)="setPeriod('day')">Day</a></li>
+                            <li><a href="javascript:;" *hlMenuItem (click)="setPeriod('week')">Week</a></li>
+                            <li><a href="javascript:;" *hlMenuItem (click)="setPeriod('month')">Month</a></li>
+                            <li><a href="javascript:;" *hlMenuItem (click)="setPeriod('monthToDate')">Month To Date</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div *ngIf="isLoading">
+    <div class="skeleton-loader" *ngFor="let item of [1, 2, 3, 4, 5, 6]"></div>
+</div>
+<app-top-tiles [companyStock]="companyStock" [selectedPeriod]="selectedPeriod" [loadFlags]="loadFlags"
+    *ngIf="companyStock != null"></app-top-tiles>
+<ng-container *ngIf="!isLoading">
+    <app-branch-incentive [companyList]="companyList"></app-branch-incentive>
+</ng-container>
+<div class="mb-6 mt-2 grid gap-6 xl:grid-cols-2" *ngIf="!isLoading && companyStock!=null">
+    <app-sales-graph [companyStock]="companyStock" [store]="store" [selectedPeriod]="selectedPeriod"
+        *ngIf="dashDataSet1 != null" [salesData]="dashDataSet1.monthlySales"
+        [selectedBranchDetails]="selectedBranchDetails"></app-sales-graph>
+    <app-top-customers [companyStock]="companyStock" [dashDataSet1]="dashDataSet1.topCustomerSales"
+        [selectedBranchDetails]="selectedBranchDetails"></app-top-customers>
+</div>

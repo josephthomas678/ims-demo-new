@@ -1,0 +1,57 @@
+<div class="fixed inset-0 z-[51] hidden bg-[black]/60 px-4 transition-[display]" [ngClass]="{ '!block': showFilter }"
+    (click)="showFilter = false"></div>
+<nav class="fixed bottom-0 top-0 z-[51] w-full max-w-[400px] bg-white p-4 shadow-[5px_0_25px_0_rgba(94,92,154,0.1)] transition-[right] duration-300 ltr:-right-[400px] rtl:-left-[400px] dark:bg-[#0e1726]"
+    [ngClass]="{ 'ltr:!right-0 rtl:!left-0': showFilter }">
+    <a href="javascript:;"
+        class="absolute bottom-0 top-0 my-auto flex h-10 w-12 cursor-pointer items-center justify-center bg-primary text-white ltr:-left-12 ltr:rounded-bl-full ltr:rounded-tl-full rtl:-right-12 rtl:rounded-br-full rtl:rounded-tr-full"
+        (click)="showFilter = !showFilter">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path opacity="0.5"
+                d="M21 15.9983V9.99826C21 7.16983 21 5.75562 20.1213 4.87694C19.3529 4.10856 18.175 4.01211 16 4H8C5.82497 4.01211 4.64706 4.10856 3.87868 4.87694C3 5.75562 3 7.16983 3 9.99826V15.9983C3 18.8267 3 20.2409 3.87868 21.1196C4.75736 21.9983 6.17157 21.9983 9 21.9983H15C17.8284 21.9983 19.2426 21.9983 20.1213 21.1196C21 20.2409 21 18.8267 21 15.9983Z"
+                fill="currentColor" />
+            <path
+                d="M8 3.5C8 2.67157 8.67157 2 9.5 2H14.5C15.3284 2 16 2.67157 16 3.5V4.5C16 5.32843 15.3284 6 14.5 6H9.5C8.67157 6 8 5.32843 8 4.5V3.5Z"
+                fill="currentColor" />
+            <path fill-rule="evenodd" clip-rule="evenodd"
+                d="M15.5483 10.4883C15.8309 10.7911 15.8146 11.2657 15.5117 11.5483L11.226 15.5483C10.9379 15.8172 10.4907 15.8172 10.2025 15.5483L8.48826 13.9483C8.18545 13.6657 8.16909 13.1911 8.45171 12.8883C8.73434 12.5855 9.20893 12.5691 9.51174 12.8517L10.7143 13.9741L14.4883 10.4517C14.7911 10.1691 15.2657 10.1855 15.5483 10.4883Z"
+                fill="currentColor" />
+        </svg>
+    </a>
+    <ng-scrollbar class="relative h-full overflow-x-hidden flex justify-center">
+        <div class="w-full max-w-lg"> <!-- Adjust width as needed -->
+            <div class="relative pb-5 text-center">
+                <a href="javascript:;"
+                    class="absolute top-0 opacity-30 hover:opacity-100 ltr:right-0 rtl:left-0 dark:text-white"
+                    (click)="showFilter = false">
+                    <icon-x class="h-5 w-5" />
+                </a>
+                <h4 class="mb-1 dark:text-white">Tally Export</h4>
+                <p class="text-white-dark text-justify">Set preferences that will filter for your tally export.</p>
+            </div>
+            <div class="mb-3 justify-center">
+                <span class="mb-2 text-sm leading-none text-primary font-bold ">Tally Export Settings</span>
+                <div class="flex items-center gap-3 mt-2 ">
+                    <label class="flex items-center space-x-2">
+                        <input type="checkbox" [(ngModel)]="isSalesInvoiceChecked" (change)="validateCheckbox('sales')"
+                            class="form-checkbox h-4 w-4 text-blue-600">
+                        <span class="text-sm">Sales Invoice</span>
+                    </label>
+                    <label class="flex items-center space-x-2">
+                        <input type="checkbox" [(ngModel)]="isReturnInvoiceChecked"
+                            (change)="validateCheckbox('return')" class="form-checkbox h-4 w-4 text-blue-600">
+                        <span class="text-sm">Return Invoice</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <div class="mt-3 flex gap-2 justify-center">
+                    <button class="btn btn-outline-success btn-sm" (click)="exportToTally()">TALLY EXPORT
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm w-28" (click)="showFilter = false">
+                        CLOSE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-scrollbar>
+</nav>

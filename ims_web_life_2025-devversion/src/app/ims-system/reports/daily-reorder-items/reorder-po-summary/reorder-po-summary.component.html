@@ -1,0 +1,152 @@
+<!-- FULL PAGE RFQ SUMMARY -->
+<div  class="min-h-screen w-full flex flex-col bg-gray-50">
+
+  <!-- HEADER -->
+  <div class="sticky top-0 z-20 flex items-center justify-between border-b bg-white px-6 py-4 shadow-sm">
+    <div>
+      <h2 class="text-xl font-semibold text-gray-800">RFQ Summary</h2>
+      <p class="text-sm text-gray-500">Vendor-wise quotation preview</p>
+    </div>
+
+    <button
+      (click)="closeSummary()"
+      class="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100"
+    >
+      ✕
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="flex-1 overflow-y-auto p-6">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <!-- ================= VENDOR LOOP ================= -->
+      <div *ngFor="let vendor of poData"
+           class="rounded-xl border bg-white shadow-sm overflow-hidden">
+
+        <!-- Vendor Header -->
+        <div class="flex justify-between items-center px-5 py-4 bg-gray-100 border-l-4 border-blue-600">
+          <div>
+            <p class="text-sm font-semibold text-gray-900 uppercase tracking-wide">
+              {{ getSupplierName(vendor.supplierId) }}
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+              {{ vendor.purchaseItems.length }} Items
+            </p>
+          </div>
+
+          <div class="text-right">
+            <p class="text-xs text-gray-500">Vendor Total</p>
+            <p class="text-xl font-bold text-blue-700">
+              {{ getVendorTotal(vendor) | number:'1.2-2' }}
+            </p>
+          </div>
+        </div>
+
+        <!-- TABLE HEADER -->
+        <div class="grid grid-cols-12 gap-2 px-5 py-3 text-xs font-semibold text-gray-500 border-b bg-gray-50">
+          <div class="col-span-4">Item</div>
+          <div class="col-span-3">Details</div>
+          <div class="col-span-1 text-center">Qty</div>
+          <div class="col-span-2 text-right">Unit Price</div>
+          <div class="col-span-2 text-right">Total</div>
+        </div>
+
+        <!-- ITEMS -->
+        <div *ngFor="let pi of vendor.purchaseItems"
+             class="grid grid-cols-12 gap-2 px-5 py-3 text-sm border-b hover:bg-gray-50">
+
+          <!-- ITEM -->
+          <div class="col-span-4 flex flex-col">
+            <span class="font-semibold text-gray-900">
+              {{ pi.purchaseorderitemId.itemasterNumber }}
+            </span>
+
+            <span class="text-xs text-gray-400 mt-1">
+              {{ pi.purchaseorderitemId.itemasterName }}
+            </span>
+          </div>
+
+          <!-- DETAILS -->
+          <div class="col-span-3 text-xs text-gray-500 flex items-center">
+            {{ pi.purchaseorderitemId.brandName }} • {{ pi.purchaseorderitemId.typeName }}
+          </div>
+
+<!-- QTY (Editable) -->
+<div class="col-span-1 flex items-center justify-center">
+  <input
+    type="number"
+    min="1"
+    class="w-16 text-center border rounded px-1 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+    [(ngModel)]="pi.purchaseitemQuantity"
+    (ngModelChange)="updateItemTotal(pi)"
+  />
+</div>
+
+<!-- UNIT PRICE (Editable) -->
+<div class="col-span-2 flex items-center justify-end">
+  <input
+    type="number"
+    min="0"
+    step="0.01"
+    class="w-24 text-right border rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+    [(ngModel)]="pi.purchaseitemUnitcost"
+    (ngModelChange)="updateItemTotal(pi)"
+  />
+</div>
+
+<!-- TOTAL (Auto Calculated) -->
+<div class="col-span-2 text-right font-semibold text-gray-900 flex items-center justify-end">
+  {{ pi.totalCost | number:'1.2-2' }}
+</div>
+
+        </div>
+
+      </div>
+      <!-- ================= END VENDOR LOOP ================= -->
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="sticky bottom-0 flex items-center justify-between border-t bg-white px-6 py-4 shadow-inner">
+
+    <!-- GRAND TOTAL -->
+    <div>
+      <p class="text-sm text-gray-500">Grand Total</p>
+      <p class="text-xl font-bold text-gray-900">
+        {{ getGrandTotal() | number:'1.2-2' }}
+      </p>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="flex gap-3">
+
+      <button
+        (click)="closeSummary()"
+        class="rounded-lg border px-5 py-2 hover:bg-gray-50"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2 text-white"
+        [ngClass]="{
+          'cursor-not-allowed bg-blue-300': issubmit,
+          'hover:bg-blue-700': !issubmit
+        }"
+        (click)="confirmandsend()"
+        [disabled]="issubmit"
+      >
+        <span *ngIf="!issubmit">Confirm & Send</span>
+
+        <span *ngIf="issubmit" class="flex items-center gap-2">
+          <i class="fas fa-spinner fa-spin"></i>
+          Sending...
+        </span>
+      </button>
+
+    </div>
+  </div>
+
+</div>

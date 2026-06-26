@@ -1,0 +1,372 @@
+<div class="panel mb-1 overflow-hidden">
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 xl:grid-cols-3">
+        <div class="text-lg font-bold">Branch Incentive Summary</div>
+        <div></div>
+        <div class="mb-5 flex w-full px-2 md:mb-0" *ngIf="userRoleLevel != 5 && branchList.length > 0">
+            <ng-select
+                [(ngModel)]="incentiveBranch"
+                (change)="onIncentiveBranchselect()"
+                [selectOnTab]="true"
+                class="custom-multiselect-small w-full"
+                appendTo="body"
+            >
+                <ng-option value="0">Select Branch</ng-option>
+                <ng-option *ngFor="let branch of branchList; trackBy: trackByBranchId" [value]="branch.branchId">
+                    {{ branch.branchName | titlecase }}
+                </ng-option>
+            </ng-select>
+        </div>
+        <div class="mb-5 flex w-full justify-end">
+            <div *ngIf="userRoleLevel == 5" class="ml-2 h-8 w-8 overflow-hidden" style="cursor: pointer" (click)="showEmployeeWallet()">
+                <img src="/assets/images/wallet.png" alt="image" class="h-full w-full object-cover" />
+            </div>
+        </div>
+    </div>
+    <hr class="mb-2 mt-2" />
+    <table *ngIf="branchIncentiveData">
+        <thead>
+            <tr>
+                <ng-container *ngFor="let targets of branchIncentiveData.incentivePeriods[0].inmpTarget; let j = index">
+                    <th class="text-center">
+                        {{ targets.inmmtFactorType === 0 ? 'Rev Target' : 'GP Target'
+                        }}<span class="badge ml-2 mr-2 bg-danger" ngxTippy="Mandatory For Incentive" *ngIf="targets.inmmtMandatoryFlag">M</span>
+                    </th>
+                    <th class="text-center">
+                        {{ targets.inmmtFactorType === 0 ? 'Rev Forecast' : 'GP Forecast' }}
+                    </th>
+                </ng-container>
+                <th class="text-center">Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <ng-container *ngFor="let emp of branchIncentiveData.incentivePeriods; trackBy: trackByEmpId">
+                <tr>
+                    <ng-container *ngFor="let targets of emp.inmpTarget; let j = index">
+                        <td class="text-center" [ngClass]="{ 'odd-row': j % 2 !== 0, 'even-row': j % 2 === 0 }">
+                            <ngx-gauge
+                                [size]="130"
+                                type="arch"
+                                [thick]="20"
+                                cap="butt"
+                                [thresholds]="targets.threshold"
+                                [min]="0"
+                                [margin]="12"
+                                label=""
+                                [max]="100"
+                                [value]="targets.inmtFactorAcheivePercentage"
+                                cap="butt"
+                                [markers]="targets.markerConfig"
+                            >
+                                <ngx-gauge-value>
+                                    <span style="font-size: 10px">{{ targets.inmtFactorAcheivePercentage | number : '1.2-2' }}%</span>
+                                </ngx-gauge-value>
+                            </ngx-gauge>
+                            <br /><span style="font-size: 11px; font-weight: 700"
+                                >AED {{ targets.inmmtFactorTargetAchived | number : '1.2-2' }} / AED {{ targets.inmmtFactorTarget | number : '1.2-2' }}</span
+                            >
+                        </td>
+                        <td class="text-center" [ngClass]="{ 'odd-row': j % 2 !== 0, 'even-row': j % 2 === 0 }">
+                            <ngx-gauge
+                                [size]="130"
+                                type="arch"
+                                [thick]="20"
+                                cap="butt"
+                                [thresholds]="targets.threshold"
+                                [min]="0"
+                                [margin]="12"
+                                label=""
+                                [max]="100"
+                                [value]="targets.inmmtTargetForecast"
+                                cap="butt"
+                                [markers]="targets.markerConfig"
+                            >
+                                <ngx-gauge-value>
+                                    <span style="font-size: 10px">{{ targets.inmmtTargetForecast | number : '1.2-2' }}%</span>
+                                </ngx-gauge-value>
+                            </ngx-gauge>
+                        </td>
+                    </ng-container>
+                    <td class="text-center">
+                        <svg
+                            (click)="viewTargetDetails(emp)"
+                            style="cursor: pointer; display: inline"
+                            width="18"
+                            height="18"
+                            class="ml-2"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                opacity="0.5"
+                                d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                fill="#1C274C"
+                            />
+                            <path
+                                d="M12 7.75C11.3787 7.75 10.875 8.25368 10.875 8.875C10.875 9.28921 10.5392 9.625 10.125 9.625C9.71079 9.625 9.375 9.28921 9.375 8.875C9.375 7.42525 10.5503 6.25 12 6.25C13.4497 6.25 14.625 7.42525 14.625 8.875C14.625 9.58584 14.3415 10.232 13.883 10.704C13.7907 10.7989 13.7027 10.8869 13.6187 10.9708C13.4029 11.1864 13.2138 11.3753 13.0479 11.5885C12.8289 11.8699 12.75 12.0768 12.75 12.25V13C12.75 13.4142 12.4142 13.75 12 13.75C11.5858 13.75 11.25 13.4142 11.25 13V12.25C11.25 11.5948 11.555 11.0644 11.8642 10.6672C12.0929 10.3733 12.3804 10.0863 12.6138 9.85346C12.6842 9.78321 12.7496 9.71789 12.807 9.65877C13.0046 9.45543 13.125 9.18004 13.125 8.875C13.125 8.25368 12.6213 7.75 12 7.75Z"
+                                fill="#1C274C"
+                            />
+                            <path
+                                d="M12 17C12.5523 17 13 16.5523 13 16C13 15.4477 12.5523 15 12 15C11.4477 15 11 15.4477 11 16C11 16.5523 11.4477 17 12 17Z"
+                                fill="#1C274C"
+                            />
+                        </svg>
+                    </td>
+                </tr>
+            </ng-container>
+        </tbody>
+    </table>
+    <hr class="mb-2 mt-2" />
+    <div class="text-lg font-bold">Individual Incentive Summary</div>
+    <hr class="mb-4 mt-2" />
+    <div class="table-container" *ngIf="userIncentiveData && userIncentiveData.incentivePeriods">
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <ng-container *ngFor="let targets of userIncentiveData.incentivePeriods[0].inmpTarget; let j = index">
+                        <th class="text-center">
+                            {{ targets.inmmtFactorType === 0 ? 'Rev Target' : 'GP Target'
+                            }}<span class="badge ml-2 mr-2 bg-danger" ngxTippy="Mandatory For Incentive" *ngIf="targets.inmmtMandatoryFlag">M</span>
+                        </th>
+                        <th class="text-center">
+                            {{ targets.inmmtFactorType === 0 ? 'Rev Forecast' : 'GP Forecast' }}
+                        </th>
+                    </ng-container>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngFor="let emp of userIncentiveData.incentivePeriods; trackBy: trackByEmpId">
+                    <tr>
+                        <td>
+                            <label for="v_number" style="display: flex" *ngIf="emp.inmpUser"
+                                >{{ emp.inmpUser.userName | titlecase
+                                }}<svg
+                                    (click)="viewTargetDetails(emp)"
+                                    style="cursor: pointer"
+                                    width="18"
+                                    height="18"
+                                    class="ml-2"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        opacity="0.5"
+                                        d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                                        fill="#1C274C"
+                                    />
+                                    <path
+                                        d="M12 7.75C11.3787 7.75 10.875 8.25368 10.875 8.875C10.875 9.28921 10.5392 9.625 10.125 9.625C9.71079 9.625 9.375 9.28921 9.375 8.875C9.375 7.42525 10.5503 6.25 12 6.25C13.4497 6.25 14.625 7.42525 14.625 8.875C14.625 9.58584 14.3415 10.232 13.883 10.704C13.7907 10.7989 13.7027 10.8869 13.6187 10.9708C13.4029 11.1864 13.2138 11.3753 13.0479 11.5885C12.8289 11.8699 12.75 12.0768 12.75 12.25V13C12.75 13.4142 12.4142 13.75 12 13.75C11.5858 13.75 11.25 13.4142 11.25 13V12.25C11.25 11.5948 11.555 11.0644 11.8642 10.6672C12.0929 10.3733 12.3804 10.0863 12.6138 9.85346C12.6842 9.78321 12.7496 9.71789 12.807 9.65877C13.0046 9.45543 13.125 9.18004 13.125 8.875C13.125 8.25368 12.6213 7.75 12 7.75Z"
+                                        fill="#1C274C"
+                                    />
+                                    <path
+                                        d="M12 17C12.5523 17 13 16.5523 13 16C13 15.4477 12.5523 15 12 15C11.4477 15 11 15.4477 11 16C11 16.5523 11.4477 17 12 17Z"
+                                        fill="#1C274C"
+                                    />
+                                </svg>
+                            </label>
+                        </td>
+                        <ng-container *ngFor="let targets of emp.inmpTarget; let j = index">
+                            <td class="text-center" [ngClass]="{ 'odd-row': j % 2 !== 0, 'even-row': j % 2 === 0 }">
+                                <ngx-gauge
+                                    [size]="100"
+                                    type="arch"
+                                    [thick]="12"
+                                    cap="butt"
+                                    [thresholds]="targets.threshold"
+                                    [min]="0"
+                                    [margin]="15"
+                                    label=""
+                                    [max]="100"
+                                    [value]="targets.inmtFactorAcheivePercentage"
+                                    cap="butt"
+                                    [markers]="targets.markerConfig"
+                                >
+                                    <ngx-gauge-value>
+                                        <span style="font-size: 10px"> {{ targets.inmmtFactorType === 0 ? 'Rev' : 'GP' }}</span>
+                                    </ngx-gauge-value>
+                                </ngx-gauge>
+                            </td>
+                            <td class="text-center" [ngClass]="{ 'odd-row': j % 2 !== 0, 'even-row': j % 2 === 0 }">
+                                <ngx-gauge
+                                    [size]="100"
+                                    type="arch"
+                                    [thick]="12"
+                                    cap="butt"
+                                    [thresholds]="targets.threshold"
+                                    [min]="0"
+                                    [margin]="15"
+                                    label=""
+                                    [max]="100"
+                                    [value]="targets.inmmtTargetForecast"
+                                    cap="butt"
+                                    [markers]="targets.markerConfig"
+                                >
+                                    <ngx-gauge-value>
+                                        <span style="font-size: 10px"> {{ targets.inmmtFactorType === 0 ? 'Rev' : 'GP' }}</span>
+                                    </ngx-gauge-value>
+                                </ngx-gauge>
+                            </td>
+                        </ng-container>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
+    </div>
+</div>
+<modal #targetModal class="modal-top animate animate-slide-in-down call-view extra-large-modal">
+    <ng-template #modalHeader>
+        <div class="!font-medium">
+            Incentive Details -
+            <b class="text-primary" *ngIf="selectedIncentiveData?.inmpUser">{{ selectedIncentiveData?.inmpUser?.userName | titlecase }}</b>
+        </div>
+        <p class="ml-4 break-all">Detailed Target Parameters are shown below</p>
+    </ng-template>
+    <ng-template #modalBody>
+        <div class="table-responsive table-container">
+            <table class="table-striped">
+                <tbody *ngFor="let target of selectedIncentiveData?.inmpTarget; trackBy: trackByTargetId">
+                    <tr>
+                        <td>{{ target.inmmtFactorType === 0 ? 'Revenue Target' : 'GP Target' }}</td>
+                        <td>
+                            <div class="flex flex-col rounded-md border border-[#e0e6ed] dark:border-[#1b2e4b]">
+                                <div
+                                    class="border-b border-[#e0e6ed] px-4 py-2.5 dark:border-[#1b2e4b]"
+                                    *ngFor="let dist of target.inmmtDistribution; let j = index"
+                                >
+                                    {{ 'Tier ' + (j + 1) }} - AED {{ dist.inmDistributionAchived | number : '1.2-2' }}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">Current Achieved : AED {{ target.inmmtFactorTargetAchived | number : '1.2-2' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+</modal>
+<modal
+    #walletModal
+    class="modal-top animate animate-slide-in-down extra-large-modal call-view"
+    [closeOnOutsideClick]="false"
+    style="max-inline-size: 190vw; background-color: rgb(240, 241, 247)"
+>
+    <ng-template #modalHeader>
+        <div class="flex !font-medium">
+            <div class="ml-2 mr-2 h-6 w-6 overflow-hidden" style="cursor: pointer">
+                <img src="/assets/images/wallet.png" alt="image" class="h-full w-full object-cover" />
+            </div>
+            Incentive Wallet - &nbsp;<b *ngIf="currentEmployee">{{ currentEmployee.empName }}</b>
+        </div>
+        <hr />
+    </ng-template>
+    <ng-template #modalBody *ngIf="currentEmployee">
+        <div class="grid grid-cols-4 gap-2">
+            <div class="rounded-md bg-white px-4 py-2.5 shadow dark:bg-[#060818]">
+                <span class="mb-4 flex items-center justify-between dark:text-white"
+                    >{{ monthName }} Eligible Amount
+                    <svg class="h-4 w-4 text-success" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 15L12 9L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <div class="btn w-full border-0 bg-[#ebedf2] py-1 text-base text-[#515365] shadow-none dark:bg-black dark:text-[#bfc9d4]">
+                    AED {{ currentEmployee.walletLastMonthAmount | number : '1.2-2' }}
+                </div>
+            </div>
+            <div class="rounded-md bg-white px-4 py-2.5 shadow dark:bg-[#060818]">
+                <span class="mb-4 flex items-center justify-between dark:text-white"
+                    >Total Eligible Amount
+                    <svg class="h-4 w-4 text-success" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 15L12 9L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <div class="btn w-full border-0 bg-[#ebedf2] py-1 text-base text-[#515365] shadow-none dark:bg-black dark:text-[#bfc9d4]">
+                    AED {{ currentEmployee.totalEligible | number : '1.2-2' }}
+                </div>
+            </div>
+            <div class="rounded-md bg-white px-4 py-2.5 shadow dark:bg-[#060818]">
+                <span class="mb-4 flex items-center justify-between text-danger"
+                    >Amount On Hold
+                    <svg class="h-4 w-4 text-success" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 15L12 9L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <div class="btn w-full border-0 bg-[#ebedf2] py-1 text-base text-[#515365] shadow-none dark:bg-black dark:text-[#bfc9d4]">
+                    AED {{ currentEmployee.totalOnHold | number : '1.2-2' }}
+                </div>
+            </div>
+            <div class="rounded-md bg-white px-4 py-2.5 shadow dark:bg-[#060818]">
+                <span class="mb-4 flex items-center justify-between text-success"
+                    >Qualified Amount
+                    <svg class="h-4 w-4 text-success" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 15L12 9L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <div class="btn w-full border-0 bg-[#ebedf2] py-1 text-base text-[#515365] shadow-none dark:bg-black dark:text-[#bfc9d4]">
+                    <b> AED {{ currentEmployee.totalQualified | number : '1.2-2' }} </b>
+                </div>
+            </div>
+        </div>
+        <hr class="mb-2 mt-2" />
+        <div class="table-responsive table-container">
+            <table class="table-striped">
+                <thead>
+                    <tr>
+                        <th colspan="16" class="text-center text-primary"><b>Transaction History</b></th>
+                    </tr>
+                    <tr>
+                        <th>Transaction Date</th>
+                        <th>Eligible Month</th>
+                        <th class="text-center">Transaction Type</th>
+                        <th class="text-right">Transaction Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="scrollable-tbody">
+                    <tr *ngFor="let transactions of currentEmployee.walletTransaction; trackBy: trackByTransactionId">
+                        <td>{{ transactions.incWalletCreatedOn | date : 'dd-MM-yyyy' }}</td>
+                        <td *ngIf="transactions.incWalletMonth != null">
+                            {{ (transactions.incWalletMonth.incentiveMonth < 10 ? '0' : '') + transactions.incWalletMonth.incentiveMonth }}/{{
+                                transactions.incWalletMonth.incentiveYearMasterId.incentiveYear
+                            }}
+                        </td>
+                        <td *ngIf="transactions.incWalletPeriod != null">
+                            {{ (transactions.incWalletPeriod.inmpMonth < 10 ? '0' : '') + transactions.incWalletPeriod.inmpMonth }}/{{
+                                transactions.incWalletPeriod.inmpYear
+                            }}
+                        </td>
+                        <td class="text-center">
+                            <span *ngIf="!transactions.incWalletTransactionType" class="badge bg-info">Credit</span>
+                            <span *ngIf="transactions.incWalletTransactionType" class="badge bg-success">Debit</span>
+                        </td>
+                        <td class="text-right">
+                            <label *ngIf="!transactions.incWalletTransactionType" class="text-info"
+                                >AED {{ transactions.incWalletAmount | number : '1.2-2' }}</label
+                            >
+                            <label *ngIf="transactions.incWalletTransactionType" class="text-success"
+                                >- AED {{ transactions.incWalletAmount | number : '1.2-2' }}</label
+                            >
+                        </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-right">
+                            Total Incentive Gained Till Now: <b class="ml-2">AED {{ currentEmployee.walletTotalAmount | number : '1.2-2' }}</b>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-right">
+                            Total Incentive Gained Against Collection: <b class="ml-2">AED {{ currentEmployee.walletAchivedAmount | number : '1.2-2' }}</b>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-right">
+                            Total Incentive Paid Until Now: <b class="ml-2 text-success">AED {{ currentEmployee.totalPaid | number : '1.2-2' }}</b>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </ng-template>
+</modal>

@@ -1,0 +1,407 @@
+<div class="min-h-screen bg-gray-100 p-6">
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-800">RFQ WIP Basket</h1>
+            <p class="text-sm text-gray-500">Inventory > Reorder Planning > RFQ Basket</p>
+        </div>
+
+        <div class="flex gap-3">
+            <!-- <button class="rounded-lg border bg-white px-4 py-2 hover:bg-gray-50">+ Add More Items</button> -->
+            <!-- <button class="rounded-lg border bg-white px-4 py-2 hover:bg-gray-50">Export List</button> -->
+            <button class="rounded-lg bg-black px-4 py-2 text-white" (click)="viewSelectedSummary()">Send RFQ</button>
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="mb-6 grid grid-cols-3 rounded-xl bg-white p-4 shadow">
+        <div>
+            <p class="text-sm text-gray-500">Total Line Items in Basket</p>
+            <h2 class="text-xl font-semibold">{{ items.length }}</h2>
+        </div>
+        <div>
+            <p class="text-sm text-gray-500">Total Required Quantity</p>
+            <h2 class="text-xl font-semibold">{{ totalitemsQuantity }}</h2>
+        </div>
+        <div>
+            <p class="text-sm text-gray-500">Estimated Purchase Value</p>
+            <h2 class="text-xl font-semibold">{{ totalPurchasedValue | number : '1.2-2' }}</h2>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-visible rounded-xl bg-white shadow">
+        <table class="w-full text-left">
+            <!-- Header -->
+            <thead class="bg-gray-100 text-sm text-gray-600">
+                <tr>
+                    <!-- <th class="p-3"><input type="checkbox" /></th> -->
+                    <th class="p-3">Item Name</th>
+                    <th class="p-3">Part Number</th>
+                    <th class="p-3">Req. Qty</th>
+                    <th class="p-3">Last Price</th>
+                    <th class="p-3">Last Purchase</th>
+                    <th class="p-3">Vendor Selection</th>
+                    <th class="p-3 text-right">Actions</th>
+                </tr>
+            </thead>
+
+            <!-- Body -->
+            <tbody class="text-sm">
+                <tr *ngFor="let item of items; let i = index" class="border-t">
+                    <!-- <td class="p-3">
+                        <input type="checkbox" [(ngModel)]="item.isselected" />
+                    </td> -->
+
+                    <td class="p-3">
+                        <div class="flex flex-col">
+                            <span class="font-medium text-gray-800">
+                                {{ item?.salesReorderItemaster?.itemasterName }}
+                            </span>
+
+                            <span class="text-xs text-gray-500">
+                                {{ item?.salesReorderItemaster?.brandName }} •
+                                {{ item?.salesReorderItemaster?.typeName }}
+                            </span>
+                        </div>
+                    </td>
+
+                    <td class="p-3 text-gray-500">
+                        {{ item?.salesReorderItemaster?.itemasterNumber }}
+                    </td>
+
+                    <td class="p-3">
+                        <input type="number" [(ngModel)]="item.qty" class="w-20 rounded border px-2 py-1" />
+                    </td>
+
+                    <td class="p-3">{{ item.price | number : '1.2-2' }}</td>
+
+                    <td class="p-3">
+                        <div class="flex cursor-pointer items-center gap-1">
+                            {{ item?.costsheetApprovedDate | date : 'dd-MM-yyyy' }}
+                            ▼
+                        </div>
+                    </td>
+
+                    <!-- <td class="p-3 relative">
+
+            <div class="text-gray-400 text-xs mb-1"
+                 *ngIf="!item.showVendors">
+              No vendors selected
+            </div>
+
+            <button (click)="toggleVendor(i)"
+                    class="px-3 py-1 border rounded hover:bg-gray-50">
+              + Add Vendor
+            </button>
+
+            
+            <div *ngIf="item.showVendors" class="absolute z-[999] right-0 top-full mt-2 w-80 bg-white border rounded-xl shadow-xl max-h-80 overflow-y-auto">
+              <div class="p-3 text-sm text-gray-600 border-b">
+                Select vendors to request quotations
+              </div>
+
+              <div *ngFor="let vendor of item.vendors"
+                   class="p-3 border-b hover:bg-gray-50">
+
+                <label class="flex items-start gap-2 cursor-pointer">
+
+                  <input type="checkbox"
+                         [(ngModel)]="vendor.selected"
+                         class="mt-1">
+
+                  <div>
+                    <p class="font-medium text-gray-800">
+                      {{ vendor.supplierName }}
+                    </p>
+
+                    <div
+                         class="flex gap-6 text-xs text-gray-500 mt-1">
+
+                      <div>
+                        <p>Last Price</p>
+                        <p class="text-gray-800 font-medium">
+                          {{ vendor.avgUnitCost | number : '1.2-2' }}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p>Quantity</p>
+                        <p class="text-gray-800 font-medium">
+                          {{ vendor.totalQuantity | number : '1.2-2' }}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p>Date</p>
+                        <p class="text-gray-800 font-medium">
+                          {{ vendor.lastPurchaseDate | date:'MMM d, y' }}
+                        </p>
+                      </div>
+
+                    </div>
+
+                  </div>
+                </label>
+
+              </div>
+
+            </div>
+
+          </td> -->
+                    <td class="relative p-3">
+                        <!-- ✅ Selected Vendors -->
+                        <div class="mb-2 flex flex-wrap items-center gap-2">
+                            <ng-container *ngIf="getSelectedVendors(item)?.length > 0; else noVendor">
+                                <!-- Primary Vendor -->
+                                <ng-container *ngFor="let v of getSelectedVendors(item); let idx = index">
+                                    <span
+                                        class="flex items-center gap-1 rounded-md border px-2 py-1 text-[11px]"
+                                        [ngClass]="
+                                            idx === 0 ? 'border-green-200 bg-green-50 font-medium text-green-700' : 'border-gray-200 bg-gray-100 text-gray-700'
+                                        "
+                                    >
+                                        <!-- Crown for primary -->
+                                        <span *ngIf="idx === 0">⭐</span>
+
+                                        {{ v.supplierName }}
+
+                                        <!-- Remove -->
+                                        <button class="ml-1 text-gray-400 hover:text-red-500" (click)="removeVendor(item, v, $event)">✕</button>
+                                    </span>
+                                </ng-container>
+
+                                <!-- Count -->
+                                <span class="ml-1 text-[11px] text-gray-400"> {{ getSelectedVendors(item).length }} selected </span>
+                            </ng-container>
+
+                            <!-- No Vendor -->
+                            <ng-template #noVendor>
+                                <span class="text-xs italic text-gray-400"> No vendors selected </span>
+                            </ng-template>
+                        </div>
+
+                        <!-- ✅ Action Button -->
+                        <button (click)="toggleVendor(i, $event)" class="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800">
+                            <span class="text-sm">＋</span>
+                            <span>
+                                {{ getSelectedVendors(item)?.length ? 'Edit Vendors' : 'Add Vendors' }}
+                            </span>
+                        </button>
+
+                        <!-- Dropdown -->
+                        <div
+                            *ngIf="item.showVendors"
+                            (click)="$event.stopPropagation()"
+                            class="vendor-dropdown absolute right-0 top-full z-[999] mt-2 max-h-80 w-80 overflow-y-auto rounded-xl border bg-white shadow-xl"
+                        >
+<!-- Header -->
+<div class="flex items-center justify-between border-b p-3">
+    <span class="text-sm font-medium text-gray-700"> Select Vendors </span>
+
+    <button (click)="closeVendorDropdown(item, $event)"
+        class="text-lg leading-none text-gray-400 hover:text-gray-700">✕</button>
+</div>
+
+<!-- 🔍 NEW: Search Box -->
+<div class="p-2 border-b">
+    <ng-select
+        class="custom-multiselect-small w-60"
+        appendTo="body"
+        [items]="supplierList"
+        bindLabel="supplierDisplayName"
+        bindValue="supplierId"
+        [(ngModel)]="item.selectedSuppliers"
+        [multiple]="true"
+        placeholder="Select Vendors"
+        [closeOnSelect]="false"
+        [searchable]="true"
+        (change)="onSupplierChange($event,i)"
+    >
+    </ng-select>
+</div>
+
+                            <div *ngFor="let vendor of item.vendors" class="border-b p-3 hover:bg-gray-50">
+                                <label class="flex cursor-pointer items-start gap-2">
+                                    <input type="checkbox" [(ngModel)]="vendor.selected" class="mt-1" />
+
+                                    <div>
+                                        <p class="font-medium text-gray-800">
+                                            {{ vendor.supplierName }}
+                                        </p>
+
+                                        <div class="mt-1 flex gap-6 text-xs text-gray-500">
+                                            <div>
+                                                <p>Price</p>
+                                                <p class="font-medium text-gray-800">
+                                                    {{ vendor.avgUnitCost | number : '1.2-2' }}
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <p>Qty</p>
+                                                <p class="font-medium text-gray-800">
+                                                    {{ vendor.totalQuantity }}
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <p>Date</p>
+                                                <p class="font-medium text-gray-800">
+                                                    {{ vendor.lastPurchaseDate | date : 'MMM d, y' }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </td>
+                    <!-- Delete -->
+                    <td class="p-3 text-right">
+                        <button class="text-red-500 hover:text-red-700">🗑</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- BACKDROP -->
+<div *ngIf="showSummary" class="fixed inset-0 z-40 bg-black/40" (click)="closeSummary()"></div>
+
+<!-- DRAWER -->
+<div *ngIf="showSummary" class="fixed right-0 top-0 z-50 flex h-full w-[520px] flex-col bg-white shadow-2xl">
+    <!-- HEADER (Sticky) -->
+    <div class="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-5 py-4">
+        <div>
+            <h2 class="text-lg font-semibold text-gray-800">RFQ Summary</h2>
+            <p class="text-xs text-gray-500">Vendor-wise quotation preview</p>
+        </div>
+
+        <button
+            (click)="closeSummary()"
+            class="flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-black"
+        >
+            ✕
+        </button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="flex-1 space-y-5 overflow-y-auto bg-gray-50 p-4">
+        <!-- Vendor Card -->
+<div class="flex-1 space-y-6 overflow-y-auto bg-gray-50 p-4">
+
+  <!-- Vendor -->
+  <div *ngFor="let vendor of vendorSummary"
+       class="rounded-xl border bg-white shadow-sm overflow-hidden">
+
+    <!-- Vendor Header -->
+    <div class="flex justify-between items-center px-4 py-3 bg-gray-100 border-l-4 border-blue-600">
+      <div>
+        <p class="text-sm font-semibold text-gray-900 uppercase tracking-wide">
+          {{ vendor.supplierName }}
+        </p>
+        <p class="text-[11px] text-gray-500">
+          {{ vendor.items.length }} Items
+        </p>
+      </div>
+
+      <div class="text-right">
+        <p class="text-xs text-gray-500">Vendor Total</p>
+        <p class="text-lg font-bold text-blue-700">
+          {{ vendor.totalValue | number:'1.2-2' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Table Header -->
+    <div class="grid grid-cols-12 px-4 py-2 text-[11px] font-semibold text-gray-500 border-b bg-gray-50">
+      <div class="col-span-4">Item</div>
+      <div class="col-span-3">Details</div>
+      <div class="col-span-1 text-center">Qty</div>
+      <div class="col-span-2 text-right">Unit Price</div>
+      <div class="col-span-2 text-right">Total</div>
+    </div>
+
+    <!-- Items -->
+    <div *ngFor="let item of vendor.items"
+         class="grid grid-cols-12 px-4 py-3 text-sm border-b hover:bg-gray-50">
+
+      <!-- Item -->
+<!-- Item (Part No + Name) -->
+<div class="col-span-4 flex flex-col">
+  
+  <!-- Part Number (Primary) -->
+  <span class="text-sm font-semibold text-gray-900 tracking-wide">
+    {{ item.partnumber }}
+  </span>
+
+  <!-- Item Name (Secondary - smaller) -->
+  <span class="text-[11px] text-gray-400 mt-[2px] leading-tight">
+    {{ item.name }}
+  </span>
+
+</div>
+
+      <!-- Brand + Type -->
+      <div class="col-span-3 text-xs text-gray-500">
+        {{ item.brand }} • {{ item.type }}
+      </div>
+
+      <!-- Qty -->
+      <div class="col-span-1 text-center font-medium text-blue-600">
+        {{ item.qty }}
+      </div>
+
+      <!-- Unit Price -->
+      <div class="col-span-2 text-right text-gray-700">
+        {{ item.price | number:'1.2-2' }}
+      </div>
+
+      <!-- Total -->
+      <div class="col-span-2 text-right font-semibold text-gray-900">
+        {{ item.qty * item.price | number:'1.2-2' }}
+      </div>
+    </div>
+
+  </div>
+</div>
+    </div>
+
+    <!-- FOOTER (Sticky) -->
+    <div class="sticky bottom-0 flex items-center justify-between border-t bg-white p-4">
+        <!-- Grand Total -->
+        <div>
+            <p class="text-xs text-gray-500">Grand Total</p>
+            <p class="text-lg font-semibold text-gray-800">
+                {{ getGrandTotal() | number : '1.2-2' }}
+            </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-2">
+            <button (click)="closeSummary()" class="rounded-lg border px-4 py-2 hover:bg-gray-50">Cancel</button>
+
+            <!-- <button class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow" (click)="confirmandsend()" [(disabled)]="issubmit">
+        Confirm & Send
+      </button> -->
+            <button
+                class="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-white shadow"
+                [ngClass]="{
+                    'cursor-not-allowed bg-blue-300': issubmit,
+                    'hover:bg-blue-700': !issubmit
+                }"
+                (click)="confirmandsend()"
+                [disabled]="issubmit"
+            >
+                <span *ngIf="!issubmit">Confirm & Send</span>
+
+                <span *ngIf="issubmit" class="flex items-center gap-2">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Sending...
+                </span>
+            </button>
+        </div>
+    </div>
+</div>

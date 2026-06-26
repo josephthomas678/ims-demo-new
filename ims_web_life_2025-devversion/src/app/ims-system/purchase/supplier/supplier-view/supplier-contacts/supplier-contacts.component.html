@@ -1,0 +1,212 @@
+<div>
+    <div *ngIf="contactList.length==0">
+        <h6 class="text-[15px] font-bold text-[#515365] dark:text-white-dark">
+            <div>
+                No Multiple Contact Added
+            </div>
+        </h6>
+    </div>
+    <div *ngIf="contactList.length>0">
+        <h6 class="text-[15px] font-bold text-[#515365] dark:text-white-dark">
+            <div class="xs:grid-cols-1 grid grid-cols-1 gap-1 sm:grid-cols-1 md:grid-cols-5 xl:grid-cols-5">
+                <div class="mb-1 md:col-span-3 xl:col-span-3">
+                    <table *ngIf="contactList.length > 0">
+                        <thead>
+                            <tr>
+                                <th>Sl.No</th>
+                                <th>Contact Name</th>
+                                <th>Contact Phone Number</th>
+                                <th>Contact Email</th>
+                                <th class="!text-center">Action</th>
+                                <th class="!text-center">Primary</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let data of contactList; let i = index">
+                                <td>{{ i+1 }}</td>
+                                <td>{{
+                                    data.supplierContactSalutation==1?'Mr':'Mrs'
+                                    }} &nbsp; {{ data.supplierContactName | titlecase }}</td>
+                                <td>+{{ data.supplierContactCountryCode}} &nbsp; {{
+                                    data.supplierContactPhone}}
+                                </td>
+                                <td>{{ data.supplierContactEmail || '-' }}</td>
+                                <td class="text-center">
+                                    <ul class="flex items-center justify-center gap-2">
+                                        <li>
+                                            <a href="javascript:;" x-tooltip="Delete"
+                                                (click)="delete_contact(data.suppliercontactId)">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5"
+                                                        stroke-linecap="round" />
+                                                    <path
+                                                        d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5"
+                                                        stroke="currentColor" stroke-width="1.5"
+                                                        stroke-linecap="round" />
+                                                    <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor"
+                                                        stroke-width="1.5" stroke-linecap="round" />
+                                                    <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor"
+                                                        stroke-width="1.5" stroke-linecap="round" />
+                                                    <path opacity="0.5"
+                                                        d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6"
+                                                        stroke="currentColor" stroke-width="1.5" />
+                                                </svg>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </td>
+                                <td class="text-center">
+                                    <ul class="flex items-center justify-center gap-2">
+                                        <li>
+                                            <a href="javascript:;" x-tooltip="Primary"
+                                                *ngIf="data.supplierContactPrimary==0" (click)="set_contact_primary(i)">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg">
+                                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                                        d="M11.292 3.30809C10.8982 3.82224 10.4538 4.61551 9.80827 5.77355L9.48057 6.36141C9.46082 6.39684 9.44132 6.43194 9.42201 6.4667C9.12127 7.0079 8.86745 7.46469 8.45844 7.77518C8.04503 8.08901 7.54106 8.20227 6.95535 8.3339C6.91771 8.34235 6.87973 8.35089 6.84141 8.35956L6.20506 8.50354C4.94974 8.78757 4.09576 8.98299 3.51082 9.21351C2.94002 9.43845 2.81953 9.62275 2.77361 9.77044C2.72514 9.9263 2.7237 10.1647 3.06494 10.7068C3.41129 11.257 3.99558 11.9432 4.85011 12.9425L5.28393 13.4498C5.30914 13.4793 5.33413 13.5084 5.35886 13.5373C5.76188 14.0074 6.09791 14.3993 6.25205 14.895C6.40526 15.3877 6.35448 15.9054 6.29291 16.5331C6.28913 16.5716 6.28532 16.6105 6.2815 16.6499L6.21591 17.3267C6.08682 18.6589 5.99978 19.5762 6.02922 20.2369C6.05859 20.8965 6.1979 21.0788 6.30865 21.1628C6.40716 21.2376 6.58925 21.3204 7.18248 21.1504C7.78535 20.9777 8.58659 20.6111 9.76202 20.0699L10.3578 19.7956C10.3945 19.7787 10.4309 19.7619 10.4669 19.7452C11.0117 19.4934 11.4843 19.2748 12 19.2748C12.5157 19.2748 12.9883 19.4934 13.5331 19.7452C13.5692 19.7619 13.6055 19.7787 13.6422 19.7956L14.238 20.0699C15.4134 20.6111 16.2147 20.9777 16.8176 21.1504C17.4108 21.3204 17.5929 21.2376 17.6914 21.1628C17.8021 21.0788 17.9414 20.8965 17.9708 20.2369C18.0002 19.5762 17.9132 18.6589 17.7841 17.3267L17.7185 16.6499C17.7147 16.6105 17.7109 16.5716 17.7071 16.5331C17.6456 15.9054 17.5948 15.3877 17.748 14.895C17.9021 14.3993 18.2382 14.0074 18.6412 13.5372C18.6659 13.5084 18.6909 13.4793 18.7161 13.4498L19.1499 12.9425C20.0044 11.9432 20.5887 11.257 20.9351 10.7068C21.2763 10.1647 21.2749 9.9263 21.2264 9.77044C21.1805 9.62275 21.06 9.43845 20.4892 9.21351C19.9043 8.98299 19.0503 8.78757 17.795 8.50354L17.1586 8.35956C17.1203 8.35089 17.0823 8.34235 17.0447 8.33389C16.459 8.20227 15.955 8.08901 15.5416 7.77518C15.1326 7.46469 14.8788 7.0079 14.578 6.4667C14.5587 6.43194 14.5392 6.39684 14.5195 6.36141L14.1918 5.77355C13.5462 4.61551 13.1018 3.82224 12.7081 3.30809C12.3147 2.79443 12.1138 2.75 12 2.75C11.8863 2.75 11.6853 2.79443 11.292 3.30809ZM10.1011 2.3961C10.5777 1.77363 11.1669 1.25 12 1.25C12.8331 1.25 13.4223 1.77363 13.899 2.3961C14.3674 3.00773 14.864 3.89876 15.471 4.98776L15.8296 5.63106C16.2222 6.33523 16.3226 6.48482 16.4486 6.58044C16.5698 6.67247 16.7262 6.7238 17.4896 6.89654L18.1897 7.05492C19.3653 7.32088 20.3338 7.53999 21.0392 7.81796C21.7714 8.10651 22.4121 8.5318 22.6588 9.32502C22.9029 10.1101 22.6285 10.8323 22.2045 11.5059C21.7925 12.1604 21.1344 12.9298 20.3306 13.8698L19.8561 14.4247C19.3391 15.0292 19.2311 15.1772 19.1803 15.3404C19.1286 15.5069 19.1334 15.6992 19.2115 16.5052L19.2831 17.2433C19.4048 18.4994 19.5041 19.5236 19.4693 20.3037C19.434 21.0977 19.2536 21.8601 18.5984 22.3576C17.9308 22.8643 17.1542 22.8072 16.4044 22.5924C15.6774 22.3841 14.7711 21.9667 13.6705 21.46L13.0149 21.1581C12.2975 20.8278 12.1439 20.7748 12 20.7748C11.8561 20.7748 11.7025 20.8278 10.9852 21.1581L10.3295 21.46C9.22898 21.9667 8.32265 22.3841 7.59565 22.5924C6.84587 22.8072 6.0692 22.8643 5.40168 22.3576C4.7464 21.8601 4.56607 21.0977 4.5307 20.3037C4.49595 19.5236 4.59523 18.4993 4.71697 17.2433L4.7885 16.5052C4.8666 15.6992 4.87147 15.5069 4.81971 15.3404C4.76894 15.1772 4.66094 15.0292 4.14393 14.4247L3.66945 13.8698C2.8656 12.9299 2.20753 12.1604 1.79553 11.5059C1.37149 10.8323 1.09714 10.1101 1.34127 9.32502C1.58794 8.5318 2.22867 8.10651 2.96086 7.81796C3.66622 7.53999 4.63474 7.32088 5.81038 7.05492L5.87404 7.04052L6.51039 6.89654C7.27382 6.72381 7.43023 6.67247 7.55148 6.58044C7.67743 6.48482 7.77785 6.33523 8.17039 5.63106L8.52899 4.98775C9.13601 3.89876 9.63268 3.00773 10.1011 2.3961Z"
+                                                        fill="currentColor" />
+                                                </svg>
+                                            </a>
+                                            <a href="javascript:;" x-tooltip="Delete"
+                                                *ngIf="data.supplierContactPrimary==1" (click)="set_contact_primary(i)">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg">
+                                                    <path
+                                                        d="M9.15316 5.40838C10.4198 3.13613 11.0531 2 12 2C12.9469 2 13.5802 3.13612 14.8468 5.40837L15.1745 5.99623C15.5345 6.64193 15.7144 6.96479 15.9951 7.17781C16.2757 7.39083 16.6251 7.4699 17.3241 7.62805L17.9605 7.77203C20.4201 8.32856 21.65 8.60682 21.9426 9.54773C22.2352 10.4886 21.3968 11.4691 19.7199 13.4299L19.2861 13.9372C18.8096 14.4944 18.5713 14.773 18.4641 15.1177C18.357 15.4624 18.393 15.8341 18.465 16.5776L18.5306 17.2544C18.7841 19.8706 18.9109 21.1787 18.1449 21.7602C17.3788 22.3417 16.2273 21.8115 13.9243 20.7512L13.3285 20.4768C12.6741 20.1755 12.3469 20.0248 12 20.0248C11.6531 20.0248 11.3259 20.1755 10.6715 20.4768L10.0757 20.7512C7.77268 21.8115 6.62118 22.3417 5.85515 21.7602C5.08912 21.1787 5.21588 19.8706 5.4694 17.2544L5.53498 16.5776C5.60703 15.8341 5.64305 15.4624 5.53586 15.1177C5.42868 14.773 5.19043 14.4944 4.71392 13.9372L4.2801 13.4299C2.60325 11.4691 1.76482 10.4886 2.05742 9.54773C2.35002 8.60682 3.57986 8.32856 6.03954 7.77203L6.67589 7.62805C7.37485 7.4699 7.72433 7.39083 8.00494 7.17781C8.28555 6.96479 8.46553 6.64194 8.82547 5.99623L9.15316 5.40838Z"
+                                                        fill="currentColor" />
+                                                </svg>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mb-1 md:col-span-2 xl:col-span-2">
+                </div>
+            </div>
+        </h6>
+    </div>
+    <div class="flex items-center mt-1">
+        <button type="button" class="text-primary font-semibold hover:underline flex items-center"
+            (click)="toggle_multiple_contact()">
+            Add Contact
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="ml-2">
+                <path opacity="0.5"
+                    d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"
+                    fill="currentColor" />
+                <path
+                    d="M12.75 9C12.75 8.58579 12.4142 8.25 12 8.25C11.5858 8.25 11.25 8.58579 11.25 9L11.25 11.25H9C8.58579 11.25 8.25 11.5858 8.25 12C8.25 12.4142 8.58579 12.75 9 12.75H11.25V15C11.25 15.4142 11.5858 15.75 12 15.75C12.4142 15.75 12.75 15.4142 12.75 15L12.75 12.75H15C15.4142 12.75 15.75 12.4142 15.75 12C15.75 11.5858 15.4142 11.25 15 11.25H12.75V9Z"
+                    fill="currentColor" />
+            </svg>
+        </button>
+    </div>
+</div>
+
+<modal #MultipleContactModal class="no-footer" [closeOnOutsideClick]="false">
+    <ng-template #modalHeader>
+        <div class="!font-medium">Enter Multi Contact Details</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <form [formGroup]="supplierContactParams" (ngSubmit)="add_supplier_contact()" ngNativeValidate>
+            <div class="mb-2">
+                <label>Contact Salutation<span style="color: red;">*</span></label>
+                <ng-select class="custom-multiselect" style="width: 100%" formControlName="supplierContactSalutation">
+                    <ng-option value="1">Mr</ng-option>
+                    <ng-option value="2">Mrs</ng-option>
+                </ng-select>
+            </div>
+            <div class="mb-2">
+                <label>Contact Name<span style="color: red;">*</span></label>
+                <input type="text" placeholder="Enter Contact Name" [ngClass]="{
+                    'border-red-500 placeholder-red-500': iscontactListSubmitForm && supplierContactParams.controls['supplierContactName'].errors,
+                    'border-green-500': iscontactListSubmitForm && !supplierContactParams.controls['supplierContactName'].errors
+                }" formControlName="supplierContactName" class="form-input py-1.5 flex-grow"
+                    style="text-transform: capitalize;" maxlength="60" />
+                <ng-container
+                    *ngIf="iscontactListSubmitForm && supplierContactParams.controls['supplierContactName'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="supplierContactParams.controls['supplierContactName'].errors['required']">
+                        Please enter valid contact name
+                    </p>
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="supplierContactParams.controls['supplierContactName'].errors['pattern']">
+                        Please enter valid contact name
+                    </p>
+                </ng-container>
+            </div>
+            <div class="mb-2">
+                <label>Contact Email</label>
+                <input type="email" placeholder="Enter Contact Email" formControlName="supplierContactEmail"
+                    class="form-input py-1.5 flex-grow"
+                    [ngClass]="iscontactListSubmitForm ? supplierContactParams.controls['supplierContactEmail'].errors ? 'has-error' : 'has-success' : ''"
+                    maxlength="60" />
+                <ng-container
+                    *ngIf="iscontactListSubmitForm && supplierContactParams.controls['supplierContactEmail'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end">Please enter valid contact email</p>
+                </ng-container>
+            </div>
+            <div class="mb-2">
+                <label>Contact Mobile<span style="color: red;">*</span></label>
+                <div class="relative flex">
+                    <select id="supplierContactCountryCode" style="width: 20%"
+                        formControlName="supplierContactCountryCode"
+                        class="form-select rounded-none text-white-dark focus:!border-l focus:!border-r ltr:border-r-0 rtl:border-l-0"
+                        required>
+                        <option value="971">+971</option>
+                        <option value="91">+91</option>
+                    </select>
+                    <input type="number" placeholder="Enter Mobile Number"
+                        onKeyPress="if(this.value.length==9) return false;" (keydown)="preventInvalidInput($event)"
+                        *ngIf="supplierContactParams.value.supplierContactCountryCode == '971'"
+                        formControlName="supplierContactPhone" [ngClass]="{
+                            'border-red-500 placeholder-red-500': iscontactListSubmitForm && supplierContactParams.controls['supplierContactPhone'].errors,
+                            'border-green-500': iscontactListSubmitForm && !supplierContactParams.controls['supplierContactPhone'].errors
+                        }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" min="0" />
+                    <input type="number" placeholder="Enter Mobile Number"
+                        onKeyPress="if(this.value.length==10) return false;" (keydown)="preventInvalidInput($event)"
+                        *ngIf="supplierContactParams.value.supplierContactCountryCode == '91'"
+                        formControlName="supplierContactPhone" [ngClass]="{
+                            'border-red-500 placeholder-red-500': iscontactListSubmitForm && supplierContactParams.controls['supplierContactPhone'].errors,
+                            'border-green-500': iscontactListSubmitForm && !supplierContactParams.controls['supplierContactPhone'].errors
+                        }" class="form-input flex-1 ltr:rounded-l-none rtl:rounded-r-none" min="0" />
+                </div>
+                <ng-container
+                    *ngIf="iscontactListSubmitForm && supplierContactParams.controls['supplierContactPhone'].errors">
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="supplierContactParams.controls['supplierContactPhone'].errors['required']">
+                        Please enter mobile number
+                    </p>
+                    <p class="mt-1 text-danger" style="text-align: end"
+                        *ngIf="supplierContactParams.controls['supplierContactPhone'].errors['pattern']">
+                        Please enter valid mobile number
+                    </p>
+                </ng-container>
+            </div>
+            <div class="mt-8 flex items-center justify-end">
+                <button type="button" class="btn btn-outline-danger"
+                    (click)="MultipleContactModal.close()">DISCARD</button>
+                <button type="submit" class="btn btn-primary ltr:ml-4 rtl:mr-4" [disabled]="is_btn_active == true">
+                    <ng-container *ngIf="is_btn_active == true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                            fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            class="inline-block h-5 w-5 shrink-0 animate-[spin_2s_linear_infinite] align-middle ltr:mr-2 rtl:ml-2">
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                        </svg>
+                    </ng-container>
+                    SAVE
+                </button>
+                <!-- <button type="submit" class="btn btn-primary ltr:ml-4 rtl:mr-4">SAVE</button> -->
+            </div>
+        </form>
+    </ng-template>
+</modal>

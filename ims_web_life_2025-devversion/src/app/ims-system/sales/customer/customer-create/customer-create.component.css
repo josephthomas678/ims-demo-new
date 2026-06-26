@@ -1,0 +1,9 @@
+.thumbnail-preview {
+    margin-top: 10px;
+}
+
+.thumbnail-img {
+    max-width: 200px;
+    max-height: 200px;
+    border: 1px solid #ddd;
+}

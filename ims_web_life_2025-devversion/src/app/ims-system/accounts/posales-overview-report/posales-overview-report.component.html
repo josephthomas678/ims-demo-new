@@ -1,0 +1,89 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a routerLink="/access-module/user-dash">Home</a>
+        </li>
+        <li class="before:mx-4 before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a>Reports</a>
+        </li>
+        <li class="before:mx-4 before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a class="text-primary">Purchase & Sales Analytics</a>
+        </li>
+    </ol>
+</div>
+<div class="panel mb-2">
+    <div class="grid grid-cols-5 gap-4 text-sm font-semibold">
+        <div>Total Purchase Qty<br><span class="text-primary">{{summary?.totalPurchaseQty}}</span></div>
+        <div>Total Sold Qty<br><span class="text-success">{{summary?.totalSoldQty}}</span></div>
+        <div>Purchase Amt<br><span class="text-primary">{{summary?.totalPurchaseAmount | currency:'AED'}}</span></div>
+        <div>Sales Amt<br><span class="text-success">{{summary?.totalSalesAmount | currency:'AED'}}</span></div>
+        <div>Sell Through<br>
+            <span [class.text-danger]="summary?.overallSellThrough < 70">
+                {{summary?.overallSellThrough}}%
+            </span>
+        </div>
+    </div>
+</div>
+<table class="table-striped">
+    <thead>
+        <tr>
+            <th class="text-left">Month</th>
+            <th class="text-right">Purchase Qty</th>
+            <th class="text-right">Purchase Amt</th>
+            <th class="text-right">Sold Qty</th>
+            <th class="text-right">Sales Amt</th>
+            <th class="text-right">Unsold Qty</th>
+            <th class="text-right">Sell %</th>
+        </tr>
+    </thead>
+<tbody>
+    <ng-container *ngIf="!isLoading">
+    <tr *ngFor="let row of monthlyData"
+        [class.bg-blue-50]="row.monthKey === 'CUMULATIVE'">
+
+        <td class="text-left font-semibold">
+            {{ row.monthKey }}
+        </td>
+
+        <td class="text-right">{{ row.purchaseQty }}</td>
+        <td class="text-right">{{ row.purchaseAmount | number:'1.2-2' }}</td>
+
+        <td class="text-right">{{ row.soldQty }}</td>
+        <td class="text-right">{{ row.salesAmount | number:'1.2-2' }}</td>
+
+        <td class="text-right"
+            [class.text-danger]="row.unsoldQty < 0">
+            {{ row.unsoldQty }}
+        </td>
+
+        <td class="text-right font-semibold"
+            [class.text-danger]="row.sellThroughPercent > 100"
+            [class.text-warning]="row.sellThroughPercent < 70">
+            {{ row.sellThroughPercent }}%
+        </td>
+    </tr>
+    </ng-container>
+                    <ng-container *ngIf="isLoading">
+                    <tr>
+                        <td colspan="16" style="text-align: center">
+                            <span
+                                class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+                        </td>
+                    </tr>
+                </ng-container>
+</tbody>
+<tfoot>
+    <tr>
+        <td class="text-right font-bold">TOTAL</td>
+        <td class="text-right font-bold">{{summary?.totalPurchaseQty}}</td>
+        <td class="text-right font-bold">{{summary?.totalPurchaseAmount | number:'1.2-2'}}</td>
+        <td class="text-right font-bold">{{summary?.totalSoldQty}}</td>
+        <td class="text-right font-bold">{{summary?.totalSalesAmount | number:'1.2-2'}}</td>
+        <td class="text-right font-bold">
+            {{ summary?.totalPurchaseQty - summary?.totalSoldQty }}
+        </td>
+        <td class="text-right font-bold">
+            {{ summary?.overallSellThrough }}%
+        </td>
+    </tr>
+</tfoot>

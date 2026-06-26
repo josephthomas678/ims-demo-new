@@ -1,0 +1,132 @@
+<div class="my-2 p-2">
+    <ol class="flex font-semibold text-gray-500 dark:text-white-dark">
+        <li>
+            <a [routerLink]="['/access-module/user-dash']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Home</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/report/daily-stock-status']"
+                class="hover:text-gray-500/70 dark:hover:text-white-dark/70">Reports</a>
+        </li>
+        <li
+            class="before:relative before:-top-0.5 before:mx-4 before:inline-block before:h-1 before:w-1 before:rounded-full before:bg-primary">
+            <a [routerLink]="['/access-module/report/daily-stock-status']" class="text-primary">Daily Stock Status</a>
+        </li>
+    </ol>
+</div>
+<div class="panel">
+    <div class="flex-1 text-sm">
+        <div class="pb-1">
+            <div class="mb-1 flex flex-col gap-5 md:flex-row md:items-center">
+                <h5 class="text-lg font-semibold dark:text-white-light">Daily Stock Status</h5>
+            </div>
+            <div class="mb-1 flex flex-col gap-2 md:flex-row md:items-center">
+                <div class="flex items-center gap-2 :ml-auto rtl:mr-auto">
+                    <!-- <ng-select class="custom-multiselect w-32 sm:flex-1" placeholder="Select Company"
+                    [(ngModel)]="filteredParams.companyId" style="text-transform: capitalize" [clearable]="false"
+                    (change)="onCompanyChange($event)" *ngIf="userRoleLevel != 5">
+                    <ng-option value="" disabled>Select Company</ng-option>
+                    <ng-option *ngFor="let company of companyList" [value]="company.companyId">
+                        {{ company.companyName | titlecase }}
+                    </ng-option>
+                </ng-select> -->
+                    <ng-select class="custom-multiselect-small w-full" [(ngModel)]="filteredParams.branchId"
+                        placeholder="Select branch" [clearable]="false" *ngIf="userRoleLevel != 5">
+                        <ng-option value="" disabled>Select Branch</ng-option>
+                        <ng-option *ngFor="let branch of branchList" [value]="branch.branchId">
+                            {{ branch.branchName | titlecase }}
+                        </ng-option>
+                    </ng-select>
+                    <form [formGroup]="rangeCalendarform" class="w-32 sm:w-64">
+                        <ng2-flatpickr [config]="rangeCalendar" (change)="DateFilter($event, false)"
+                            [placeholder]="defaultFilterDate" formControlName="date3" addClass="form-input">
+                        </ng2-flatpickr>
+                    </form>
+                    <button type="button" ngxTippy="Search" class="btn btn-outline-info btn-sm"
+                        (click)="searchStockLogList(true)" [disabled]="itemsLoad">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path opacity="0.5"
+                                d="M20.3133 11.1566C20.3133 16.2137 16.2137 20.3133 11.1566 20.3133C6.09956 20.3133 2 16.2137 2 11.1566C2 6.09956 6.09956 2 11.1566 2C16.2137 2 20.3133 6.09956 20.3133 11.1566Z"
+                                fill="currentColor" />
+                            <path
+                                d="M17.1001 18.1219L20.7664 21.7882C21.0487 22.0705 21.5064 22.0705 21.7887 21.7882C22.071 21.5059 22.071 21.0482 21.7887 20.7659L18.1224 17.0996C17.809 17.4666 17.4671 17.8085 17.1001 18.1219Z"
+                                fill="currentColor" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mb-6 grid grid-cols-1 gap-6 text-white sm:grid-cols-2 xl:grid-cols-4">
+        <div class="panel bg-gradient-to-r from-cyan-500 to-cyan-400">
+            <div class="flex justify-between">
+                <div class="text-md font-semibold ltr:mr-1 rtl:ml-1">Opening Stock</div>
+                <div>{{openingStock}}</div>
+            </div>
+        </div>
+        <div class="panel bg-gradient-to-r from-violet-500 to-violet-400">
+            <div class="flex justify-between">
+                <div class="text-md font-semibold ltr:mr-1 rtl:ml-1">Total Purchase</div>
+                <div>{{totalPurchase}}</div>
+            </div>
+        </div>
+        <div class="panel bg-gradient-to-r from-blue-500 to-blue-400">
+            <div class="flex justify-between">
+                <div class="text-md font-semibold ltr:mr-1 rtl:ml-1">Total Sales</div>
+                <div>{{totalSales}}</div>
+            </div>
+        </div>
+        <div class="panel bg-gradient-to-r from-fuchsia-500 to-fuchsia-400">
+            <div class="flex justify-between">
+                <div class="text-md font-semibold ltr:mr-1 rtl:ml-1">Closing Stock</div>
+                <div>{{closingStock}}</div>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive table-container">
+        <table>
+            <thead>
+                <tr class="border-b-0">
+                    <th>Date</th>
+                    <th>Opening Stock</th>
+                    <th>Total Purchases</th>
+                    <th>Total Sales</th>
+                    <th style="text-align: right;">Opening Line Item With Quantity</th>
+                    <th style="text-align: right;">Opening Total Quantity</th>
+                    <th style="text-align: right;">Closing Line Item With Quantity</th>
+                    <th style="text-align: right;">Closing Total Quantity</th>
+                    <th style="text-align: right;">Closing Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngIf="!itemsLoad">
+                    <tr *ngFor="let log of stockLogList">
+                        <td>{{ log.stockLogDate | date : 'dd-MM-yyyy' }}</td>
+                        <td>{{ log.openingEntry=="-" ? '-' : (log.openingEntry | number:'1.2-2') }}</td>
+                        <td>{{ log.stockLogTotalPurchase | number : '1.2-2'}}</td>
+                        <td>{{ log.stockLogTotalSales | number : '1.2-2'}}</td>
+                        <td style="text-align: right;">{{ log.openingLineItemQuantity=="-" ? '-' :
+                            (log.openingLineItemQuantity | number:'1.2-2')
+                            }}</td>
+                        <td style="text-align: right;">{{ log.openingTotalQuantity=="-" ? '-' :
+                            (log.openingTotalQuantity | number:'1.2-2') }}</td>
+                        <td style="text-align: right;">{{ log.stockLogClosingStockLineItemQuantity | number :
+                            '1.2-2'}}
+                        </td>
+                        <td style="text-align: right;">{{ log.stockLogClosingTotalQuantity | number : '1.2-2'}}</td>
+                        <td style="text-align: right;">{{ log.stockLogClosingStock | number : '1.2-2'}}</td>
+                    </tr>
+                </ng-container>
+                <ng-container *ngIf="itemsLoad">
+                    <tr>
+                        <td colspan="9" style="text-align: center">
+                            <span
+                                class="m-auto mb-10 inline-block h-14 w-14 animate-spin rounded-full border-8 border-[#f1f2f3] border-l-primary align-middle"></span>
+                        </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
+    </div>
+</div>

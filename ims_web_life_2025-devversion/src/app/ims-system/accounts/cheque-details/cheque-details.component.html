@@ -1,0 +1,893 @@
+<div class="panel p-2">
+    <div class="mb-2 text-center">
+        <h5 class="text-lg font-semibold dark:text-white-light">Cheque Details</h5>
+    </div>
+    <!-- <div class="flex items-center justify-center">
+        <div class="w-64" *ngIf="userRoleLevel!=5">
+            <div class="ml-2">
+                <ng-select appendTo="body" class="custom-multiselect-small" placeholder="Select Company"
+                    [clearable]="false" style="width: 200px" [items]="companyList" (change)="onCompanyChange($event)"
+                    bindLabel="companyName" bindValue="companyId" [(ngModel)]="selectedCompany" ngxTippy="Company">
+                </ng-select>
+            </div>
+        </div>
+    </div> -->
+    <!-- <div class="flex justify-center mb-4">
+        <div class="flex items-center space-x-2">
+            <input [(ngModel)]="searchText" type="text" class="form-input text-xs w-64"
+                placeholder="Search Cheque, Customer, Bank..." (keyup.enter)="onSearch()" />
+            <button class="btn btn-primary" (click)="onSearch()">Search</button>
+        </div>
+    </div> -->
+
+    <div class="flex justify-center mb-4 space-x-2">
+
+  <!-- 🔽 Cheque Number -->
+  <div class="flex-1">
+    <ng-select
+      class="custom-multiselect-small w-full"
+      [(ngModel)]="filteredChequeParams.chequeId"
+      placeholder="Select Cheque"
+    >
+      <ng-option *ngIf="!chequeNumberList || chequeNumberList.length === 0" value="" disabled>
+        Select Cheque
+      </ng-option>
+      <ng-option *ngFor="let cheque of chequeNumberList" [value]="cheque">
+        {{ cheque }}
+      </ng-option>
+    </ng-select>
+  </div>
+
+  <!-- 🔽 Customer -->
+  <div class="flex-1">
+    <ng-select
+      class="custom-multiselect-small w-full"
+      [(ngModel)]="filteredChequeParams.customerName"
+      placeholder="Select Customer"
+    >
+      <ng-option *ngIf="!customerList || customerList.length === 0" value="" disabled>
+        Select Customer
+      </ng-option>
+      <ng-option *ngFor="let customer of customerList" [value]="customer.customerName">
+        <strong>{{ customer.customerName | titlecase }}</strong> -
+        <span class="text-gray-500">
+          {{ customer.customerCountryCode }}{{ customer.customerContactNumber }}
+        </span>
+      </ng-option>
+    </ng-select>
+  </div>
+
+  <!-- 🔽 Bank -->
+  <div class="flex-1">
+    <ng-select
+      class="custom-multiselect-small w-full"
+      [(ngModel)]="filteredChequeParams.customerBank"
+      placeholder="Select Bank"
+    >
+      <ng-option *ngIf="!bankList || bankList.length === 0" value="" disabled>
+        Select Bank
+      </ng-option>
+      <ng-option *ngFor="let bank of bankList" [value]="bank.bankId">
+        {{ bank.bankName }}
+      </ng-option>
+    </ng-select>
+  </div>
+
+  <!-- 🔎 Search Button -->
+  <div class="flex items-center">
+    <button class="btn btn-primary" (click)="onSearch()">Search</button>
+  </div>
+
+</div>
+
+
+
+    <!-- 🔎 Search Result Table -->
+    <div *ngIf="loadFlag2" class="p-3 text-center">
+        <span
+            class="m-auto mb-10 inline-block h-14 w-14 animate-[spin_3s_linear_infinite] rounded-full border-8 border-b-success border-l-primary border-r-warning border-t-danger align-middle"></span>
+    </div>
+
+    <div *ngIf="searchMode && !loadFlag2" class="p-3">
+        <ng-datatable [rows]="searchResults" [totalRows]="totalSearchRows" [columns]="searchCols" [isServerMode]="true"
+            [page]="searchPage" [pageSize]="searchPerPage" (changeServer)="changeSearchServer($event)"
+            skin="bh-table-compact bh-table-striped compact-table">
+
+            <!-- Cheque Number -->
+            <ng-template slot="paymentChequeNumber" let-value="data">
+                <span>{{ value.paymentChequeNumber }}</span>
+            </ng-template>
+
+            <!-- Customer -->
+            <ng-template slot="paymentCustomer.customerCompanyName" let-value="data">
+                <span ngxTippy="{{ value.paymentCustomer?.customerCompanyName }}"
+                    *ngIf="value.paymentCustomer?.customerCompanyName?.length > 20">
+                    {{ value.paymentCustomer?.customerCompanyName | slice:0:20 }}...
+                </span>
+                <span ngxTippy="{{ value.paymentCustomer?.customerCompanyName }}"
+                    *ngIf="value.paymentCustomer?.customerCompanyName?.length <= 20">
+                    {{ value.paymentCustomer?.customerCompanyName }}
+                </span>
+            </ng-template>
+
+            <!-- Bank -->
+            <ng-template slot="paymentBank.bankName" let-value="data">
+                <span>{{ value.paymentBank?.bankName }}</span>
+            </ng-template>
+
+            <!-- Amount -->
+            <ng-template slot="paymentAmount" let-value="data">
+                <p class="text-end">{{ value.paymentAmount | number : '1.2-2' }}</p>
+            </ng-template>
+
+            <!-- Due Date -->
+            <ng-template slot="paymentExpiryDate" let-value="data">
+                <p class="text-center">{{ value.paymentExpiryDate | date : 'dd-MM-yyyy' }}</p>
+            </ng-template>
+
+            <!-- Due In (if calculated in FE) -->
+            <ng-template slot="dueDays" let-value="data">
+                <p class="text-success" *ngIf="value.dueDays < -7">{{ value.dueDays * -1 }} Days</p>
+                <p class="text-warning" *ngIf="value.dueDays >= -7 && value.dueDays <= -3">{{ value.dueDays * -1 }}
+                    Days
+                </p>
+                <p class="text-danger" *ngIf="value.dueDays > -3">{{ value.dueDays * -1 }} Days</p>
+            </ng-template>
+
+            <!-- Payment Date -->
+            <ng-template slot="paymentDate" let-value="data">
+                <p class="text-center">{{ value.paymentDate | date : 'dd-MM-yyyy' }}</p>
+            </ng-template>
+
+            <ng-template slot="paymentChequeStatus" let-value="data">
+                <!-- <span>{{ statusMap[value.paymentChequeStatus] }}</span> -->
+                <span class="badge badge-outline-success" *ngIf="value.paymentChequeStatus=='0'">In Hand</span>
+                <span class="badge badge-outline-warning" *ngIf="value.paymentChequeStatus=='1'">Overdue</span>
+                <span class="badge badge-outline-info" *ngIf="value.paymentChequeStatus=='2'">On Hold</span>
+                <span class="badge badge-outline-secondary" *ngIf="value.paymentChequeStatus=='3'">Deposited</span>
+                <span class="badge badge-outline-danger" *ngIf="value.paymentChequeStatus=='4'">Rejected</span>
+                <span class="badge badge-outline-success" *ngIf="value.paymentChequeStatus=='5'">Credited</span>
+            </ng-template>
+
+            <!-- Note -->
+            <ng-template slot="paymentNote" let-value="data">
+                <span ngxTippy="{{ value.paymentNote }}" *ngIf="!value.paymentNote || value.paymentNote.length === 0"
+                    style="cursor: pointer" (click)="openNoteModal(value)">___</span>
+                <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote?.length > 40" style="cursor: pointer"
+                    (click)="openNoteModal(value)">
+                    {{ value.paymentNote | slice : 0 : 40 }}...
+                </span>
+                <span ngxTippy="{{ value.paymentNote }}"
+                    *ngIf="value.paymentNote?.length <= 40 && value.paymentNote?.length > 0" style="cursor: pointer"
+                    (click)="openNoteModal(value)">
+                    {{ value.paymentNote }}
+                </span>
+            </ng-template>
+
+            <!-- Action -->
+            <ng-template slot="action" let-value="data">
+                <ng-select appendTo="body" [searchable]="true" [clearable]="false" [selectOnTab]="true"
+                    class="custom-multiselect-small jobs_css" placeholder="Choose Current Status"
+                    ngxTippy="Choose Current Status" (change)="updateSubStatus($event, value)">
+                    <ng-option value="3">Deposited</ng-option>
+                    <ng-option value="2">On Hold</ng-option>
+                    <ng-option value="5">Credited</ng-option>
+                    <ng-option value="4">Rejected</ng-option>
+                </ng-select>
+            </ng-template>
+
+        </ng-datatable>
+    </div>
+
+
+
+</div>
+<!-- ================= SUMMARY CARDS ================= -->
+<div *ngIf="!loadFlag" class="mt-6 mb-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-7">
+
+    <!-- OVERDUE -->
+    <div
+        class="rounded-2xl border border-yellow-200 bg-gradient-to-br from-yellow-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-yellow-600">
+                    Over Due
+                </p>
+
+                <h3 class="mt-2 text-xl font-bold text-gray-800">
+                    AED {{ overdueAmount | number:'1.2-2' }}
+                </h3>
+
+                <p class="mt-1 text-xs text-gray-500">
+                    Expired cheques
+                </p>
+            </div>
+
+            <div class="rounded-xl bg-yellow-100 p-2 text-yellow-600">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.67 18h16.66a1 1 0 00.88-1.5l-7.5-13a1 1 0 00-1.74 0z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- REJECTED -->
+    <div
+        class="rounded-2xl border border-red-200 bg-gradient-to-br from-red-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-red-600">
+                    Rejected
+                </p>
+
+                <h3 class="mt-2 text-xl font-bold text-gray-800">
+                    AED {{ rejectedAmount | number:'1.2-2' }}
+                </h3>
+
+                <p class="mt-1 text-xs text-gray-500">
+                    Returned cheques
+                </p>
+            </div>
+
+            <div class="rounded-xl bg-red-100 p-2 text-red-600">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- IN HAND -->
+    <div
+        class="rounded-2xl border border-green-200 bg-gradient-to-br from-green-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-green-600">
+                    In Hand
+                </p>
+
+                <h3 class="mt-2 text-xl font-bold text-gray-800">
+                    AED {{ inhandAmount | number:'1.2-2' }}
+                </h3>
+
+                <p class="mt-1 text-xs text-gray-500">
+                    Available cheques
+                </p>
+            </div>
+
+            <div class="rounded-xl bg-green-100 p-2 text-green-600">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M17 9V7a5 5 0 00-10 0v2M5 9h14l1 11H4L5 9z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ON HOLD -->
+    <div
+        class="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-600">
+                    On Hold
+                </p>
+
+                <h3 class="mt-2 text-xl font-bold text-gray-800">
+                    AED {{ onholdAmount | number:'1.2-2' }}
+                </h3>
+
+                <p class="mt-1 text-xs text-gray-500">
+                    Pending review
+                </p>
+            </div>
+
+            <div class="rounded-xl bg-cyan-100 p-2 text-cyan-600">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M10 9v6m4-6v6" />
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M5 5h14v14H5z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEPOSITED -->
+    <div
+        class="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                    Deposited
+                </p>
+
+                <h3 class="mt-2 text-xl font-bold text-gray-800">
+                    AED {{ depositedAmount | number:'1.2-2' }}
+                </h3>
+
+                <p class="mt-1 text-xs text-gray-500">
+                    Processing bank
+                </p>
+            </div>
+
+            <div class="rounded-xl bg-slate-100 p-2 text-slate-600">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-4v-6H8v6H4a1 1 0 01-1-1V10z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREDITED -->
+    <div
+        class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
+                    Credited
+                </p>
+
+                <h3 class="mt-2 text-xl font-bold text-gray-800">
+                    AED {{ creditedAmount | number:'1.2-2' }}
+                </h3>
+
+                <p class="mt-1 text-xs text-gray-500">
+                    Successfully cleared
+                </p>
+            </div>
+
+            <div class="rounded-xl bg-emerald-100 p-2 text-emerald-600">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPCOMING -->
+    <div
+        class="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-violet-600">
+                    Upcoming Due
+                </p>
+
+                <h3 class="mt-2 text-xl font-bold text-gray-800">
+                    AED {{ upcomingAmount | number:'1.2-2' }}
+                </h3>
+
+                <p class="mt-1 text-xs text-gray-500">
+                    Upcoming maturity
+                </p>
+            </div>
+
+            <div class="rounded-xl bg-violet-100 p-2 text-violet-600">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8 7V3m8 4V3m-9 8h10m-11 9h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v11a2 2 0 002 2z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+</div>
+<div class="panel mb-5 mt-2 p-2">
+    <div *ngIf="loadFlag" class="pt-5" style="text-align: center">
+        <span
+            class="m-auto mb-10 inline-block h-14 w-14 animate-[spin_3s_linear_infinite] rounded-full border-8 border-b-success border-l-primary border-r-warning border-t-danger align-middle"></span>
+    </div>
+    <div *ngIf="!loadFlag"
+        class="flex flex-wrap justify-between border-b border-white-light text-center dark:border-[#191e3a]">
+        <a href="javascript:;"
+            class="hoverclass -mb-[1px] block flex-auto border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:border-white-light hover:border-b-white dark:hover:border-[#191e3a] dark:hover:border-b-black"
+            [ngClass]="{
+                '!border-white-light !border-b-white bg-warning text-white dark:!border-[#191e3a] dark:!border-b-black': activeTab.toLowerCase() === 'overdue',
+                'bg-default': activeTab.toLowerCase() !== 'overdue'
+            }" (click)="activeTab = 'overdue'; onTabValueChange()">
+            Over Due
+        </a>
+        <a href="javascript:;"
+            class="hoverclass -mb-[1px] block flex-auto border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:border-white-light hover:border-b-white dark:hover:border-[#191e3a] dark:hover:border-b-black"
+            [ngClass]="{
+                '!border-white-light !border-b-white bg-danger text-white dark:!border-[#191e3a] dark:!border-b-black': activeTab.toLowerCase() === 'rejected',
+                'bg-default': activeTab.toLowerCase() !== 'rejected'
+            }" (click)="activeTab = 'rejected'; onTabValueChange()">
+            Rejected
+        </a>
+        <a href="javascript:;"
+            class="hoverclass -mb-[1px] block flex-auto border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:border-white-light hover:border-b-white dark:hover:border-[#191e3a] dark:hover:border-b-black"
+            [ngClass]="{
+                '!border-white-light !border-b-white bg-success text-white dark:!border-[#191e3a] dark:!border-b-black': activeTab.toLowerCase() === 'inhand',
+                'bg-default': activeTab.toLowerCase() !== 'inhand'
+            }" (click)="activeTab = 'inhand'; onTabValueChange()">
+            In Hand
+        </a>
+        <a href="javascript:;"
+            class="hoverclass -mb-[1px] block flex-auto border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:border-white-light hover:border-b-white dark:hover:border-[#191e3a] dark:hover:border-b-black"
+            [ngClass]="{
+                '!border-white-light !border-b-white bg-info text-white dark:!border-[#191e3a] dark:!border-b-black': activeTab.toLowerCase() === 'onhold',
+                'bg-default': activeTab.toLowerCase() !== 'onhold'
+            }" (click)="activeTab = 'onhold'; onTabValueChange()">
+            On Hold
+        </a>
+        <a href="javascript:;"
+            class="hoverclass -mb-[1px] block flex-auto border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:border-white-light hover:border-b-white dark:hover:border-[#191e3a] dark:hover:border-b-black"
+            [ngClass]="{
+                '!border-white-light !border-b-white bg-secondary text-white dark:!border-[#191e3a] dark:!border-b-black':
+                    activeTab.toLowerCase() === 'deposited',
+                'bg-default': activeTab.toLowerCase() !== 'deposited'
+            }" (click)="activeTab = 'deposited'; onTabValueChange()">
+            Deposited
+        </a>
+        <a href="javascript:;"
+            class="hoverclass -mb-[1px] block flex-auto border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:border-white-light hover:border-b-white dark:hover:border-[#191e3a] dark:hover:border-b-black"
+            [ngClass]="{
+                '!border-white-light !border-b-white bg-success text-white dark:!border-[#191e3a] dark:!border-b-black': activeTab.toLowerCase() === 'credited',
+                'bg-default': activeTab.toLowerCase() !== 'credited'
+            }" (click)="activeTab = 'credited'; onTabValueChange()">
+            Credited
+        </a>
+        <a href="javascript:;"
+            class="hoverclass -mb-[1px] block flex-auto border border-transparent p-3.5 py-2 !outline-none transition duration-300 hover:border-white-light hover:border-b-white dark:hover:border-[#191e3a] dark:hover:border-b-black"
+            [ngClass]="{
+                '!border-white-light !border-b-white bg-success text-white dark:!border-[#191e3a] dark:!border-b-black': activeTab.toLowerCase() === 'upcoming',
+                'bg-default': activeTab.toLowerCase() !== 'upcoming'
+            }" (click)="activeTab = 'upcoming'; onTabValueChange()">
+            Upcoming Due
+        </a>
+    </div>
+    <div *ngIf="activeTab.toLowerCase() === 'overdue' && !loadFlag">
+        <div class="p-3">
+            <ng-datatable [rows]="chequeList" [totalRows]="totalRows" [columns]="cols" [search]="search"
+                [columnFilter]="false" [isServerMode]="true" [page]="currentDataPage" [pageSize]="currentDataPerPage"
+                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                <ng-template slot="paymentAmount" let-value="data">
+                    <p class="text-end">{{ value.paymentAmount | number : '1.2-2' }}</p>
+                </ng-template>
+                <ng-template slot="paymentExpiryDate" let-value="data">
+                    <p class="text-center">{{ value.paymentExpiryDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="dueDays" let-value="data">
+                    <p class="text-danger">{{ value.dueDays }} Days</p>
+                </ng-template>
+                <ng-template slot="paymentDate" let-value="data">
+                    <p class="text-center">{{ value.paymentDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="customer_name" let-value="data">
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length > 20">{{
+                        value.customer_name | slice : 0 : 20 }}...</span>
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length <= 20">{{
+                        value.customer_name }}</span>
+                </ng-template>
+                <ng-template slot="paymentNote" let-value="data">
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length == 0"
+                        style="cursor: pointer" (click)="openNoteModal(value)">___</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length > 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{ value.paymentNote | slice : 0 : 40
+                        }}...</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length <= 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{
+                        value.paymentNote
+                        }}</span>
+                </ng-template>
+                <ng-template slot="action" let-value="data">
+                    <ng-select appendTo="body" [searchable]="true" [clearable]="false" [selectOnTab]="true"
+                        class="custom-multiselect-small jobs_css" placeholder="Choose Current Status"
+                        ngxTippy="Choose Current Status" (change)="updateSubStatus($event, value)">
+                        <ng-option value="2">On Hold</ng-option>
+                        <ng-option value="3">Deposited</ng-option>
+                        <ng-option value="4">Rejected</ng-option>
+                        <ng-option value="5">Credited</ng-option>
+                    </ng-select>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+    <div *ngIf="activeTab.toLowerCase() === 'rejected' && !loadFlag">
+        <div class="p-3">
+            <ng-datatable [rows]="chequeList" [totalRows]="totalRows" [columns]="cols" [search]="search"
+                [columnFilter]="false" [isServerMode]="true" [page]="currentDataPage" [pageSize]="currentDataPerPage"
+                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                <ng-template slot="paymentAmount" let-value="data">
+                    <p class="text-end">{{ value.paymentAmount | number : '1.2-2' }}</p>
+                </ng-template>
+                <ng-template slot="paymentExpiryDate" let-value="data">
+                    <p class="text-center">{{ value.paymentExpiryDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="dueDays" let-value="data">
+                    <p class="text-danger">{{ value.dueDays }} Days</p>
+                </ng-template>
+                <ng-template slot="customer_name" let-value="data">
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length > 20">{{
+                        value.customer_name | slice : 0 : 20 }}...</span>
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length <= 20">{{
+                        value.customer_name }}</span>
+                </ng-template>
+                <ng-template slot="paymentNote" let-value="data">
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length == 0"
+                        style="cursor: pointer" (click)="openNoteModal(value)">___</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length > 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{ value.paymentNote | slice : 0 : 40
+                        }}...</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length <= 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{
+                        value.paymentNote
+                        }}</span>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+    <div *ngIf="activeTab.toLowerCase() === 'inhand' && !loadFlag">
+        <div class="p-3">
+            <ng-datatable [rows]="chequeList" [totalRows]="totalRows" [columns]="cols" [search]="search"
+                [columnFilter]="false" [isServerMode]="true" [page]="currentDataPage" [pageSize]="currentDataPerPage"
+                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                <ng-template slot="paymentAmount" let-value="data">
+                    <p class="text-end">{{ value.paymentAmount | number : '1.2-2' }}</p>
+                </ng-template>
+                <ng-template slot="paymentExpiryDate" let-value="data">
+                    <p class="text-center">{{ value.paymentExpiryDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="dueDays" let-value="data">
+                    <p class="text-success" *ngIf="value.dueDays < -7">{{ value.dueDays * -1 }} Days</p>
+                    <p class="text-warning" *ngIf="value.dueDays >= -7 && value.dueDays <= -3">{{ value.dueDays * -1 }}
+                        Days</p>
+                    <p class="text-danger" *ngIf="value.dueDays > -3">{{ value.dueDays * -1 }} Days</p>
+                </ng-template>
+                <ng-template slot="paymentDate" let-value="data">
+                    <p class="text-center">{{ value.paymentDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="customer_name" let-value="data">
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length > 20">{{
+                        value.customer_name | slice : 0 : 20 }}...</span>
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length <= 20">{{
+                        value.customer_name }}</span>
+                </ng-template>
+                <ng-template slot="paymentNote" let-value="data">
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length == 0"
+                        style="cursor: pointer" (click)="openNoteModal(value)">___</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length > 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{ value.paymentNote | slice : 0 : 40
+                        }}...</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length <= 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{
+                        value.paymentNote
+                        }}</span>
+                </ng-template>
+                <ng-template slot="action" let-value="data">
+                    <ng-select appendTo="body" [searchable]="true" [clearable]="false" [selectOnTab]="true"
+                        class="custom-multiselect-small jobs_css" placeholder="Choose Current Status"
+                        ngxTippy="Choose Current Status" (change)="updateSubStatus($event, value)">
+                        <ng-option value="3">Deposited</ng-option>
+                        <ng-option value="2">On Hold</ng-option>
+                        <ng-option value="5">Credited</ng-option>
+                        <ng-option value="4">Rejected</ng-option>
+                    </ng-select>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+    <div *ngIf="activeTab.toLowerCase() === 'onhold' && !loadFlag">
+        <div class="p-3">
+            <ng-datatable [rows]="chequeList" [totalRows]="totalRows" [columns]="cols" [search]="search"
+                [columnFilter]="false" [isServerMode]="true" [page]="currentDataPage" [pageSize]="currentDataPerPage"
+                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                <ng-template slot="paymentAmount" let-value="data">
+                    <p class="text-end">{{ value.paymentAmount | number : '1.2-2' }}</p>
+                </ng-template>
+                <ng-template slot="paymentExpiryDate" let-value="data">
+                    <p class="text-center">{{ value.paymentExpiryDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="dueDays" let-value="data">
+                    <p class="text-danger">{{ value.dueDays }} Days</p>
+                </ng-template>
+                <ng-template slot="customer_name" let-value="data">
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length > 20">{{
+                        value.customer_name | slice : 0 : 20 }}...</span>
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length <= 20">{{
+                        value.customer_name }}</span>
+                </ng-template>
+                <ng-template slot="paymentNote" let-value="data">
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length == 0"
+                        style="cursor: pointer" (click)="openNoteModal(value)">___</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length > 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{ value.paymentNote | slice : 0 : 40
+                        }}...</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length <= 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{
+                        value.paymentNote
+                        }}</span>
+                </ng-template>
+                <ng-template slot="action" let-value="data">
+                    <ng-select appendTo="body" [searchable]="true" [clearable]="false" [selectOnTab]="true"
+                        class="custom-multiselect-small jobs_css" placeholder="Choose Current Status"
+                        ngxTippy="Choose Current Status" (change)="updateSubStatus($event, value)">
+                        <ng-option value="3">Deposited</ng-option>
+                        <ng-option value="5">Credited</ng-option>
+                        <ng-option value="4">Rejected</ng-option>
+                    </ng-select>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+    <div *ngIf="activeTab.toLowerCase() === 'deposited' && !loadFlag">
+        <div class="p-3">
+            <ng-datatable [rows]="chequeList" [totalRows]="totalRows" [columns]="cols" [search]="search"
+                [columnFilter]="false" [isServerMode]="true" [page]="currentDataPage" [pageSize]="currentDataPerPage"
+                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                <ng-template slot="paymentAmount" let-value="data">
+                    <p class="text-end">{{ value.paymentAmount | number : '1.2-2' }}</p>
+                </ng-template>
+                <ng-template slot="paymentExpiryDate" let-value="data">
+                    <p class="text-center">{{ value.paymentExpiryDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="dueDays" let-value="data">
+                    <p class="text-danger">{{ value.dueDays }} Days</p>
+                </ng-template>
+                <ng-template slot="paymentDate" let-value="data">
+                    <p class="text-center">{{ value.paymentDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="customer_name" let-value="data">
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length > 20">{{
+                        value.customer_name | slice : 0 : 20 }}...</span>
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length <= 20">{{
+                        value.customer_name }}</span>
+                </ng-template>
+                <ng-template slot="paymentNote" let-value="data">
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length == 0"
+                        style="cursor: pointer" (click)="openNoteModal(value)">___</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length > 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{ value.paymentNote | slice : 0 : 40
+                        }}...</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length <= 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{
+                        value.paymentNote
+                        }}</span>
+                </ng-template>
+                <ng-template slot="action" let-value="data">
+                    <ng-select appendTo="body" [searchable]="true" [clearable]="false" [selectOnTab]="true"
+                        class="custom-multiselect-small jobs_css" placeholder="Choose Current Status"
+                        ngxTippy="Choose Current Status" (change)="updateSubStatus($event, value)">
+                        <ng-option value="5">Credited</ng-option>
+                        <ng-option value="4">Rejected</ng-option>
+                    </ng-select>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+    <div *ngIf="activeTab.toLowerCase() === 'credited' && !loadFlag">
+        <div class="p-3">
+            <ng-datatable [rows]="chequeList" [totalRows]="totalRows" [columns]="cols" [search]="search"
+                [columnFilter]="false" [isServerMode]="true" [page]="currentDataPage" [pageSize]="currentDataPerPage"
+                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                <ng-template slot="paymentAmount" let-value="data">
+                    <p class="text-end">{{ value.paymentAmount | number : '1.2-2' }}</p>
+                </ng-template>
+                <ng-template slot="paymentExpiryDate" let-value="data">
+                    <p class="text-center">{{ value.paymentExpiryDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="dueDays" let-value="data">
+                    <p class="text-danger">{{ value.dueDays }} Days</p>
+                </ng-template>
+                <ng-template slot="paymentDate" let-value="data">
+                    <p class="text-center">{{ value.paymentDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="paymentNote" let-value="data">
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length == 0"
+                        style="cursor: pointer" (click)="openNoteModal(value)">___</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length > 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{ value.paymentNote | slice : 0 : 40
+                        }}...</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length <= 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{
+                        value.paymentNote
+                        }}</span>
+                </ng-template>
+                <ng-template slot="customer_name" let-value="data">
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length > 20">{{
+                        value.customer_name | slice : 0 : 20 }}...</span>
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length <= 20">{{
+                        value.customer_name }}</span>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+
+    <div *ngIf="activeTab.toLowerCase() === 'upcoming' && !loadFlag">
+        <div class="p-3">
+            <ng-datatable [rows]="chequeList" [totalRows]="totalRows" [columns]="cols" [search]="search"
+                [columnFilter]="false" [isServerMode]="true" [page]="currentDataPage" [pageSize]="currentDataPerPage"
+                paginationInfo="{0} to {1} of {2}" (changeServer)="changeServer($event)"
+                skin="bh-table-compact bh-table-striped compact-table"
+                firstArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M13 19L7 12L13 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M16.9998 19L10.9998 12L16.9998 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                lastArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M11 19L17 12L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> <path opacity="0.5" d="M6.99976 19L12.9998 12L6.99976 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg> '
+                previousArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M15 5L9 12L15 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'
+                nextArrow='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 rtl:rotate-180"> <path d="M9 5L15 12L9 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/> </svg>'>
+                <ng-template slot="paymentAmount" let-value="data">
+                    <p class="text-end">{{ value.paymentAmount | number : '1.2-2' }}</p>
+                </ng-template>
+                <ng-template slot="paymentExpiryDate" let-value="data">
+                    <p class="text-center">{{ value.paymentExpiryDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="dueDays" let-value="data">
+                    <p class="text-danger">{{ value.dueDays }} Days</p>
+                </ng-template>
+                <ng-template slot="paymentDate" let-value="data">
+                    <p class="text-center">{{ value.paymentDate | date : 'dd-MM-yyyy' }}</p>
+                </ng-template>
+                <ng-template slot="paymentNote" let-value="data">
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length == 0"
+                        style="cursor: pointer" (click)="openNoteModal(value)">___</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length > 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{ value.paymentNote | slice : 0 : 40
+                        }}...</span>
+                    <span ngxTippy="{{ value.paymentNote }}" *ngIf="value.paymentNote.length <= 40"
+                        style="cursor: pointer" (click)="openNoteModal(value)">{{
+                        value.paymentNote
+                        }}</span>
+                </ng-template>
+                <ng-template slot="customer_name" let-value="data">
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length > 20">{{
+                        value.customer_name | slice : 0 : 20 }}...</span>
+                    <span ngxTippy="{{ value.customer_name }}" *ngIf="value.customer_name.length <= 20">{{
+                        value.customer_name }}</span>
+                </ng-template>
+            </ng-datatable>
+        </div>
+    </div>
+</div>
+<modal #noteModal>
+    <ng-template #modalHeader>
+        <div>Payment Note</div>
+    </ng-template>
+    <ng-template #modalBody>
+        <div *ngIf="selectedCheque != null">
+            <label><b class="text-primary">{{ selectedCheque.paymentChequeNumber }}</b> ({{ selectedCheque.bank
+                }})</label>
+            <p class="mb-2 mt-2">{{ selectedCheque.customer_name }}</p>
+            <textarea id="ctnTextarea" [(ngModel)]="selectedCheque.paymentNote" rows="3" class="form-textarea"
+                placeholder="Enter Textarea" required></textarea>
+        </div>
+    </ng-template>
+    <ng-template #modalFooter>
+        <button type="button" (click)="noteModal.close()" class="btn btn-outline-danger">Discard</button>
+        <button type="button" (click)="saveChequeNote(selectedCheque)"
+            class="btn btn-primary ltr:ml-4 rtl:mr-4">Save</button>
+    </ng-template>
+</modal>
+<modal #chequenoteModal>
+
+    <!-- HEADER -->
+    <ng-template #modalHeader>
+        <div>Cheque Details</div>
+    </ng-template>
+
+    <!-- BODY -->
+    <ng-template #modalBody>
+        <div class="space-y-4">
+
+            <!-- Cheque Credited Date -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    Cheque Credited Date
+                </label>
+                <input 
+                    type="date" 
+                    [(ngModel)]="selectedCheque.paymentChequecreditedDate"
+                    class="form-input w-full"
+                    required
+                />
+            </div>
+
+            <!-- Cheque Note -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    Cheque Note
+                </label>
+                <textarea 
+                    [(ngModel)]="selectedCheque.paymentNote" 
+                    rows="3" 
+                    class="form-textarea w-full"
+                    placeholder="Enter cheque note..."
+                    required>
+                </textarea>
+            </div>
+
+        </div>
+    </ng-template>
+
+    <!-- FOOTER -->
+    <ng-template #modalFooter>
+        <button type="button" 
+            (click)="noteModal.close()" 
+            class="btn btn-outline-danger">
+            Discard
+        </button>
+
+        <button type="button" 
+            (click)="saveChequeNote(selectedCheque)"
+            class="btn btn-primary ltr:ml-4 rtl:mr-4">
+            Save
+        </button>
+    </ng-template>
+
+</modal>
